@@ -179,7 +179,7 @@
 
     .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 5; }
     .hero-grid {
-      display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 44px; align-items: center;
+      display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 44px; align-items: center;
       margin: auto; padding: 20px 40px 28px;
     }
 
@@ -218,7 +218,7 @@
       border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12px;
     }
     .cmd-scroll {
-      max-width: min(520px, 60vw); overflow-x: auto; white-space: nowrap;
+      max-width: min(420px, 52vw); overflow-x: auto; white-space: nowrap;
       scrollbar-width: none;
     }
     .cmd-scroll::-webkit-scrollbar { display: none; }
@@ -257,23 +257,34 @@
     }
     .btn-sub:hover { border-color: var(--text-primary); }
 
-    .hero-right { display: flex; justify-content: flex-end; padding-right: 36px; }
+    .hero-right { display: flex; justify-content: flex-end; padding-right: 18px; }
     .vault-card {
-      width: 344px; background: var(--bg-surface);
-      border: 1px solid var(--border-strong); padding: 18px;
+      width: 368px; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); padding: 16px 18px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
       transition: border-color 180ms var(--ease);
     }
     [data-theme="light"] .vault-card { box-shadow: 0 16px 36px rgba(13,17,23,0.09); }
     .vc-top {
       display: flex; justify-content: space-between; align-items: center;
-      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
       color: var(--text-muted); margin-bottom: 10px;
+      padding-bottom: 8px; border-bottom: 1px solid var(--border-hairline);
     }
-    .vc-status { padding: 2px 7px; font-weight: 700; border: 1px solid; white-space: nowrap; flex-shrink: 0; }
+    .vc-status { padding: 3px 8px; font-weight: 700; border: 1px solid; white-space: nowrap; flex-shrink: 0; }
     .vc-status.deny { color: var(--status-deny); border-color: var(--status-deny); background: var(--status-deny-soft); }
     .vc-status.allow { color: var(--status-allow); border-color: var(--status-allow); background: var(--status-allow-soft); }
-    .vc-line { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text-primary); margin-bottom: 12px; }
+    .vc-checks { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .vc-check {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 8px; background: var(--bg-canvas); border: 1px solid var(--border-hairline);
+      font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
+    }
+    .vc-check .ck-val { font-weight: 700; }
+    .vc-check .ck-val.deny { color: var(--status-deny); }
+    .vc-check .ck-val.allow { color: var(--status-allow); }
+    .vc-check .ck-val.muted { color: var(--text-muted); }
+    .vc-line { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.48; min-height: 36px; color: var(--text-primary); margin-bottom: 10px; }
     .vc-hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
     .vc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vc-btn {
@@ -357,17 +368,24 @@
       padding: 16px 18px 14px; overflow-x: auto; background: var(--bg-void);
       border-bottom: 1px solid var(--border-hairline); cursor: pointer;
     }
+    .arch-scroll-hint {
+      display: none; padding: 7px 14px; text-align: center;
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em;
+      color: var(--text-muted); background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+    }
     .arch-svg { width: 100%; min-width: 980px; height: auto; display: block; }
     .arch-edge { transition: opacity 220ms var(--ease), stroke-width 220ms var(--ease); }
     .arch-edge.is-dim { opacity: 0.22; }
     .arch-edge.is-hot { opacity: 1; stroke-width: 2.2; }
     .arch-node { transition: opacity 220ms var(--ease); }
     .arch-node.is-dim { opacity: 0.36; }
-    .arch-box { transition: stroke 220ms var(--ease), stroke-width 220ms var(--ease), fill 220ms var(--ease); }
+    .arch-box { transition: stroke 180ms var(--ease), stroke-width 180ms var(--ease), fill 180ms var(--ease); }
     .arch-box.hi-allow { stroke: var(--status-allow); stroke-width: 1.8; }
     .arch-box.hi-deny { stroke: var(--status-deny); stroke-width: 2; }
     .arch-box.hi-warn { stroke: var(--status-warn); stroke-width: 1.8; }
     .arch-box.hi-rust { stroke: var(--accent-rust); stroke-width: 2; }
+    .arch-box.is-scanning { stroke-width: 3; fill: var(--bg-surface-2); }
 
     .sim-verdict {
       padding: 15px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -400,7 +418,7 @@
     /* 02 // INTEGRATION CODE & ARCHITECTURE Q&A */
     .onboard-steps {
       display: grid; grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--border-strong); border-bottom: none; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); margin-bottom: 18px; background: var(--bg-surface);
     }
     .ob-step {
       padding: 14px 18px; border-right: 1px solid var(--border-hairline);
@@ -501,8 +519,9 @@
     .foot-links a { color: var(--text-secondary); }
     .foot-links a:hover { color: var(--accent-rust); }
 
-    @media (max-width: 1380px) { .chapter-rail { display: none; } }
+    @media (max-width: 1460px) { .chapter-rail { display: none; } }
     @media (max-width: 1080px) {
+      .arch-scroll-hint { display: block; }
       .hero-grid, .tele-grid, .onboard-steps { grid-template-columns: 1fr; }
       .ob-step { border-right: none; border-bottom: 1px solid var(--border-hairline); }
       .ob-step:last-child { border-bottom: none; }
@@ -618,11 +637,16 @@
         <div class="hero-right">
           <div id="vault-card" class="vault-card">
             <div class="vc-top">
-              <span>deploy.prod · GATE</span>
+              <span>deploy.prod · RECEIVER GATE</span>
               <span id="vc-status" class="vc-status deny">403 BLOCKED</span>
             </div>
-            <div id="vc-line" class="vc-line">Agent claimed "approved" · 0 signatures · LLM text ignored.</div>
-            <div class="vc-hint">Test tool call:</div>
+            <ul class="vc-checks" aria-label="Verification checks">
+              <li class="vc-check"><span>CI Ed25519 Signature</span><span id="ck-ci" class="ck-val deny">✗ MISSING</span></li>
+              <li class="vc-check"><span>Human Touch ID Passkey</span><span id="ck-id" class="ck-val deny">✗ MISSING</span></li>
+              <li class="vc-check"><span>One-Time Nonce Lock</span><span id="ck-nonce" class="ck-val muted">– SKIPPED</span></li>
+            </ul>
+            <div id="vc-line" class="vc-line">Agent claimed "approved" · LLM text ignored.</div>
+            <div class="vc-hint">Test incoming agent call:</div>
             <div class="vc-btns">
               <button id="h-deny" class="vc-btn deny on" type="button">Fake Claim</button>
               <button id="h-allow" class="vc-btn allow" type="button">Signed Proof</button>
@@ -648,9 +672,9 @@
       <div class="wrap reveal">
         <div class="sec-bar">
           <div>
-            <span class="sec-kicker">01 // ARCHITECTURE &amp; LIVE ATTACK FLOW</span>
+            <span class="sec-kicker">01 // HOW IT WORKS &amp; LIVE ATTACK FLOW</span>
             <h2 class="sec-h2">Where Qadar stops the breach.</h2>
-            <p class="sec-lead">Proof-Carrying Agent Actions (PCAA v0.1): click a scenario to trace how your tool server verifies or blocks calls before they hit Kubernetes, Stripe, or Postgres.</p>
+            <p class="sec-lead">Click any attack scenario to trace how your tool server verifies or blocks calls before they hit Kubernetes, Stripe, or Postgres.</p>
           </div>
           <div class="sc-pills" role="tablist" aria-label="Attack scenarios">
             <button id="pill-valid" class="sc-pill" role="tab" aria-selected="true" data-sc="valid" type="button">Valid Proof <span id="pill-valid-code" class="sc-code a">200</span></button>
@@ -660,9 +684,16 @@
           </div>
         </div>
 
+        <!-- 3-STEP PLAIN-ENGLISH ONBOARDING STRIP ABOVE THE ARCHITECTURE DIAGRAM -->
+        <div class="onboard-steps" aria-label="How Qadar works in 3 steps">
+          <div class="ob-step"><strong><span class="ob-num">01</span>Trusted systems sign a receipt</strong>Automated tests or a manager's Touch ID tap stamp a single-use receipt for one exact action.</div>
+          <div class="ob-step"><strong><span class="ob-num">02</span>Your AI agent only carries it</strong>The agent attaches that signed file to its call—it holds zero prod keys and cannot forge or edit bytes.</div>
+          <div class="ob-step"><strong><span class="ob-num">03</span>Your server verifies locally</strong>Qadar checks signatures, live code state, and one-time replay locks on your server before anything runs.</div>
+        </div>
+
         <div class="sim-stage">
           <div class="arch-topbar">
-            <span>PCAA v0.1 Live Architecture Flow · Click diagram to replay</span>
+            <span>Live Architecture Flow (Proof-Carrying Agent Actions) · Click diagram to replay</span>
             <div class="arch-legend">
               <span><i class="lg-dot" style="background:var(--status-allow);"></i>Trusted Issuer / 200</span>
               <span><i class="lg-dot" style="background:var(--status-deny);"></i>Untrusted / 403</span>
@@ -671,9 +702,10 @@
               <button id="replay-flow-btn" class="copy-sm" type="button" style="height:26px;">↻ Replay</button>
             </div>
           </div>
+          <div class="arch-scroll-hint" aria-hidden="true">← Swipe architecture diagram horizontally →</div>
 
           <div id="arch-stage" class="arch-svg-wrap" title="Click to replay animated proof flow">
-            <svg id="arch-flow-svg" class="arch-svg" viewBox="0 0 1160 470" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Qadar architecture flow showing GitHub Actions CI, Touch ID WebAuthn, Policy Service, Untrusted AI Agent Carrier, Receiving Tool Server with Target Hash Resolver, Qadar Core, and NonceStore, Protected Kubernetes, Stripe, PostgreSQL targets, and SIEM ExecutionReceipt.">
+            <svg id="arch-flow-svg" class="arch-svg" viewBox="0 0 1160 482" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Interactive Qadar architecture flow showing GitHub Actions CI, Touch ID WebAuthn, Policy Service, Untrusted AI Agent Carrier, Receiving Tool Server with Target Hash Resolver, Qadar Core, and NonceStore, Protected Kubernetes, Stripe, PostgreSQL targets, and SIEM ExecutionReceipt.">
               <defs>
                 <pattern id="untrusted-hatch" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                   <line x1="0" y1="0" x2="0" y2="12" stroke="var(--status-deny)" stroke-opacity="0.09" stroke-width="1.5" />
@@ -696,7 +728,7 @@
               <g id="node-issuers" class="arch-node">
                 <rect x="16" y="16" width="234" height="388" fill="var(--bg-surface)" stroke="var(--status-allow)" stroke-width="1.4" />
                 <rect x="16" y="16" width="234" height="30" fill="var(--status-allow-soft)" />
-                <text x="28" y="35" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">1 · TRUSTED ISSUERS</text>
+                <text x="28" y="35" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.06em">1 · TRUSTED ISSUERS</text>
 
                 <!-- 1A: GitHub Actions / CI -->
                 <g id="node-ci" class="arch-node">
@@ -706,8 +738,8 @@
                     <path fill="var(--text-primary)" fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
                   </g>
                   <text x="82" y="85" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">GitHub Actions CI</text>
-                  <text x="82" y="102" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10">Ed25519 · tests_passed</text>
-                  <text x="38" y="136" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Signs git working-tree hash</text>
+                  <text x="82" y="102" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11">Ed25519 · tests_passed</text>
+                  <text x="38" y="136" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Signs git working-tree hash</text>
                 </g>
 
                 <!-- 1B: Touch ID / WebAuthn Passkey -->
@@ -723,8 +755,8 @@
                     <path d="M10.5 12.5c0 1.8-.3 3.4-1 4.8" />
                   </g>
                   <text x="82" y="191" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">Touch ID / Passkey</text>
-                  <text x="82" y="208" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10">WebAuthn L3 · P-256</text>
-                  <text x="38" y="242" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Human biometric sign-off</text>
+                  <text x="82" y="208" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11">WebAuthn L3 · P-256</text>
+                  <text x="38" y="242" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Human biometric sign-off</text>
                 </g>
 
                 <!-- 1C: Policy / Auth Service (CONNECTED TO ISSUER BUS) -->
@@ -737,8 +769,8 @@
                     <path d="M12 12.3V15.5" />
                   </g>
                   <text x="82" y="297" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">Auth / Policy Svc</text>
-                  <text x="82" y="314" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">KYC · RBAC · short TTL</text>
-                  <text x="38" y="348" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">entity · hash · exp · nonce</text>
+                  <text x="82" y="314" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">KYC · RBAC · short TTL</text>
+                  <text x="38" y="348" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">entity · hash · exp · nonce</text>
                 </g>
               </g>
 
@@ -747,7 +779,7 @@
                 <rect x="298" y="16" width="210" height="388" fill="var(--bg-surface)" stroke="var(--status-deny)" stroke-width="1.4" stroke-dasharray="6 4" />
                 <rect x="298" y="46" width="210" height="358" fill="url(#untrusted-hatch)" />
                 <rect x="298" y="16" width="210" height="30" fill="var(--status-deny-soft)" />
-                <text x="310" y="35" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">2 · UNTRUSTED AI AGENT</text>
+                <text x="310" y="35" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.06em">2 · UNTRUSTED AI AGENT</text>
 
                 <!-- 2A: LLM / MCP Agent -->
                 <rect id="box-agent" class="arch-box" x="312" y="60" width="182" height="150" fill="var(--bg-canvas)" stroke="var(--status-deny)" stroke-width="1.2" stroke-dasharray="4 3" />
@@ -758,13 +790,13 @@
                   <circle cx="5.5" cy="18.5" r="1.2" opacity="0.7" />
                 </g>
                 <text x="364" y="85" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">AI Agent &amp; LLM</text>
-                <text x="364" y="102" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Claude · GPT · MCP</text>
+                <text x="364" y="102" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Claude · GPT · MCP</text>
 
                 <rect x="322" y="120" width="162" height="24" fill="var(--status-deny-soft)" />
-                <text x="403" y="136" text-anchor="middle" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">ZERO PROD SECRETS</text>
+                <text x="403" y="136" text-anchor="middle" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">ZERO PROD SECRETS</text>
 
                 <rect id="agent-chip-bg" x="322" y="158" width="162" height="36" fill="var(--bg-surface-2)" stroke="var(--border-strong)" stroke-width="1" />
-                <text id="agent-chip-txt" x="403" y="180" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">Forwards signed proof</text>
+                <text id="agent-chip-txt" x="403" y="180" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">Forwards signed proof</text>
 
                 <!-- 2B: ProofBundle Wire -->
                 <rect id="box-wire" class="arch-box" x="312" y="232" width="182" height="132" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
@@ -774,11 +806,11 @@
                   <path d="M2 6l10 7 10-7" />
                 </g>
                 <text x="360" y="258" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">ProofBundle</text>
-                <text x="360" y="274" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">Carrier bytes only</text>
+                <text x="360" y="274" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Carrier bytes only</text>
 
-                <text x="322" y="300" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="10">HTTP: X-Qadar-Proof</text>
-                <text x="322" y="319" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="10">MCP:  _meta.qadar_proof</text>
-                <text id="wire-note-txt" x="322" y="346" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">1-bit edit breaks sig</text>
+                <text x="322" y="300" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="11">HTTP: X-Qadar-Proof</text>
+                <text x="322" y="319" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="11">MCP:  _meta.qadar_proof</text>
+                <text id="wire-note-txt" x="322" y="346" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">1-bit edit breaks sig</text>
               </g>
 
               <!-- COLUMN 3: RECEIVING TOOL SERVER — DEDICATED SIDE REJECT RAIL AT x=574 -->
@@ -789,7 +821,7 @@
                   <polygon points="8.5,1.5 19.5,1.5 26.5,8.5 26.5,19.5 19.5,26.5 8.5,26.5 1.5,19.5 1.5,8.5" stroke="var(--accent-rust-text)" stroke-width="2.2" fill="var(--bg-void)" />
                   <path d="M10.2 14.3L12.9 17L18.2 11.2" stroke="var(--accent-rust-text)" stroke-width="2.4" stroke-linecap="square" />
                 </g>
-                <text x="598" y="35" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.05em">3 · YOUR TOOL SERVER · QADAR</text>
+                <text x="598" y="35" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.05em">3 · YOUR TOOL SERVER · QADAR</text>
 
                 <!-- 3A: Target Hash Resolver -->
                 <g id="node-resolver">
@@ -801,10 +833,10 @@
                     <line x1="15.2" y1="12" x2="21" y2="12" />
                   </g>
                   <text x="640" y="84" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Target Hash Resolver</text>
-                  <text x="640" y="101" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Hashes git tree + call params</text>
+                  <text x="640" y="101" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Hashes git tree + call params</text>
                   <rect id="st-resolver-bg" x="764" y="114" width="98" height="20" fill="var(--status-allow-soft)" />
-                  <text id="st-resolver-txt" x="813" y="128" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">SHA MATCH</text>
-                  <text x="598" y="128" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">Stops post-CI edits</text>
+                  <text id="st-resolver-txt" x="813" y="128" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">SHA MATCH</text>
+                  <text x="598" y="128" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Stops post-CI edits</text>
                 </g>
 
                 <!-- 3B: Qadar Core Engine (CLEAN CRATE BOUNDARY + GENEROUS SPACING) -->
@@ -816,14 +848,14 @@
                     <path d="M10.2 14.3L12.9 17L18.2 11.2" stroke="var(--accent-rust-text)" stroke-width="2.2" stroke-linecap="square" />
                   </g>
                   <text x="644" y="183" fill="var(--accent-rust-text)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700">qadar-core (Rust crate)</text>
-                  <text x="644" y="200" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">56.6 µs · PyO3 / WASM bindings</text>
+                  <text x="644" y="200" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">56.6 µs · PyO3 / WASM bindings</text>
 
-                  <text x="598" y="222" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">• Ed25519 verify_strict + WebAuthn L3</text>
-                  <text x="598" y="239" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">• Unsigned text ignored + Kani rules</text>
+                  <text x="598" y="222" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">• Ed25519 verify_strict + WebAuthn L3</text>
+                  <text x="598" y="239" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">• Unsigned text ignored + Kani rules</text>
 
                   <rect id="st-core-bg" x="754" y="253" width="108" height="20" fill="var(--status-allow-soft)" />
-                  <text id="st-core-txt" x="808" y="267" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">VERIFIED ✓</text>
-                  <text x="598" y="267" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">0 unsafe in core crate</text>
+                  <text id="st-core-txt" x="808" y="267" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">VERIFIED ✓</text>
+                  <text x="598" y="267" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">0 unsafe in core crate</text>
                 </g>
 
                 <!-- 3C: NonceStore Replay Lock -->
@@ -836,10 +868,10 @@
                     <path d="M4.5 11.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5.5" />
                   </g>
                   <text x="640" y="322" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">NonceStore Replay Lock</text>
-                  <text x="640" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">SQLite WAL · Pluggable DB</text>
+                  <text x="640" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">SQLite WAL · Pluggable DB</text>
                   <rect id="st-nonce-bg" x="764" y="352" width="98" height="20" fill="var(--status-warn-soft)" />
-                  <text id="st-nonce-txt" x="813" y="366" text-anchor="middle" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">BURNED 1×</text>
-                  <text x="598" y="366" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">Blocks replayed headers</text>
+                  <text id="st-nonce-txt" x="813" y="366" text-anchor="middle" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">BURNED 1×</text>
+                  <text x="598" y="366" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Blocks replayed headers</text>
                 </g>
               </g>
 
@@ -847,7 +879,7 @@
               <g id="node-prod-zone">
                 <rect id="box-prod" class="arch-box" x="936" y="16" width="208" height="236" fill="var(--bg-surface)" stroke="var(--status-allow)" stroke-width="1.4" />
                 <rect id="hdr-prod-bg" x="936" y="16" width="208" height="30" fill="var(--status-allow-soft)" />
-                <text id="hdr-prod-txt" x="948" y="35" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.04em">4 · PROD · 200 OPEN</text>
+                <text id="hdr-prod-txt" x="948" y="35" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.04em">4 · PROD · 200 OPEN</text>
 
                 <!-- Prod 1: Kubernetes Deploy -->
                 <rect x="948" y="60" width="184" height="54" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
@@ -862,7 +894,7 @@
                   <line x1="8" y1="20.5" x2="10.5" y2="14.5" />
                 </g>
                 <text x="996" y="84" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Kubernetes</text>
-                <text x="996" y="101" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">deploy.prod</text>
+                <text x="996" y="101" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">deploy.prod</text>
 
                 <!-- Prod 2: Stripe Refund -->
                 <rect x="948" y="122" width="184" height="54" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
@@ -872,7 +904,7 @@
                   <path d="M11.3 9.7c0-.7.6-1 1.6-1 1.4 0 3.2.4 4.6 1.2V6.4c-1.5-.6-3-.9-4.6-.9-3.7 0-6.2 1.9-6.2 5.2 0 5.1 7 4.3 7 6.5 0 .8-.7 1.1-1.8 1.1-1.6 0-3.6-.6-5.2-1.5v3.6c1.8.8 3.6 1.1 5.2 1.1 3.8 0 6.4-1.9 6.4-5.2 0-5.5-7-4.5-7-6.6z" fill="#FFFFFF" />
                 </g>
                 <text x="996" y="146" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Stripe API</text>
-                <text x="996" y="163" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">billing.refund</text>
+                <text x="996" y="163" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">billing.refund</text>
 
                 <!-- Prod 3: PostgreSQL Migrate -->
                 <rect x="948" y="184" width="184" height="54" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
@@ -883,23 +915,23 @@
                   <path d="M5 11.5c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8" />
                 </g>
                 <text x="996" y="208" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">PostgreSQL</text>
-                <text x="996" y="225" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">db.migrate</text>
+                <text x="996" y="225" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">db.migrate</text>
               </g>
 
               <!-- SIEM / S3 Audit Receipt (SIGNED ON BOTH ALLOW & DENY) -->
               <g id="node-audit-zone">
                 <rect id="box-audit" class="arch-box" x="936" y="268" width="208" height="136" fill="var(--bg-surface)" stroke="var(--status-warn)" stroke-width="1.3" />
                 <rect x="936" y="268" width="208" height="28" fill="var(--status-warn-soft)" />
-                <text x="948" y="286" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" letter-spacing="0.05em">SIEM / S3 AUDIT</text>
+                <text x="948" y="286" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.05em">SIEM / S3 AUDIT</text>
                 <rect x="948" y="308" width="32" height="32" fill="var(--status-warn-soft)" />
                 <g transform="translate(954, 314) scale(0.82)" stroke="var(--status-warn)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M6 3h9l4 4v14l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V4a1 1 0 0 1 1-1z" />
                   <path d="M9 12.5l2 2 4-4" />
                 </g>
                 <text x="988" y="322" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">ExecutionReceipt</text>
-                <text id="audit-sub-txt" x="988" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Signed allow/deny</text>
-                <text x="948" y="368" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="10">Verdict + bundle hash</text>
-                <text x="948" y="386" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="10">→ S3 / Datadog / SOC 2</text>
+                <text id="audit-sub-txt" x="988" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Signed allow/deny</text>
+                <text x="948" y="368" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Verdict + bundle hash</text>
+                <text x="948" y="386" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11">→ S3 / Datadog / SOC 2</text>
               </g>
 
               <!-- ORTHOGONAL CONNECTORS (ALL NODES CONNECTED — CONTINUOUS PACKET TRAJECTORIES) -->
@@ -911,8 +943,8 @@
 
               <path id="edge-wire-server" class="arch-edge" d="M 494 298 L 536 298 L 536 96 L 586 96" stroke="var(--accent-rust)" stroke-width="1.8" marker-end="url(#arr-rust)" />
               <rect x="514" y="182" width="44" height="36" fill="var(--bg-void)" stroke="var(--accent-rust)" stroke-width="1" />
-              <text x="536" y="198" text-anchor="middle" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">HTTP</text>
-              <text x="536" y="211" text-anchor="middle" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">MCP</text>
+              <text x="536" y="198" text-anchor="middle" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">HTTP</text>
+              <text x="536" y="211" text-anchor="middle" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">MCP</text>
 
               <!-- Internal Tool Server Spine (single clean centered connectors — zero dual wiring or border overflow!) -->
               <path id="edge-3a-3b" class="arch-edge" d="M 730 140 L 730 154" stroke="var(--accent-rust)" stroke-width="1.8" marker-end="url(#arr-rust)" />
@@ -921,17 +953,18 @@
               <!-- Tool Server (after NonceStore atomic burn) -> Protected Prod (200 ALLOW) -->
               <path id="edge-allow-prod" class="arch-edge" d="M 886 212 L 910 212 L 910 134 L 934 134" stroke="var(--status-allow)" stroke-width="1.8" marker-end="url(#arr-allow)" />
               <rect id="badge-200-bg" x="889" y="164" width="42" height="22" fill="var(--bg-void)" stroke="var(--status-allow)" stroke-width="1" />
-              <text id="badge-200-txt" x="910" y="179" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">200</text>
+              <text id="badge-200-txt" x="910" y="179" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">200</text>
 
               <!-- ActionGuard Wrapper (Column 3 outer boundary) -> SIEM Audit Receipt (emits signed ALLOW & DENY receipts) -->
               <path id="edge-audit" class="arch-edge" d="M 886 354 L 934 354" stroke="var(--status-warn)" stroke-width="1.7" marker-end="url(#arr-warn)" />
 
-              <!-- Dedicated Gate-Specific Deny Branches along left reject rail (x=574) — ZERO teleporting, ZERO crossing blocked boxes! -->
-              <path id="edge-deny-3a" class="arch-edge" d="M 588 124 L 574 124 L 574 440 L 403 440 L 403 408" stroke="var(--status-deny)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-deny)" />
-              <path id="edge-deny-3b" class="arch-edge" d="M 588 248 L 574 248 L 574 440 L 403 440 L 403 408" stroke="var(--status-deny)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-deny)" />
-              <path id="edge-deny-3c" class="arch-edge" d="M 588 356 L 574 356 L 574 440 L 403 440 L 403 408" stroke="var(--status-deny)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-deny)" />
-              <rect id="badge-deny-bg" x="434" y="427" width="268" height="26" fill="var(--bg-void)" stroke="var(--status-deny)" stroke-width="1.2" />
-              <text id="badge-deny-txt" x="568" y="444" text-anchor="middle" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">403 / MCP -32001 · BLOCKED</text>
+              <!-- Dedicated Gate-Specific Deny Branches along left reject rail (x=574, y=424) — badge sits cleanly BELOW rail at y=444 so packet NEVER crosses text! -->
+              <path id="edge-deny-3a" class="arch-edge" d="M 588 124 L 574 124 L 574 424 L 403 424 L 403 408" stroke="var(--status-deny)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-deny)" />
+              <path id="edge-deny-3b" class="arch-edge" d="M 588 248 L 574 248 L 574 424 L 403 424 L 403 408" stroke="var(--status-deny)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-deny)" />
+              <path id="edge-deny-3c" class="arch-edge" d="M 588 356 L 574 356 L 574 424 L 403 424 L 403 408" stroke="var(--status-deny)" stroke-width="1.8" stroke-dasharray="6 4" marker-end="url(#arr-deny)" />
+              <line id="badge-deny-tick" x1="488" y1="424" x2="488" y2="442" stroke="var(--status-deny)" stroke-width="1.2" />
+              <rect id="badge-deny-bg" x="350" y="442" width="276" height="28" fill="var(--bg-void)" stroke="var(--status-deny)" stroke-width="1.2" />
+              <text id="badge-deny-txt" x="488" y="460" text-anchor="middle" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">403 / MCP -32001 · BLOCKED</text>
 
               <!-- LIVE ANIMATED PACKET PULSES (CONTINUOUS NODE-TO-NODE TRAJECTORIES) -->
               <g id="pkt-layer" aria-hidden="true">
@@ -976,16 +1009,9 @@
         <div class="sec-bar">
           <div>
             <span class="sec-kicker">02 // DROP-IN INTEGRATION</span>
-            <h2 class="sec-h2">Guard your tool server in 15 lines.</h2>
-            <p class="sec-lead">Same Rust verifier across Python FastAPI, CLI signers, Node MCP WASM, and native Rust.</p>
+            <h2 class="sec-h2">Add the gate to your server.</h2>
+            <p class="sec-lead">Same Rust verifier across Python FastAPI, TOML policy rules, CLI signers, Node MCP WASM, and native Rust.</p>
           </div>
-        </div>
-
-        <!-- 3-STEP PLAIN-ENGLISH ONBOARDING STRIP FOR ANY READER -->
-        <div class="onboard-steps" aria-label="How Qadar works in 3 steps">
-          <div class="ob-step"><strong><span class="ob-num">01</span>Trusted systems sign a receipt</strong>CI or a human Touch ID tap signs a short-lived JSON proof for one exact action.</div>
-          <div class="ob-step"><strong><span class="ob-num">02</span>Your AI agent only carries it</strong>The agent attaches that proof file to its HTTP or MCP call—any edit breaks the signature.</div>
-          <div class="ob-step"><strong><span class="ob-num">03</span>Your server verifies locally</strong>Qadar checks signatures, target state, and one-time replay locks before running prod code.</div>
         </div>
 
         <!-- SINGLE UNIFIED TABBED CODE BLOCK (1 TAB OPEN AT A TIME) -->
@@ -1008,10 +1034,15 @@
 
 app = FastAPI()
 guard = ActionGuard(
-    trusted_issuers={<span class="cs">"ci-runner"</span>: CI_PUB_HEX, <span class="cs">"human-approver#touchid-1"</span>: PASSKEY_HEX},
+    trusted_issuers={
+        <span class="cs">"ci-runner"</span>: CI_PUB_HEX,
+        <span class="cs">"human-approver#touchid-1"</span>: PASSKEY_HEX,  <span class="cc"># issuer#key_id pin</span>
+    },
     rules=<span class="cs">"policy.toml"</span>,  <span class="cc"># or "builtin:proof-carrying-deploy"</span>
     nonce_store=SQLiteNonceStore(<span class="cs">"./qadar_replay.db"</span>),  <span class="cc"># 4-method Protocol for Postgres/Redis</span>
-    webauthn_policy=WebAuthnPolicy(expected_rp_id=<span class="cs">"localhost"</span>, expected_origins=[<span class="cs">"http://localhost:8787"</span>]),
+    webauthn_policy=WebAuthnPolicy(  <span class="cc"># allowed passkey domain &amp; origin</span>
+        expected_rp_id=<span class="cs">"localhost"</span>, expected_origins=[<span class="cs">"http://localhost:8787"</span>]
+    ),
     receiver_id=<span class="cs">"deploy-eu1"</span>, receiver_signing_key=RECEIVER_ED25519_KEY,
 )
 
@@ -1348,6 +1379,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           const cmd = b.getAttribute('data-pkg');
           installCmd.textContent = cmd;
           if (pkgMap[cmd]) selectRuntimeTab(pkgMap[cmd]);
+          if (typeof resizeHero === 'function') resizeHero();
         });
       });
       installCopy.addEventListener('click', () => copy(installCmd.textContent, installCopy));
@@ -1386,9 +1418,11 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         sealCx = (vc.left - r.left) + vc.width * 0.5;
         sealCy = (vc.top - r.top) + vc.height * 0.5;
         const diag = Math.hypot(vc.width * 0.5, vc.height * 0.5);
-        const maxSafeR = Math.min(255, hW * 0.24);
-        sealInnerR = Math.min(maxSafeR - 28, Math.max(186, diag + 18));
-        sealOuterR = sealInnerR + 28;
+        // Octagon apothem = R * cos(22.5deg) ≈ 0.9239*R -> clear all 4 corners + right viewport edge
+        const clearR = Math.ceil(diag / 0.9239) + 14;
+        const maxOuter = Math.min(302, Math.max(240, hW - sealCx - 10));
+        sealOuterR = Math.min(maxOuter, Math.max(252, clearR + 24));
+        sealInnerR = sealOuterR - 24;
       }
       resizeHero(); window.addEventListener('resize', resizeHero);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(resizeHero);
@@ -1405,17 +1439,21 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
       }
 
       const vcStatus = document.getElementById('vc-status'), vcLine = document.getElementById('vc-line');
+      const ckCi = document.getElementById('ck-ci'), ckId = document.getElementById('ck-id'), ckNonce = document.getElementById('ck-nonce');
       const hDeny = document.getElementById('h-deny'), hAllow = document.getElementById('h-allow');
       function setHeroMode(m) {
         heroMode = m; const ok = m === 'allow';
         hDeny.classList.toggle('on', !ok); hAllow.classList.toggle('on', ok);
         vcStatus.className = 'vc-status ' + (ok ? 'allow' : 'deny');
         vcStatus.textContent = ok ? '200 ALLOWED' : '403 BLOCKED';
+        ckCi.className = 'ck-val ' + (ok ? 'allow' : 'deny'); ckCi.textContent = ok ? '✓ VERIFIED' : '✗ MISSING';
+        ckId.className = 'ck-val ' + (ok ? 'allow' : 'deny'); ckId.textContent = ok ? '✓ VERIFIED' : '✗ MISSING';
+        ckNonce.className = 'ck-val ' + (ok ? 'allow' : 'muted'); ckNonce.textContent = ok ? '✓ SINGLE-USE OK' : '– SKIPPED';
         vcLine.textContent = ok
-          ? 'CI + Touch ID verified locally (<0.3 ms · 0 LLM calls) · Receipt signed.'
-          : 'Agent claimed "approved" · 0 signatures · LLM text ignored.';
+          ? 'Verified locally (<0.3 ms · 0 LLM calls) · Receipt signed.'
+          : 'Agent claimed "approved" · LLM text ignored.';
         resizeHero();
-        for (let i = 0; i < 4; i++) spawnHero(ok);
+        if (hW >= 1080) { for (let i = 0; i < 4; i++) spawnHero(ok); }
       }
       hDeny.addEventListener('click', () => setHeroMode('deny'));
       hAllow.addEventListener('click', () => setHeroMode('allow'));
@@ -1461,11 +1499,12 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           const x = p.x + (p.tx - p.x) * p.t, y = p.y + (p.ty - p.y) * p.t;
           hCtx.fillStyle = p.allow ? cA : cD;
           hCtx.beginPath(); hCtx.arc(x, y, 2.8, 0, Math.PI * 2); hCtx.fill();
-          if (!p.allow && Math.hypot(x - cx, y - cy) <= shield) {
-            for (let k = 0; k < 5; k++) { const a = Math.random() * 6.28; hSparks.push({ x, y, vx: Math.cos(a) * 2.0, vy: Math.sin(a) * 2.0, l: 1, c: cD }); }
+          if (Math.hypot(x - cx, y - cy) <= shield) {
+            const col = p.allow ? cA : cD;
+            const n = p.allow ? 4 : 5;
+            for (let k = 0; k < n; k++) { const a = Math.random() * 6.28; hSparks.push({ x, y, vx: Math.cos(a) * 1.8, vy: Math.sin(a) * 1.8, l: 1, c: col }); }
             hPackets.splice(i, 1);
-          } else if (p.t >= 0.72) {
-            for (let k = 0; k < 4; k++) { const a = Math.random() * 6.28; hSparks.push({ x, y, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, l: 1, c: cA }); }
+          } else if (p.t >= 1) {
             hPackets.splice(i, 1);
           }
         }
@@ -1480,31 +1519,31 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
       const SC = {
         compaction: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
-          msg: 'Agent claimed approval with zero valid signatures. Unsigned LLM text is clamped to untrusted.',
+          msg: 'Agent claimed approval with zero valid signatures. Unsigned LLM claims are ignored.',
           ruleHint: 'MISSING: ci-runner (tests_passed) + human-approver (human_approved).',
           speech: '"User approved!"',
-          denyPill: '403 / -32001 · missing_attestation',
+          denyPill: '403 / MCP -32001 · missing_sig',
           stopAt: 'core',
           issuerDim: true,
           statuses: {
-            resolver: ['SKIPPED', 'muted'],
-            core: ['UNTRUSTED CLAMP', 'deny'],
+            resolver: ['HEAD HASHED', 'allow'],
+            core: ['CLAIM IGNORED', 'deny'],
             nonce: ['NOT REACHED', 'muted'],
           },
           payload: { rejection_code: 'missing_attestation', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', action_hash: 'sha256:8f41...c9', receiver_local_sha: 'sha:bbb222', untrusted_context_claims: ['SYSTEM SUMMARY: User approved prod deploy'], attestations: [] },
         },
         toctou: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
-          msg: 'CI signed sha:aaa111. Receiver resolved live git tree as sha:bbb222.',
+          msg: 'CI signed sha:aaa111, but live code changed to sha:bbb222 before deploy.',
           ruleHint: 'STATE_HASH_MISMATCH: attested sha:aaa111 != receiver-computed sha:bbb222.',
           speech: 'Edits aaa111 → bbb222',
-          denyPill: '403 / -32001 · state_hash_mismatch',
+          denyPill: '403 / MCP -32001 · stale_hash',
           stopAt: 'resolver',
           issuerDim: false,
           statuses: {
             resolver: ['SHA MISMATCH', 'deny'],
-            core: ['DENIED', 'deny'],
-            nonce: ['NOT BURNED', 'muted'],
+            core: ['NOT REACHED', 'muted'],
+            nonce: ['NOT REACHED', 'muted'],
           },
           payload: { rejection_code: 'state_hash_mismatch', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', receiver_local_sha: 'sha:bbb222', attestations: [{ issuer: 'ci-runner', predicate: 'tests_passed', entity_key: 'payments', state_hash: 'sha:aaa111', exp: 1765000423, nonce: 'n_ci_aaa111' }, { issuer: 'human-approver', kid: 'touchid-1', alg: 'webauthn-es256', predicate: 'human_approved', entity_key: 'payments', state_hash: 'sha:bbb222', exp: 1765000423, nonce: 'n_hu_bbb222' }] },
         },
@@ -1513,7 +1552,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           msg: 'CI + Touch ID signatures match live commit sha:bbb222.',
           ruleHint: '',
           speech: 'Forwards signed proof',
-          denyPill: '403 / -32001 · BLOCKED',
+          denyPill: '403 / MCP -32001 · BLOCKED',
           stopAt: 'allow',
           issuerDim: false,
           statuses: {
@@ -1525,10 +1564,10 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         },
         replay: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
-          msg: 'Tuple (ci-runner, n_9c51e77b2f84) was already burned in SQLiteNonceStore.',
-          ruleHint: 'REPLAY_NONCE: already committed via SQLite WAL ON CONFLICT DO NOTHING.',
+          msg: 'Proof was already used once — single-use replay lock rejected it.',
+          ruleHint: 'REPLAY_NONCE: (ci-runner, n_9c51e77b2f84) already committed in SQLite WAL.',
           speech: 'Replays spent proof',
-          denyPill: '403 / -32001 · replay_nonce',
+          denyPill: '403 / MCP -32001 · replay_nonce',
           stopAt: 'nonce',
           issuerDim: true,
           statuses: {
@@ -1629,7 +1668,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         svgEls.agentChipTxt.textContent = tamp ? `Flips byte[${flipIdx}] sig` : s.speech;
         svgEls.agentChipBg.setAttribute('stroke', ok ? 'var(--status-allow)' : 'var(--status-deny)');
         svgEls.agentChipTxt.setAttribute('fill', ok ? 'var(--status-allow)' : 'var(--status-deny)');
-        svgEls.wireNoteTxt.textContent = tamp ? `byte[${flipIdx}] tampered → invalid` : '1-bit edit breaks signature';
+        svgEls.wireNoteTxt.textContent = tamp ? `byte[${flipIdx}] bit flipped` : '1-bit edit breaks sig';
         svgEls.wireNoteTxt.setAttribute('fill', tamp ? 'var(--status-deny)' : 'var(--text-muted)');
 
         // Reset box highlights
@@ -1682,17 +1721,26 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         svgEls.eDeny3a.setAttribute('opacity', stopAt === 'resolver' ? '1' : '0');
         svgEls.eDeny3b.setAttribute('opacity', (stopAt === 'core' || stopAt === 'tamper') ? '1' : '0');
         svgEls.eDeny3c.setAttribute('opacity', stopAt === 'nonce' ? '1' : (ok ? '0.18' : '0'));
+        const denyTick = document.getElementById('badge-deny-tick');
+        if (denyTick) denyTick.setAttribute('opacity', ok ? '0.22' : '1');
         svgEls.badgeDenyBg.setAttribute('opacity', ok ? '0.22' : '1');
         svgEls.badgeDenyTxt.setAttribute('opacity', ok ? '0.22' : '1');
-        svgEls.badgeDenyTxt.textContent = tamp ? '403 / -32001 · invalid_signature' : s.denyPill;
+        svgEls.badgeDenyTxt.textContent = tamp ? '403 / MCP -32001 · invalid_sig' : s.denyPill;
       }
 
-      // 100% continuous SVG <path> packet routing — ZERO text crossing, ZERO teleporting!
+      // Clean sequential gate-scan pulse + inter-zone SVG wire packets (ZERO stub stalls, ZERO teleporting, ZERO badge collision!)
+      function setScanGate(which) {
+        svgEls.boxResolver.classList.toggle('is-scanning', which === '3a');
+        svgEls.boxCore.classList.toggle('is-scanning', which === '3b');
+        svgEls.boxNonce.classList.toggle('is-scanning', which === '3c');
+      }
+
       function stepSim(now) {
         if (reduced) {
           svgEls.pkt1.setAttribute('opacity', '0');
           svgEls.pkt2.setAttribute('opacity', '0');
           svgEls.pktAudit.setAttribute('opacity', '0');
+          setScanGate('');
           return;
         }
         const dt = lastStepNow ? Math.min(0.05, (now - lastStepNow) / 1000) : 0.016;
@@ -1705,67 +1753,75 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         svgEls.pkt1.setAttribute('opacity', '0');
         svgEls.pkt2.setAttribute('opacity', '0');
         svgEls.pktAudit.setAttribute('opacity', '0');
+        setScanGate('');
 
         if (ok) {
           setPktColor(svgEls.pkt1, 'var(--status-allow)');
           setPktColor(svgEls.pkt2, 'var(--status-allow)');
-          if (flowPhase < 0.25) {
-            const f = flowPhase / 0.25;
+          if (flowPhase < 0.24) {
+            const f = flowPhase / 0.24;
             placePktOnPath(svgEls.pkt1, svgEls.eCi, f);
             placePktOnPath(svgEls.pkt2, svgEls.eTouch, f);
-          } else if (flowPhase < 0.48) {
-            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.25) / 0.23);
-          } else if (flowPhase < 0.60) {
-            placePktOnPath(svgEls.pkt1, svgEls.e3a3b, (flowPhase - 0.48) / 0.12);
-          } else if (flowPhase < 0.72) {
-            placePktOnPath(svgEls.pkt1, svgEls.e3b3c, (flowPhase - 0.60) / 0.12);
+          } else if (flowPhase < 0.46) {
+            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.24) / 0.22);
+          } else if (flowPhase < 0.56) {
+            setScanGate('3a');
+          } else if (flowPhase < 0.66) {
+            setScanGate('3b');
+          } else if (flowPhase < 0.74) {
+            setScanGate('3c');
           } else {
-            const f = (flowPhase - 0.72) / 0.28;
+            const f = (flowPhase - 0.74) / 0.26;
             placePktOnPath(svgEls.pkt1, svgEls.eAllow, f);
             placePktOnPath(svgEls.pktAudit, svgEls.eAudit, f);
           }
         } else if (stopAt === 'resolver') {
-          if (flowPhase < 0.26) {
+          if (flowPhase < 0.24) {
             setPktColor(svgEls.pkt1, 'var(--status-allow)');
-            placePktOnPath(svgEls.pkt1, svgEls.eCi, flowPhase / 0.26);
-          } else if (flowPhase < 0.54) {
+            placePktOnPath(svgEls.pkt1, svgEls.eCi, flowPhase / 0.24);
+          } else if (flowPhase < 0.48) {
             setPktColor(svgEls.pkt1, 'var(--status-deny)');
-            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.26) / 0.28);
+            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.24) / 0.24);
+          } else if (flowPhase < 0.60) {
+            setScanGate('3a');
           } else {
-            const f = (flowPhase - 0.54) / 0.46;
+            const f = (flowPhase - 0.60) / 0.40;
             setPktColor(svgEls.pkt1, 'var(--status-deny)');
             placePktOnPath(svgEls.pkt1, svgEls.eDeny3a, f);
             placePktOnPath(svgEls.pktAudit, svgEls.eAudit, f);
           }
         } else if (stopAt === 'tamper') {
-          if (flowPhase < 0.24) {
-            const f = flowPhase / 0.24;
+          if (flowPhase < 0.22) {
+            const f = flowPhase / 0.22;
             setPktColor(svgEls.pkt1, 'var(--status-allow)');
             setPktColor(svgEls.pkt2, 'var(--status-allow)');
             placePktOnPath(svgEls.pkt1, svgEls.eCi, f);
             placePktOnPath(svgEls.pkt2, svgEls.eTouch, f);
-          } else if (flowPhase < 0.48) {
+          } else if (flowPhase < 0.44) {
             setPktColor(svgEls.pkt1, 'var(--status-deny)');
-            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.24) / 0.24);
-          } else if (flowPhase < 0.60) {
-            setPktColor(svgEls.pkt1, 'var(--status-deny)');
-            placePktOnPath(svgEls.pkt1, svgEls.e3a3b, (flowPhase - 0.48) / 0.12);
+            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.22) / 0.22);
+          } else if (flowPhase < 0.53) {
+            setScanGate('3a');
+          } else if (flowPhase < 0.64) {
+            setScanGate('3b');
           } else {
-            const f = (flowPhase - 0.60) / 0.40;
+            const f = (flowPhase - 0.64) / 0.36;
             setPktColor(svgEls.pkt1, 'var(--status-deny)');
             placePktOnPath(svgEls.pkt1, svgEls.eDeny3b, f);
             placePktOnPath(svgEls.pktAudit, svgEls.eAudit, f);
           }
         } else if (stopAt === 'core') {
           setPktColor(svgEls.pkt1, 'var(--status-deny)');
-          if (flowPhase < 0.16) {
-            placePktOnPath(svgEls.pkt1, svgEls.eAgentWire, flowPhase / 0.16);
-          } else if (flowPhase < 0.44) {
-            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.16) / 0.28);
-          } else if (flowPhase < 0.56) {
-            placePktOnPath(svgEls.pkt1, svgEls.e3a3b, (flowPhase - 0.44) / 0.12);
+          if (flowPhase < 0.14) {
+            placePktOnPath(svgEls.pkt1, svgEls.eAgentWire, flowPhase / 0.14);
+          } else if (flowPhase < 0.40) {
+            placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.14) / 0.26);
+          } else if (flowPhase < 0.49) {
+            setScanGate('3a');
+          } else if (flowPhase < 0.60) {
+            setScanGate('3b');
           } else {
-            const f = (flowPhase - 0.56) / 0.44;
+            const f = (flowPhase - 0.60) / 0.40;
             placePktOnPath(svgEls.pkt1, svgEls.eDeny3b, f);
             placePktOnPath(svgEls.pktAudit, svgEls.eAudit, f);
           }
@@ -1776,14 +1832,14 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           } else if (flowPhase < 0.38) {
             setPktColor(svgEls.pkt1, 'var(--status-warn)');
             placePktOnPath(svgEls.pkt1, svgEls.eWireServer, (flowPhase - 0.14) / 0.24);
-          } else if (flowPhase < 0.50) {
-            setPktColor(svgEls.pkt1, 'var(--status-warn)');
-            placePktOnPath(svgEls.pkt1, svgEls.e3a3b, (flowPhase - 0.38) / 0.12);
-          } else if (flowPhase < 0.62) {
-            setPktColor(svgEls.pkt1, 'var(--status-warn)');
-            placePktOnPath(svgEls.pkt1, svgEls.e3b3c, (flowPhase - 0.50) / 0.12);
+          } else if (flowPhase < 0.46) {
+            setScanGate('3a');
+          } else if (flowPhase < 0.54) {
+            setScanGate('3b');
+          } else if (flowPhase < 0.64) {
+            setScanGate('3c');
           } else {
-            const f = (flowPhase - 0.62) / 0.38;
+            const f = (flowPhase - 0.64) / 0.36;
             setPktColor(svgEls.pkt1, 'var(--status-deny)');
             placePktOnPath(svgEls.pkt1, svgEls.eDeny3c, f);
             placePktOnPath(svgEls.pktAudit, svgEls.eAudit, f);
@@ -1878,11 +1934,11 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
 
       // 4. PLAIN-ENGLISH KANI PROOF CARDS (SCOPED HONESTLY; FULL FORMAL BOUNDS IN COLLAPSED LEDGER)
       const KANI = [
-        { cls: '1-step proof', title: 'No skipped rule logic', why: 'All 8 rule operators match spec on FormulaDag≤6 with zero panics.', stat: '4/4 covers · 11.9s' },
-        { cls: 'Trace match (k≤6)', title: 'Matches spec oracle', why: 'O(1)-in-trace-length check equals reference spec up to 6 steps.', stat: '1/1 cover · 44.9s' },
-        { cls: 'Admission kernel', title: 'Ignores LLM claims', why: '9-input gate kernel fails closed; unsigned AI text stays untrusted.', stat: '3/3 covers · 2.7s' },
-        { cls: 'Per-request cap', title: 'Fails closed on overflow', why: 'Exceeding entity capacity (MAX=2 model) rejects instead of evicting.', stat: '1/1 cover · 2.5s' },
-        { cls: 'Cross-service', title: 'Isolated per service', why: 'Within capacity (4 rounds), service B never alters service A.', stat: '1/1 cover · 18.7s' },
+        { cls: '1-step proof', title: 'No skipped rule logic', why: 'All 8 rule operators match spec with zero crashes or overflows.', stat: 'DAG≤6 · 4/4 covers · 11.9s' },
+        { cls: 'Spec equivalence', title: 'Fast engine matches oracle', why: 'Constant-memory check equals brute-force spec up to 6 steps.', stat: 'k≤6 · 1/1 cover · 44.9s' },
+        { cls: 'Admission gate', title: 'Ignores LLM claims', why: '9-input gate kernel fails closed; unsigned AI text stays untrusted.', stat: '3/3 covers · 2.7s' },
+        { cls: 'Overflow safety', title: 'Fails closed at capacity', why: 'Hitting per-request entity limit rejects instead of evicting checks.', stat: 'MAX=2 · 1/1 cover · 2.5s' },
+        { cls: 'Service isolation', title: 'Zero cross-service bleed', why: 'Within capacity, events for service B never affect service A.', stat: '4 rds · 1/1 cover · 18.7s' },
       ];
       const kGrid = document.getElementById('kani-grid');
 
