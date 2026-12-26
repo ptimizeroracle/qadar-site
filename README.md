@@ -4,9 +4,9 @@ Static developer landing page for [**Qadar v0.2**](https://github.com/ptimizeror
 
 ## What's Inside
 
-- **`index.html`** — Zero-build, self-contained landing page (`< 15 KB` gzipped page JS, `0` `innerHTML`, Dark + Porcelain Daylight Light mode, `prefers-reduced-motion` support, WCAG 2.1 AA contrast).
-- **Interactive 2.5D Drawbridge Attack Simulator** — Orthographic Three.js PBR isometric diorama demonstrating `Valid Proof (200)`, `Fake Approval (403)`, `Edited After CI (403)`, `Replayed Proof (403)`, and live 1-bit Ed25519 signature tampering.
-- **Full-Page Living 3D Background** — Fixed 60fps perspective topographic lattice and Monument Valley monolith silhouettes reacting to `200`/`403` verdict waves.
+- **`index.html`** — Zero-build, zero-CDN static landing page (`0` external JS dependencies, `0` `innerHTML`, Dark + Porcelain Daylight Light mode, viewport-culled animations, `prefers-reduced-motion` support, WCAG 2.1 AA contrast).
+- **Interactive Photorealistic CGI Drawbridge Simulator (`cgi-plate-*.jpg`)** — 6 sub-pixel-locked isometric CGI plates (`Dark` + lazy-loaded `Porcelain Daylight` states) paired with a live 60 fps canvas FX layer: kinetic Agent catch/inspect/forward & tamper hand-off, laser verification curtain, sliding titanium Vault Open → Enter → Close door mechanism, and 1-bit Ed25519 signature tampering.
+- **Clean Telemetry Streamlines Background** — Subtle 30 fps 1× DPR directional flow streamlines and comets reacting to `200`/`403` verdict waves.
 - **Progressive Disclosure Drawers** — Full Kani CBMC harness table (`1,619` checks, KaPilot vacuity gate), WebAuthn L3 §7.2 hardening, Criterion benchmarks, and comparison matrix kept cleanly collapsible.
 
 ## Local Preview

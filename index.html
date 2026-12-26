@@ -144,13 +144,13 @@
     .hero-vignette {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
       background:
-        radial-gradient(circle at 70% 45%, transparent 24%, var(--bg-void) 86%),
-        linear-gradient(to right, var(--bg-void) 0%, rgba(5,7,11,0.62) 42%, transparent 74%);
+        radial-gradient(circle at 70% 45%, transparent 28%, rgba(5,7,11,0.58) 90%),
+        linear-gradient(to right, rgba(5,7,11,0.72) 0%, rgba(5,7,11,0.34) 44%, transparent 76%);
     }
     [data-theme="light"] .hero-vignette {
       background:
-        radial-gradient(circle at 70% 45%, transparent 24%, var(--bg-void) 86%),
-        linear-gradient(to right, var(--bg-void) 0%, rgba(243,241,236,0.82) 42%, transparent 74%);
+        radial-gradient(circle at 70% 45%, transparent 28%, rgba(243,241,236,0.58) 90%),
+        linear-gradient(to right, rgba(243,241,236,0.78) 0%, rgba(243,241,236,0.42) 44%, transparent 76%);
     }
 
     .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 5; }
@@ -257,9 +257,9 @@
     .metrics-bar {
       display: grid; grid-template-columns: repeat(4, 1fr);
       border-top: 1px solid var(--border-hairline);
-      background: rgba(10, 14, 20, 0.72); backdrop-filter: blur(8px);
+      background: rgba(10, 14, 20, 0.92);
     }
-    [data-theme="light"] .metrics-bar { background: rgba(255,255,255,0.82); }
+    [data-theme="light"] .metrics-bar { background: rgba(255,255,255,0.95); }
     .m-tile { padding: 18px 24px; border-right: 1px solid var(--border-hairline); position: relative; }
     .m-tile:last-child { border-right: none; }
     .m-tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--border-hairline); }
@@ -269,7 +269,7 @@
     .m-val { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.03em; display: block; line-height: 1.05; }
     .m-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; }
 
-    /* FULL-PAGE LIVING 3D ARCHITECTURAL BACKGROUND */
+    /* FULL-PAGE LIVING FLOW BACKGROUND (Ondine-inspired, elevated) */
     #ambient-3d-bg {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
       z-index: 0; pointer-events: none; display: block;
@@ -281,7 +281,7 @@
     [data-theme="light"] .wave-band { background: rgba(243, 241, 236, 0.56); }
     .wave-canvas { width: 100%; height: 100%; display: block; }
 
-    /* BANDS (subtle translucency so living 3D architecture breathes behind sections) */
+    /* BANDS (subtle translucency so living flow breathes behind sections) */
     .band { padding: 112px 0; border-bottom: 1px solid var(--border-hairline); background: rgba(8, 11, 16, 0.42); }
     .band-alt { background: rgba(11, 15, 22, 0.62); }
     [data-theme="light"] .band { background: rgba(243, 241, 236, 0.48); }
@@ -304,7 +304,7 @@
     details.drawer[open] summary { border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); }
     .drawer-body { padding: 20px; overflow-x: auto; }
 
-    /* 01 // SIMULATOR */
+    /* 01 // SIMULATOR — OPTION 2: MULTI-STATE CGI PLATES + LIVE 60FPS FX COMPOSITOR */
     .sc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .sc-pill {
       padding: 8px 14px; border: 1px solid var(--border-strong); background: var(--bg-surface);
@@ -318,45 +318,95 @@
     .sc-code.a { color: var(--status-allow); }
 
     .sim-stage { border: 1px solid var(--border-strong); background: var(--bg-void); }
-    .sim-canvas-wrap { position: relative; height: 410px; border-bottom: 1px solid var(--border-hairline); overflow: hidden; }
-    #boundary-canvas { width: 100%; height: 100%; display: block; cursor: pointer; }
-    .sim-2d-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .sim-canvas-wrap {
+      position: relative; width: 100%; height: clamp(340px, 50vw, 560px);
+      border-bottom: 1px solid var(--border-hairline); overflow: hidden;
+      background: #070A10; perspective: 1200px; cursor: pointer;
+    }
+    [data-theme="light"] .sim-canvas-wrap { background: #EEF1F6; }
+
+    .cgi-stage-rig {
+      position: absolute; inset: 0;
+      transform-origin: center center;
+      transform: scale(1.03) translate3d(0px, 0px, 0px);
+      will-change: transform;
+    }
+    .cgi-plate-stack {
+      position: absolute; inset: 0; pointer-events: none; user-select: none;
+    }
+    .cgi-plate {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: center 50%;
+      opacity: 0; z-index: 1;
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity;
+      pointer-events: none;
+    }
+    .cgi-plate.is-prev { opacity: 1; z-index: 1; }
+    .cgi-plate.is-active { opacity: 1; z-index: 2; }
+    .cgi-plate.cgi-plate-aux { opacity: 0; z-index: 0; transition: none; }
+
+    #boundary-canvas {
+      position: absolute; inset: 0; z-index: 4;
+      width: 100%; height: 100%; display: block; cursor: pointer;
+    }
+    .sim-2d-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
     .sim-tag {
       position: absolute; transform: translate(-50%, -50%);
       font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
       padding: 3px 8px; white-space: nowrap;
-      background: rgba(10, 14, 21, 0.84); border: 1px solid var(--border-strong); color: var(--text-primary);
+      background: rgba(10, 14, 21, 0.93); border: 1px solid var(--border-strong); color: var(--text-primary);
+      transition: border-color 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease);
     }
-    [data-theme="light"] .sim-tag { background: rgba(255, 255, 255, 0.92); }
+    [data-theme="light"] .sim-tag { background: rgba(255, 255, 255, 0.96); box-shadow: 0 2px 8px rgba(13, 17, 23, 0.08); }
     .sim-tag.allow { border-color: var(--status-allow); color: var(--status-allow); }
     .sim-tag.deny { border-color: var(--status-deny); color: var(--status-deny); }
     .sim-tag.rust { border-color: var(--accent-rust); color: var(--accent-rust); }
+    .sim-tag.is-open { border-color: var(--status-allow); color: var(--status-allow); box-shadow: 0 0 14px rgba(63, 185, 80, 0.35); }
     .sim-speech {
       position: absolute; transform: translate(-50%, -100%);
       font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
       padding: 4px 10px; white-space: nowrap;
-      background: var(--bg-surface); border: 1px solid var(--border-strong); color: var(--text-primary);
+      background: rgba(16, 22, 32, 0.94); border: 1px solid var(--border-strong); color: var(--text-primary);
+      pointer-events: auto; cursor: pointer;
+      transition: border-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease);
     }
+    [data-theme="light"] .sim-speech { background: rgba(255, 255, 255, 0.94); box-shadow: 0 2px 10px rgba(13, 17, 23, 0.08); }
+    .sim-speech:hover { border-color: var(--accent-rust); box-shadow: 0 0 14px rgba(224, 108, 62, 0.28); transform: translate(-50%, -104%); }
+    .sim-speech.is-active { border-color: var(--status-allow); color: var(--status-allow); box-shadow: 0 0 16px rgba(63, 185, 80, 0.30); }
     .sim-speech.bad { border-color: var(--status-deny); color: var(--status-deny); }
+    .sim-speech.bad.is-active { box-shadow: 0 0 18px rgba(248, 81, 73, 0.42); }
     .sim-pop {
       position: absolute; transform: translate(-50%, -50%);
       font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
       padding: 4px 9px; white-space: nowrap; transition: opacity 120ms linear;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     }
     .sim-pop.allow { background: var(--status-allow); color: #05070B; }
     .sim-pop.deny { background: var(--status-deny); color: #FFFFFF; }
     .sim-zones {
-      position: absolute; top: 14px; left: 18px; right: 18px;
+      position: absolute; top: 14px; left: 18px; right: 18px; z-index: 10;
       display: flex; justify-content: space-between; pointer-events: none;
       font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
     }
+    .sim-zones span {
+      padding: 3px 8px;
+      background: rgba(5, 7, 11, 0.64);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(240, 243, 246, 0.08);
+    }
+    [data-theme="light"] .sim-zones span {
+      background: rgba(255, 255, 255, 0.84);
+      border-color: rgba(13, 17, 23, 0.09);
+    }
     .sim-hint-pill {
-      position: absolute; bottom: 12px; right: 14px; pointer-events: none;
+      position: absolute; bottom: 12px; right: 14px; z-index: 10; pointer-events: none;
       padding: 4px 8px; background: rgba(10, 14, 21, 0.82); border: 1px solid var(--border-hairline);
       font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--text-muted);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     }
-    [data-theme="light"] .sim-hint-pill { background: rgba(255, 255, 255, 0.9); }
-    @media (max-width: 680px) { .sim-canvas-wrap { height: 340px; } }
+    [data-theme="light"] .sim-hint-pill { background: rgba(255, 255, 255, 0.90); }
+    @media (max-width: 680px) { .sim-canvas-wrap { height: 290px; } .sim-zones { font-size: 9px; gap: 4px; } }
 
     .sim-verdict {
       padding: 15px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -517,6 +567,7 @@
       .hero-h1 .line-in { transform: none; animation: none; }
       .reveal { opacity: 1; transform: none; transition: none; }
       .dot-live { animation: none; }
+      .cgi-plate { transition: none; }
     }
   </style>
 </head>
@@ -639,9 +690,19 @@
         </div>
 
         <div class="sim-stage">
-          <div class="sim-canvas-wrap">
-            <canvas id="boundary-canvas"></canvas>
-            <div id="sim-2d-layer" class="sim-2d-layer" aria-hidden="true"></div>
+          <div id="boundary-stage" class="sim-canvas-wrap">
+            <div id="cgi-stage-rig" class="cgi-stage-rig">
+              <div class="cgi-plate-stack" aria-hidden="true">
+                <img id="plate-dark-200" class="cgi-plate is-active" src="cgi-plate-dark-200.jpg" alt="" decoding="async" />
+                <img id="plate-dark-403" class="cgi-plate" src="cgi-plate-dark-403.jpg" alt="" decoding="async" />
+                <img id="plate-light-200" class="cgi-plate" data-src="cgi-plate-light-200.jpg" alt="" decoding="async" />
+                <img id="plate-light-403" class="cgi-plate" data-src="cgi-plate-light-403.jpg" alt="" decoding="async" />
+                <img id="plate-dark-200-open" class="cgi-plate cgi-plate-aux" src="cgi-plate-dark-200-open.jpg" alt="" decoding="async" />
+                <img id="plate-light-200-open" class="cgi-plate cgi-plate-aux" data-src="cgi-plate-light-200-open.jpg" alt="" decoding="async" />
+              </div>
+              <canvas id="boundary-canvas"></canvas>
+              <div id="sim-2d-layer" class="sim-2d-layer" aria-hidden="true"></div>
+            </div>
             <div class="sim-zones">
               <span style="color:var(--status-allow);">1. CI &amp; Passkey Sign</span>
               <span style="color:var(--status-deny);">2. Untrusted AI Agent</span>
@@ -946,14 +1007,24 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
     (() => {
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const root = document.documentElement;
-      const css = (v) => getComputedStyle(root).getPropertyValue(v).trim();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const themeCache = { rust: '#E06C3E', allow: '#3FB950', deny: '#F85149', border: '#26303F', light: false };
+      function refreshThemeCache() {
+        const cs = getComputedStyle(root);
+        themeCache.rust = cs.getPropertyValue('--accent-rust').trim() || '#E06C3E';
+        themeCache.allow = cs.getPropertyValue('--status-allow').trim() || '#3FB950';
+        themeCache.deny = cs.getPropertyValue('--status-deny').trim() || '#F85149';
+        themeCache.border = cs.getPropertyValue('--border-hairline').trim() || '#26303F';
+        themeCache.light = root.getAttribute('data-theme') === 'light';
+      }
+      refreshThemeCache();
 
       const themeBtn = document.getElementById('theme-btn');
       themeBtn.addEventListener('click', () => {
         const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
         themeBtn.textContent = next === 'dark' ? '☀ Light' : '☾ Dark';
+        refreshThemeCache();
       });
 
       const prog = document.getElementById('hud-progress');
@@ -1008,140 +1079,93 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       });
       installCopy.addEventListener('click', () => copy(installCmd.textContent, installCopy));
 
-      // 0. FULL-PAGE LIVING ARCHITECTURAL 3D BACKGROUND (SCROLL-PARALLAX MONOLITHS + WAVE LATTICE)
+      // 0. FULL-PAGE CLEAN FLOW BACKGROUND (1x DPR + 30fps throttled, zero gradient allocs)
       const bgCanvas = document.getElementById('ambient-3d-bg'), bgCtx = bgCanvas.getContext('2d');
-      let bgW = 0, bgH = 0, bgWave = 1, bgWaveKind = 'rust';
+      let bgW = 0, bgH = 0, bgWave = 1, bgWaveKind = 'rust', lastBgNow = 0;
       function triggerBgPulse(kind) { bgWave = 0; bgWaveKind = kind; }
 
       function resizeBg() {
         bgW = window.innerWidth; bgH = window.innerHeight;
-        bgCanvas.width = Math.floor(bgW * dpr); bgCanvas.height = Math.floor(bgH * dpr);
-        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCanvas.width = Math.max(1, bgW); bgCanvas.height = Math.max(1, bgH);
+        bgCtx.setTransform(1, 0, 0, 1, 0, 0);
       }
       resizeBg(); window.addEventListener('resize', resizeBg);
 
-      // Subtle Monument-Valley architectural monoliths & copper geometric rings drifting in 3D parallax
-      const bgPillars = [
-        { x: -6.8, y: 1.6, z: 3.2, w: 0.9, h: 3.4, d: 0.9, spd: 0.25, ring: false },
-        { x: -5.4, y: -2.2, z: 5.5, w: 1.2, h: 4.2, d: 1.2, spd: 0.18, ring: true },
-        { x: 6.4, y: 2.1, z: 3.8, w: 1.0, h: 3.6, d: 1.0, spd: 0.28, ring: false },
-        { x: 5.6, y: -1.8, z: 6.2, w: 1.4, h: 4.8, d: 1.4, spd: 0.15, ring: true },
-        { x: -7.6, y: -0.2, z: 7.4, w: 1.5, h: 5.2, d: 1.5, spd: 0.12, ring: false },
-        { x: 7.8, y: 0.4, z: 7.8, w: 1.3, h: 4.5, d: 1.3, spd: 0.14, ring: false },
-        { x: -3.2, y: 3.4, z: 8.6, w: 0.8, h: 2.8, d: 0.8, spd: 0.1, ring: true },
-        { x: 3.4, y: -3.2, z: 8.2, w: 0.9, h: 3.0, d: 0.9, spd: 0.11, ring: false },
-      ];
+      // 7 graceful flow streamlines with luminous directional comets
+      const LANES = 7;
+      const comets = [];
+      for (let l = 0; l < LANES; l++) {
+        for (let c = 0; c < 2; c++) {
+          comets.push({
+            lane: l,
+            u: (c * 0.5 + l * 0.17) % 1,
+            spd: 0.0016 + (l % 3) * 0.00046 + c * 0.00026,
+            kind: (l + c) % 4 === 0 ? 'ok' : (l + c) % 5 === 0 ? 'bad' : 'rust',
+          });
+        }
+      }
+
+      function laneY(lane, x, t, scr) {
+        const base = ((lane + 0.7) / (LANES + 0.4)) * bgH;
+        const amp = 22 + (lane % 3) * 10;
+        return base + Math.sin(x * 0.0032 + t * 0.9 + lane * 1.15 + scr * 0.35) * amp
+                    + Math.cos(x * 0.0017 - t * 0.55 + lane * 0.7) * (amp * 0.45);
+      }
 
       function drawAmbientBg(now) {
+        if (lastBgNow && now - lastBgNow < 32) return;
+        lastBgNow = now;
         bgCtx.clearRect(0, 0, bgW, bgH);
-        const light = root.getAttribute('data-theme') === 'light';
-        const cR = css('--accent-rust'), cA = css('--status-allow'), cD = css('--status-deny');
-        const t = now * 0.00055;
-        const scr = (window.scrollY || 0) * 0.0022;
-        const yaw = !reduced ? (mx - 0.5) * 0.22 : 0;
-        const pitch = 0.34 + (!reduced ? (my - 0.5) * 0.12 : 0) + Math.sin(scr * 0.6) * 0.06;
-        const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-        const fov = Math.min(bgW, bgH) * 0.95;
-        const ox = bgW * 0.5, oy = bgH * 0.52;
+        const light = themeCache.light;
+        const rgbRust = light ? '196,77,34' : '224,108,62';
+        const rgbOk = light ? '21,122,54' : '63,185,80';
+        const rgbBad = light ? '201,32,43' : '248,81,73';
+        const rgbInk = light ? '13,17,23' : '240,243,246';
+        const t = now * 0.001;
+        const scr = (window.scrollY || 0) * 0.0018;
 
-        function projBg(x, y, z) {
-          const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
-          const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp + 11.5;
-          const s = fov / Math.max(2, z2);
-          return { x: ox + x1 * s, y: oy - y2 * s, z: z2, s };
-        }
+        if (bgWave < 1) bgWave = Math.min(1, bgWave + 0.028);
+        const waveRgb = bgWaveKind === 'allow' ? rgbOk : bgWaveKind === 'deny' ? rgbBad : rgbRust;
+        const waveX = bgWave * (bgW + 260) - 130;
 
-        if (bgWave < 1) bgWave = Math.min(1, bgWave + 0.012);
-        const waveCol = bgWaveKind === 'allow' ? cA : bgWaveKind === 'deny' ? cD : cR;
-
-        // 1. Receding 3D Topographic Lattice Plane
-        const cols = 18, rows = 11;
-        const pts = [];
-        for (let r = 0; r <= rows; r++) {
-          const row = [];
-          const gz = (r - rows * 0.5) * 1.15;
-          for (let c = 0; c <= cols; c++) {
-            const gx = (c - cols * 0.5) * 1.25;
-            const dist = Math.hypot(gx * 0.7, gz);
-            let gy = -2.85 + Math.sin(gx * 0.42 + t * 2.1 + scr) * 0.24 + Math.cos(gz * 0.5 - t * 1.7) * 0.2;
-            let boost = 0;
-            if (bgWave < 1) {
-              const wr = bgWave * 14;
-              const d = Math.abs(dist - wr);
-              if (d < 1.8) {
-                boost = (1 - d / 1.8) * (1 - bgWave);
-                gy += Math.sin((1 - d / 1.8) * Math.PI) * 0.42 * (1 - bgWave);
-              }
-            }
-            row.push({ p: projBg(gx, gy, gz), boost });
-          }
-          pts.push(row);
-        }
-
+        // 1. Curved Streamlines (step 40px)
         bgCtx.lineWidth = 1;
-        for (let r = 0; r <= rows; r++) {
-          for (let c = 0; c <= cols; c++) {
-            const cur = pts[r][c];
-            if (c < cols) {
-              const nxt = pts[r][c + 1];
-              const b = Math.max(cur.boost, nxt.boost);
-              bgCtx.strokeStyle = b > 0.06 ? waveCol : (light ? 'rgba(13,17,23,0.065)' : 'rgba(240,243,246,0.055)');
-              bgCtx.globalAlpha = b > 0.06 ? 0.14 + b * 0.42 : 1;
-              bgCtx.beginPath(); bgCtx.moveTo(cur.p.x, cur.p.y); bgCtx.lineTo(nxt.p.x, nxt.p.y); bgCtx.stroke();
-            }
-            if (r < rows) {
-              const dn = pts[r + 1][c];
-              const b = Math.max(cur.boost, dn.boost);
-              bgCtx.strokeStyle = b > 0.06 ? waveCol : (light ? 'rgba(13,17,23,0.055)' : 'rgba(240,243,246,0.045)');
-              bgCtx.globalAlpha = b > 0.06 ? 0.14 + b * 0.42 : 1;
-              bgCtx.beginPath(); bgCtx.moveTo(cur.p.x, cur.p.y); bgCtx.lineTo(dn.p.x, dn.p.y); bgCtx.stroke();
-            }
+        for (let l = 0; l < LANES; l++) {
+          bgCtx.beginPath();
+          for (let x = 0; x <= bgW; x += 40) {
+            const y = laneY(l, x, t, scr);
+            if (x === 0) bgCtx.moveTo(x, y); else bgCtx.lineTo(x, y);
           }
+          bgCtx.strokeStyle = l % 2 === 0
+            ? `rgba(${rgbRust},${light ? 0.085 : 0.075})`
+            : `rgba(${rgbInk},${light ? 0.055 : 0.045})`;
+          bgCtx.stroke();
         }
-        bgCtx.globalAlpha = 1;
 
-        // 2. Floating 3D Architectural Monolith Pillars & Copper Octagonal Rings (Scroll Parallax)
-        bgPillars.forEach((m, idx) => {
-          const pyWrap = ((m.y + scr * m.spd * 7 + 5.5) % 11) - 5.5 + Math.sin(t * 1.4 + idx) * 0.18;
-          const hx = m.w * 0.5, hy = m.h * 0.5, hz = m.d * 0.5;
-          const rot = t * (idx % 2 === 0 ? 0.22 : -0.18) + idx * 0.5;
-          const cr = Math.cos(rot), sr = Math.sin(rot);
-          const v = [
-            [-hx, -hy, -hz], [hx, -hy, -hz], [hx, hy, -hz], [-hx, hy, -hz],
-            [-hx, -hy, hz], [hx, -hy, hz], [hx, hy, hz], [-hx, hy, hz],
-          ].map(([vx, vy, vz]) => projBg(m.x + vx * cr - vz * sr, pyWrap + vy, m.z + vx * sr + vz * cr));
+        // 2. Luminous Flowing Comets (zero gradient allocations per frame)
+        bgCtx.lineWidth = 1.6;
+        for (let i = 0; i < comets.length; i++) {
+          const cm = comets[i];
+          if (!reduced) cm.u = (cm.u + cm.spd) % 1;
+          const x = cm.u * (bgW + 140) - 70;
+          const y = laneY(cm.lane, x, t, scr);
+          const xMid = x - 26;
+          const yMid = laneY(cm.lane, xMid, t, scr);
+          const xTail = x - 62;
+          const yTail = laneY(cm.lane, xTail, t, scr);
+          const rgb = bgWave < 1 && Math.abs(x - waveX) < 180
+            ? waveRgb
+            : (cm.kind === 'ok' ? rgbOk : cm.kind === 'bad' ? rgbBad : rgbRust);
 
-          // Soft matte body fill (front + top silhouette)
-          bgCtx.fillStyle = light ? 'rgba(13,17,23,0.032)' : 'rgba(22,30,44,0.34)';
-          [[0,1,2,3],[1,5,6,2],[3,2,6,7]].forEach((f) => {
-            bgCtx.beginPath();
-            f.forEach((vi, k) => { if (k === 0) bgCtx.moveTo(v[vi].x, v[vi].y); else bgCtx.lineTo(v[vi].x, v[vi].y); });
-            bgCtx.closePath(); bgCtx.fill();
-          });
+          bgCtx.strokeStyle = `rgba(${rgb},${light ? 0.14 : 0.18})`;
+          bgCtx.beginPath(); bgCtx.moveTo(xTail, yTail); bgCtx.lineTo(xMid, yMid); bgCtx.stroke();
 
-          // Architectural wireframe edges
-          const pulseA = bgWave < 1 ? (1 - bgWave) * 0.25 : 0;
-          bgCtx.strokeStyle = pulseA > 0.05 ? waveCol : (idx % 3 === 0 ? cR : (light ? 'rgba(13,17,23,0.14)' : 'rgba(240,243,246,0.10)'));
-          bgCtx.globalAlpha = idx % 3 === 0 ? 0.24 + pulseA : (0.55 + pulseA);
-          bgCtx.lineWidth = 1;
-          [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]].forEach(([a, b]) => {
-            bgCtx.beginPath(); bgCtx.moveTo(v[a].x, v[a].y); bgCtx.lineTo(v[b].x, v[b].y); bgCtx.stroke();
-          });
+          bgCtx.strokeStyle = `rgba(${rgb},${light ? 0.42 : 0.50})`;
+          bgCtx.beginPath(); bgCtx.moveTo(xMid, yMid); bgCtx.lineTo(x, y); bgCtx.stroke();
 
-          // Optional slow-rotating Qadar octagonal collar around select monoliths
-          if (m.ring) {
-            const rr = m.w * 1.15;
-            bgCtx.strokeStyle = cR; bgCtx.globalAlpha = 0.28 + pulseA; bgCtx.lineWidth = 1.2;
-            bgCtx.beginPath();
-            for (let k = 0; k <= 8; k++) {
-              const a = (k / 8) * Math.PI * 2 - rot * 1.5;
-              const rp = projBg(m.x + Math.cos(a) * rr, pyWrap + 0.35, m.z + Math.sin(a) * rr);
-              if (k === 0) bgCtx.moveTo(rp.x, rp.y); else bgCtx.lineTo(rp.x, rp.y);
-            }
-            bgCtx.stroke();
-          }
-          bgCtx.globalAlpha = 1;
-        });
+          bgCtx.fillStyle = `rgba(${rgb},${light ? 0.72 : 0.85})`;
+          bgCtx.beginPath(); bgCtx.arc(x, y, 2.2, 0, Math.PI * 2); bgCtx.fill();
+        }
       }
 
       // 1. HERO 3D OCTAGONAL VAULT + HALFTONE FIELD
@@ -1192,17 +1216,17 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       let hTick = 0;
       function drawHero(now) {
         hCtx.clearRect(0, 0, hW, hH);
-        const light = root.getAttribute('data-theme') === 'light';
-        const cR = css('--accent-rust'), cA = css('--status-allow'), cD = css('--status-deny');
-        const dotCol = light ? 'rgba(13,17,23,0.16)' : 'rgba(240,243,246,0.15)';
+        const light = themeCache.light;
+        const cR = themeCache.rust, cA = themeCache.allow, cD = themeCache.deny;
+        const dotCol = light ? 'rgba(13,17,23,0.12)' : 'rgba(240,243,246,0.11)';
         const t = now * 0.00055, cx = hW * 0.68, cy = hH * 0.46, pmx = mx * hW, pmy = my * hH;
 
-        for (let x = 16; x < hW; x += 32) {
-          for (let y = 16; y < hH; y += 32) {
+        for (let x = 16; x < hW; x += 36) {
+          for (let y = 16; y < hH; y += 36) {
             const d = Math.hypot(x - pmx, y - pmy);
             const w = Math.sin(Math.hypot(x - cx, y - cy) * 0.025 - t * 3) * 0.5 + 0.5;
-            let sz = 1 + w * 0.9, fill = dotCol;
-            if (d < 170) { sz += (1 - d / 170) * 2.0; fill = heroMode === 'allow' ? cA : cR; }
+            let sz = 0.9 + w * 0.8, fill = dotCol;
+            if (d < 170) { sz += (1 - d / 170) * 1.8; fill = heroMode === 'allow' ? cA : cR; }
             hCtx.fillStyle = fill; hCtx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
           }
         }
@@ -1247,8 +1271,8 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         }
       }
 
-      // 2. OSCILLATING WAVEFORMS
-      const waves = Array.from(document.querySelectorAll('.wave-canvas')).map((c) => ({ c, ctx: c.getContext('2d'), p: Number(c.getAttribute('data-w')) * 1.7, w: 0, h: 56 }));
+      // 2. OSCILLATING WAVEFORMS (viewport-culled, cached theme colors)
+      const waves = Array.from(document.querySelectorAll('.wave-canvas')).map((c) => ({ c, ctx: c.getContext('2d'), p: Number(c.getAttribute('data-w')) * 1.7, w: 0, h: 56, vis: true }));
       function resizeWaves() {
         waves.forEach((wc) => {
           const r = wc.c.parentElement.getBoundingClientRect();
@@ -1259,24 +1283,27 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       resizeWaves(); window.addEventListener('resize', resizeWaves);
 
       function drawWaves(now) {
-        const cR = css('--accent-rust'), cA = css('--status-allow'), gC = css('--border-hairline'), t = now * 0.0016;
+        const cR = themeCache.rust, cA = themeCache.allow, gC = themeCache.border, t = now * 0.0016;
         scrollVel *= 0.92;
-        waves.forEach(({ ctx, w, h, p }) => {
+        for (let wi = 0; wi < waves.length; wi++) {
+          const wc = waves[wi];
+          if (!wc.vis) continue;
+          const { ctx, w, h, p } = wc;
           ctx.clearRect(0, 0, w, h);
           ctx.strokeStyle = gC; ctx.lineWidth = 1;
           for (let gx = 0; gx < w; gx += 52) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
           [{ c: cR, a: 12 + scrollVel * 0.4, f: 0.022, s: 1.1 }, { c: cA, a: 8 + scrollVel * 0.25, f: 0.036, s: -1.5 }].forEach((ch) => {
             ctx.beginPath();
-            for (let x = 0; x <= w; x += 4) {
+            for (let x = 0; x <= w; x += 6) {
               const y = h * 0.5 + Math.sin(x * ch.f + t * ch.s + p) * ch.a * Math.cos(x * 0.004 + t * 0.4);
               if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
             ctx.strokeStyle = ch.c; ctx.lineWidth = 1.3; ctx.stroke();
           });
-        });
+        }
       }
 
-      // 3. RESTRAINED ARCHITECTURAL 2.5D ISOMETRIC SIMULATOR (THREE.JS PBR: BLAST DOOR | DRAWBRIDGE)
+      // 3. OPTION 2: PHOTOREALISTIC MULTI-STATE CGI PLATES + LIVE 60FPS CANVAS FX COMPOSITOR
       const SC = {
         compaction: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
@@ -1310,14 +1337,1163 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       const HEX = ['7c','30','a4','f1','9e','82','11','b9','4d','06','e2','5a','c8','19','f0','3b'];
       let curSc = 'valid', flipIdx = -1;
 
+      const stageWrap = document.getElementById('boundary-stage');
+      const stageRig = document.getElementById('cgi-stage-rig');
       const bCanvas = document.getElementById('boundary-canvas');
+      const bCtx = bCanvas.getContext('2d');
       const sim2dLayer = document.getElementById('sim-2d-layer');
       const simVerdict = document.getElementById('sim-verdict'), vBadge = document.getElementById('v-badge'), vMsg = document.getElementById('v-msg');
       const hexHint = document.getElementById('hex-hint'), hexRow = document.getElementById('hex-row'), jsonPre = document.getElementById('json-pre'), pillValidCode = document.getElementById('pill-valid-code');
       const scPills = Array.from(document.querySelectorAll('.sc-pill'));
 
-      // Hooks populated once Three.js boots asynchronously
-      let simApi = { resetMotion: () => {}, setTheme: () => {}, step: () => {} };
+      const PLATES = {
+        'dark-200': document.getElementById('plate-dark-200'),
+        'dark-403': document.getElementById('plate-dark-403'),
+        'light-200': document.getElementById('plate-light-200'),
+        'light-403': document.getElementById('plate-light-403'),
+      };
+      const OPEN_PLATES = {
+        dark: document.getElementById('plate-dark-200-open'),
+        light: document.getElementById('plate-light-200-open'),
+      };
+      let activePlateKey = 'dark-200';
+      let prevPlateTimer = null;
+
+      function ensureThemePlates(theme) {
+        const list = [PLATES[`${theme}-200`], PLATES[`${theme}-403`], OPEN_PLATES[theme]];
+        for (let i = 0; i < list.length; i++) {
+          const img = list[i];
+          if (img && !img.getAttribute('src')) {
+            const ds = img.getAttribute('data-src');
+            if (ds) img.setAttribute('src', ds);
+          }
+        }
+      }
+
+      function syncPlateState() {
+        const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
+        const theme = themeCache.light ? 'light' : 'dark';
+        ensureThemePlates(theme);
+        const nextKey = `${theme}-${ok ? '200' : '403'}`;
+        if (!ok) {
+          vault.state = 'closed';
+          vault.open = 0;
+          vault.wheelAngle = 0;
+          vault.holdTimer = 0;
+        }
+        if (nextKey === activePlateKey) return;
+        const prevKey = activePlateKey;
+        activePlateKey = nextKey;
+        clearTimeout(prevPlateTimer);
+        Object.keys(PLATES).forEach((k) => {
+          PLATES[k].classList.remove('is-active', 'is-prev');
+        });
+        if (PLATES[prevKey]) PLATES[prevKey].classList.add('is-prev');
+        if (PLATES[nextKey]) PLATES[nextKey].classList.add('is-active');
+        prevPlateTimer = setTimeout(() => {
+          if (PLATES[prevKey] && prevKey !== activePlateKey) {
+            PLATES[prevKey].classList.remove('is-prev');
+          }
+        }, 460);
+      }
+
+      // Calibrated 1344x756 (16:9) normalized coordinates measured from the pixel-locked CGI plates
+      const PLATE_ASP = 1344 / 756;
+      const LANDMARKS = {
+        touchId: { x: 0.226, y: 0.556, rx: 0.039, ry: 0.035 },
+        gimbal:  { x: 0.482, y: 0.438, rx: 0.056, ry: 0.064 },
+        vaultDoor: { x: 0.788, y: 0.436 },
+        vaultChamber: { x: 0.836, y: 0.398 },
+        vaultWheel: { x: 0.824, y: 0.386, rx: 0.022, ry: 0.028 },
+        // Exact beveled doorway polygon measured from calibration grid (vault_grid.png)
+        vaultDoorPoly: [
+          { x: 0.790, y: 0.278 },
+          { x: 0.861, y: 0.348 },
+          { x: 0.861, y: 0.495 },
+          { x: 0.790, y: 0.432 },
+        ],
+        vaultDoorSlideH: 0.165,
+        curtain200: { x0: 0.631, yTop0: 0.289, yBot0: 0.535, x1: 0.691, yTop1: 0.189, yBot1: 0.435 },
+        curtain403Dark:  { x0: 0.548, yTop0: 0.205, yBot0: 0.585, x1: 0.597, yTop1: 0.110, yBot1: 0.490, impactX: 0.574 },
+        curtain403Light: { x0: 0.632, yTop0: 0.290, yBot0: 0.675, x1: 0.690, yTop1: 0.190, yBot1: 0.575, impactX: 0.598 },
+        // Server rack blinking LED coordinates (front isometric face of rack)
+        rackLeds: [
+          { x: 0.160, y: 0.344, p: 0.2 }, { x: 0.172, y: 0.333, p: 1.7 }, { x: 0.184, y: 0.322, p: 3.1 },
+          { x: 0.160, y: 0.369, p: 2.4 }, { x: 0.172, y: 0.358, p: 0.8 }, { x: 0.184, y: 0.347, p: 4.5 },
+          { x: 0.160, y: 0.396, p: 5.1 }, { x: 0.172, y: 0.385, p: 1.3 }, { x: 0.184, y: 0.374, p: 3.9 },
+          { x: 0.160, y: 0.486, p: 0.6 }, { x: 0.173, y: 0.474, p: 2.9 }, { x: 0.185, y: 0.462, p: 4.2 },
+          { x: 0.161, y: 0.506, p: 3.4 }, { x: 0.175, y: 0.494, p: 1.1 },
+        ],
+        // Piecewise smooth 3-island track polyline ending deep inside the open vault chamber
+        track: [
+          { u: 0.00, x: 0.226, y: 0.544 }, // Touch ID / CI spawn
+          { u: 0.16, x: 0.286, y: 0.515 }, // Gangway left
+          { u: 0.30, x: 0.386, y: 0.513 }, // Gangway right
+          { u: 0.44, x: 0.482, y: 0.494 }, // Untrusted AI Agent hand-off point
+          { u: 0.58, x: 0.580, y: 0.485 }, // Copper drawbridge entry
+          { u: 0.72, x: 0.663, y: 0.474 }, // Drawbridge midpoint under laser curtain
+          { u: 0.88, x: 0.778, y: 0.446 }, // Vault doorway threshold
+          { u: 1.00, x: 0.834, y: 0.402 }, // Deep inside open titanium vault chamber
+        ],
+      };
+
+      function sampleTrack(u) {
+        const pts = LANDMARKS.track;
+        const clamped = Math.max(0, Math.min(1, u));
+        for (let i = 0; i < pts.length - 1; i++) {
+          const a = pts[i], b = pts[i + 1];
+          if (clamped >= a.u && clamped <= b.u) {
+            const f = (clamped - a.u) / Math.max(1e-5, b.u - a.u);
+            return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+          }
+        }
+        return { x: pts[pts.length - 1].x, y: pts[pts.length - 1].y };
+      }
+
+      let bW = 1, bH = 1;
+      function getPlateRect() {
+        const boxAsp = bW / Math.max(1, bH);
+        let rw, rh, ox, oy;
+        if (boxAsp > PLATE_ASP) {
+          rw = bW; rh = bW / PLATE_ASP;
+          ox = 0; oy = (bH - rh) * 0.5;
+        } else {
+          rh = bH; rw = bH * PLATE_ASP;
+          ox = (bW - rw) * 0.5; oy = 0;
+        }
+        return { ox, oy, rw, rh };
+      }
+
+      function n2px(nx, ny, rect) {
+        return { x: rect.ox + nx * rect.rw, y: rect.oy + ny * rect.rh };
+      }
+
+      function easeInOutCubic(x) {
+        const t = Math.max(0, Math.min(1, x));
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      // Floating HUD labels (pure DOM APIs, cleanly above hardware)
+      function mkEl(cls, txt) {
+        const el = document.createElement('div');
+        el.className = cls;
+        el.textContent = txt;
+        sim2dLayer.appendChild(el);
+        return el;
+      }
+      const lblCI = mkEl('sim-tag allow', 'CI + PASSKEY');
+      const lblAgent = mkEl('sim-speech', 'Forwards signed proof');
+      lblAgent.setAttribute('role', 'button');
+      lblAgent.setAttribute('tabindex', '0');
+      lblAgent.setAttribute('title', 'Click to trigger agent hand-off');
+      const lblGate = mkEl('sim-tag rust', 'QADAR DRAWBRIDGE');
+      const lblVault = mkEl('sim-tag', 'PROD VAULT · SEALED');
+      let lastAgentTxt = '', lastAgentCls = '', lastVaultTxt = '', lastVaultCls = '';
+
+      function positionStaticHud() {
+        const rect = getPlateRect();
+        placeHudEl(lblCI, 0.156, 0.185, rect);
+        placeHudEl(lblAgent, 0.482, 0.278, rect);
+        placeHudEl(lblGate, 0.665, 0.130, rect);
+        placeHudEl(lblVault, 0.848, 0.125, rect);
+      }
+
+      function resizeSimCanvas() {
+        const r = stageWrap.getBoundingClientRect();
+        bW = Math.max(1, r.width);
+        bH = Math.max(1, r.height);
+        bCanvas.width = Math.floor(bW * dpr);
+        bCanvas.height = Math.floor(bH * dpr);
+        bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        positionStaticHud();
+      }
+      resizeSimCanvas();
+      window.addEventListener('resize', resizeSimCanvas);
+
+      const pops = [];
+      function spawnPop(nx, ny, text, isAllow) {
+        const el = document.createElement('div');
+        el.className = 'sim-pop ' + (isAllow ? 'allow' : 'deny');
+        el.textContent = text;
+        sim2dLayer.appendChild(el);
+        pops.push({ el, nx, ny, life: 1.0 });
+      }
+
+      function placeHudEl(el, nx, ny, rect) {
+        const p = n2px(nx, ny, rect);
+        el.style.left = p.x.toFixed(1) + 'px';
+        el.style.top = p.y.toFixed(1) + 'px';
+      }
+
+      // Live FX & Vault Mechanical Door State Machine
+      const vault = {
+        state: 'closed', // 'closed' | 'unlocking' | 'opening' | 'open' | 'closing'
+        open: 0,         // 0 (closed) .. 1 (fully open)
+        unlockP: 0,      // 0..1 wheel rotation phase
+        wheelAngle: 0,
+        holdTimer: 0,    // seconds to keep open after proof enters
+        interiorFlash: 0,
+        lockSealFlash: 0,
+      };
+
+      const cubes = [];
+      const rings = [];
+      const sparks = [];
+      const arcs = [];
+      const pitMotes = Array.from({ length: 8 }, (_, i) => ({
+        ang: (i / 8) * Math.PI * 2,
+        r: 0.018 + (i % 3) * 0.012,
+        yOff: Math.random() * 0.06,
+        spd: 0.45 + (i % 4) * 0.22,
+      }));
+
+      let laserSweep = 0;
+      let agentFlare = 0;
+      let agentSpinBoost = 0;
+      let agentHover = false;
+      let vaultHover = false;
+      let camShake = 0;
+      let parX = 0, parY = 0, targetParX = 0, targetParY = 0;
+      let lastStepNow = 0;
+
+      stageWrap.addEventListener('pointermove', (e) => {
+        const r = stageWrap.getBoundingClientRect();
+        const fx = (e.clientX - r.left) / Math.max(1, r.width);
+        const fy = (e.clientY - r.top) / Math.max(1, r.height);
+        if (!reduced) {
+          targetParX = (fx - 0.5) * 2;
+          targetParY = (fy - 0.5) * 2;
+        }
+        const rect = getPlateRect();
+        const pNx = (e.clientX - r.left - rect.ox) / Math.max(1, rect.rw);
+        const pNy = (e.clientY - r.top - rect.oy) / Math.max(1, rect.rh);
+        agentHover = Math.hypot(pNx - LANDMARKS.gimbal.x, pNy - LANDMARKS.gimbal.y) < 0.095;
+        vaultHover = pNx > 0.74 && pNx < 0.94 && pNy > 0.16 && pNy < 0.58;
+      });
+      stageWrap.addEventListener('pointerleave', () => {
+        targetParX = 0; targetParY = 0;
+        agentHover = false; vaultHover = false;
+      });
+
+      function triggerAgentBurst() {
+        const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
+        agentFlare = 1.0;
+        agentSpinBoost = 1.0;
+        spawnRing(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, ok ? '224,108,62' : '248,81,73', 0.078, 0.95, 0.032);
+        if (cubes.length < 3) spawnCube();
+      }
+      lblAgent.addEventListener('click', (e) => {
+        e.stopPropagation();
+        triggerAgentBurst();
+      });
+      lblAgent.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          triggerAgentBurst();
+        }
+      });
+
+      function spawnRing(nx, ny, color, maxR, tiltY, speed) {
+        rings.push({ nx, ny, color, r: 0.006, maxR, tiltY: tiltY || 0.56, life: 1.0, spd: speed || 0.024 });
+      }
+
+      function spawnSparks(nx, ny, color, count, dirX) {
+        for (let i = 0; i < count; i++) {
+          const ang = (dirX < 0 ? Math.PI : 0) + (Math.random() - 0.5) * 2.2;
+          const spd = 0.0022 + Math.random() * 0.0052;
+          sparks.push({
+            nx, ny,
+            vx: Math.cos(ang) * spd * (dirX < 0 ? 1.15 : 1),
+            vy: Math.sin(ang) * spd - 0.0024 - Math.random() * 0.0025,
+            color,
+            size: 1.8 + Math.random() * 2.4,
+            life: 0.75 + Math.random() * 0.45,
+          });
+        }
+      }
+
+      function spawnZapArc(x0, y0, x1, y1, colorRgb) {
+        const col = colorRgb || '255,130,124';
+        for (let b = 0; b < 3; b++) {
+          const pts = [{ x: x0, y: y0 }];
+          const segs = 6;
+          for (let i = 1; i < segs; i++) {
+            const f = i / segs;
+            pts.push({
+              x: x0 + (x1 - x0) * f + (Math.random() - 0.5) * 0.020,
+              y: y0 + (y1 - y0) * f + (Math.random() - 0.5) * 0.024,
+            });
+          }
+          pts.push({ x: x1, y: y1 });
+          arcs.push({ pts, life: 1.0, color: col });
+        }
+      }
+
+      function spawnCube() {
+        const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
+        const startBad = !s.fromSigned;
+        const label = tamp ? 'BAD SIG' : s.shortTag;
+        const startU = s.fromSigned ? 0.0 : 0.44;
+        const pos = sampleTrack(startU);
+        const initState = s.fromSigned ? 'glide' : 'agent_forge';
+        cubes.push({
+          u: startU,
+          nx: pos.x,
+          ny: pos.y,
+          hop: 0,
+          vx: 0, vy: 0, rot: 0, vrot: 0,
+          ok,
+          fromSigned: s.fromSigned,
+          corrupted: startBad,
+          displayLabel: startBad ? label : 'CI+ID',
+          targetLabel: label,
+          tag: tamp ? '403 TAMPERED' : s.tag,
+          state: initState, // 'glide' | 'agent_hold' | 'agent_forge' | 'entering' | 'bounce'
+          agentHandled: !s.fromSigned,
+          holdT: 0,
+          tamperFired: false,
+          passed: false,
+          scale: s.fromSigned ? 1.0 : 0.35,
+          life: 1.0,
+          squash: 0.25,
+          trail: [],
+        });
+        if (s.fromSigned) {
+          spawnRing(LANDMARKS.touchId.x, LANDMARKS.touchId.y, '63,185,80', 0.068, 0.78, 0.028);
+          spawnSparks(LANDMARKS.touchId.x, LANDMARKS.touchId.y - 0.015, '126,231,135', 7, 1);
+        } else {
+          agentFlare = 1.0;
+          agentSpinBoost = 1.0;
+          spawnRing(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, curSc === 'replay' ? '210,153,34' : '248,81,73', 0.076, 1.0, 0.030);
+        }
+      }
+
+      function resetMotion() {
+        cubes.length = 0;
+        pops.forEach((p) => p.el.remove());
+        pops.length = 0;
+        rings.length = 0;
+        sparks.length = 0;
+        arcs.length = 0;
+        laserSweep = 0;
+        vault.state = 'closed';
+        vault.open = 0;
+        vault.unlockP = 0;
+        vault.wheelAngle = 0;
+        vault.holdTimer = 0;
+        vault.interiorFlash = 0;
+        syncPlateState();
+        spawnCube();
+      }
+
+      function buildVaultPolyPath(ctx, rect, expandLeft) {
+        const poly = LANDMARKS.vaultDoorPoly;
+        const p0 = n2px(poly[0].x - (expandLeft || 0), poly[0].y - (expandLeft ? expandLeft * 0.45 : 0), rect);
+        const p1 = n2px(poly[1].x, poly[1].y, rect);
+        const p2 = n2px(poly[2].x, poly[2].y, rect);
+        const p3 = n2px(poly[3].x - (expandLeft || 0), poly[3].y - (expandLeft ? expandLeft * 0.45 : 0), rect);
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        return { p0, p1, p2, p3 };
+      }
+
+      // Draw crisp isometric translucent 3D-shaded proof cube
+      function drawIsoCube(ctx, cx, cy, sz, isBad, label, rot, alpha, squash, isLight, ghostEcho) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.translate(cx, cy);
+        if (rot) ctx.rotate(rot);
+        const sy = 1 - squash * 0.28;
+        const sx = 1 + squash * 0.16;
+        ctx.scale(sx, sy);
+
+        const ax = sz * 0.86, ay = sz * 0.48;
+        const h = sz * 0.96;
+
+        const glowRgb = isBad ? '248,81,73' : '63,185,80';
+        const hiRgb = isBad ? '255,168,165' : '168,255,188';
+        const gGrad = ctx.createRadialGradient(0, -h * 0.15, sz * 0.1, 0, -h * 0.15, sz * 1.9);
+        gGrad.addColorStop(0, `rgba(${glowRgb},${isLight ? 0.34 : 0.48})`);
+        gGrad.addColorStop(0.55, `rgba(${glowRgb},${isLight ? 0.10 : 0.16})`);
+        gGrad.addColorStop(1, `rgba(${glowRgb},0)`);
+        ctx.fillStyle = gGrad;
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.15, sz * 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        const topC = { x: 0, y: -h * 0.5 - ay };
+        const topL = { x: -ax, y: -h * 0.5 };
+        const topR = { x: ax, y: -h * 0.5 };
+        const topF = { x: 0, y: -h * 0.5 + ay };
+        const botL = { x: -ax, y: h * 0.5 };
+        const botR = { x: ax, y: h * 0.5 };
+        const botF = { x: 0, y: h * 0.5 + ay };
+        const botB = { x: 0, y: h * 0.5 - ay };
+
+        if (ghostEcho) {
+          ctx.save();
+          ctx.translate(-sz * 0.42, sz * 0.12);
+          ctx.strokeStyle = 'rgba(210,153,34,0.45)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y); ctx.lineTo(botR.x, botR.y);
+          ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y); ctx.lineTo(topL.x, topL.y); ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.strokeStyle = `rgba(${hiRgb},0.28)`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(topC.x, topC.y); ctx.lineTo(botB.x, botB.y);
+        ctx.moveTo(botL.x, botL.y); ctx.lineTo(botB.x, botB.y); ctx.lineTo(botR.x, botR.y);
+        ctx.stroke();
+
+        const leftG = ctx.createLinearGradient(-ax, -h * 0.4, 0, h * 0.55);
+        leftG.addColorStop(0, isBad ? 'rgba(215,44,44,0.78)' : 'rgba(38,166,65,0.76)');
+        leftG.addColorStop(1, isBad ? 'rgba(130,18,22,0.88)' : 'rgba(17,92,38,0.86)');
+        ctx.fillStyle = leftG;
+        ctx.beginPath();
+        ctx.moveTo(topL.x, topL.y); ctx.lineTo(topF.x, topF.y);
+        ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y);
+        ctx.closePath(); ctx.fill();
+
+        const rightG = ctx.createLinearGradient(0, -h * 0.4, ax, h * 0.55);
+        rightG.addColorStop(0, isBad ? 'rgba(248,81,73,0.84)' : 'rgba(63,185,80,0.82)');
+        rightG.addColorStop(1, isBad ? 'rgba(168,28,32,0.90)' : 'rgba(26,124,52,0.88)');
+        ctx.fillStyle = rightG;
+        ctx.beginPath();
+        ctx.moveTo(topF.x, topF.y); ctx.lineTo(topR.x, topR.y);
+        ctx.lineTo(botR.x, botR.y); ctx.lineTo(botF.x, botF.y);
+        ctx.closePath(); ctx.fill();
+
+        const topG = ctx.createLinearGradient(0, topC.y, 0, topF.y);
+        topG.addColorStop(0, isBad ? 'rgba(255,152,148,0.92)' : 'rgba(148,255,172,0.92)');
+        topG.addColorStop(1, isBad ? 'rgba(248,81,73,0.84)' : 'rgba(63,185,80,0.82)');
+        ctx.fillStyle = topG;
+        ctx.beginPath();
+        ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y);
+        ctx.lineTo(topF.x, topF.y); ctx.lineTo(topL.x, topL.y);
+        ctx.closePath(); ctx.fill();
+
+        const coreG = ctx.createRadialGradient(0, 0, 1, 0, 0, sz * 0.65);
+        coreG.addColorStop(0, 'rgba(255,255,255,0.62)');
+        coreG.addColorStop(0.5, `rgba(${hiRgb},0.22)`);
+        coreG.addColorStop(1, `rgba(${glowRgb},0)`);
+        ctx.fillStyle = coreG;
+        ctx.beginPath(); ctx.arc(0, 0, sz * 0.65, 0, Math.PI * 2); ctx.fill();
+
+        ctx.strokeStyle = `rgba(${hiRgb},0.88)`;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y); ctx.lineTo(botR.x, botR.y);
+        ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y); ctx.lineTo(topL.x, topL.y); ctx.closePath();
+        ctx.moveTo(topL.x, topL.y); ctx.lineTo(topF.x, topF.y); ctx.lineTo(topR.x, topR.y);
+        ctx.moveTo(topF.x, topF.y); ctx.lineTo(botF.x, botF.y);
+        ctx.stroke();
+
+        ctx.font = `700 ${Math.max(8, Math.round(sz * 0.44))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tw = ctx.measureText(label).width + 8;
+        const th = Math.max(12, sz * 0.62);
+        ctx.fillStyle = isBad ? 'rgba(92, 10, 14, 0.88)' : 'rgba(5, 18, 10, 0.86)';
+        ctx.strokeStyle = `rgba(${hiRgb}, 0.9)`;
+        ctx.lineWidth = 1;
+        ctx.fillRect(-tw * 0.5, -h * 0.52 - th * 0.5, tw, th);
+        ctx.strokeRect(-tw * 0.5, -h * 0.52 - th * 0.5, tw, th);
+        ctx.fillStyle = isBad ? '#FFFFFF' : '#B7FFCA';
+        ctx.fillText(label, 0, -h * 0.52 + 0.5);
+
+        ctx.restore();
+      }
+
+      // Draw kinetic vault locking wheel reticle & sliding mechanical titanium door
+      function drawVaultMechanism(ctx, rect, isLight, ok, enteringCubes) {
+        const theme = isLight ? 'light' : 'dark';
+        const openImg = OPEN_PLATES[theme];
+        const closedImg = PLATES[`${theme}-200`];
+        const openVal = easeInOutCubic(vault.open);
+
+        // 1. Exterior emerald light spill onto the right platform deck as the vault opens
+        if (ok && openVal > 0.01) {
+          const spillP = n2px(0.808, 0.478, rect);
+          ctx.save();
+          const spG = ctx.createRadialGradient(spillP.x, spillP.y, 2, spillP.x, spillP.y, rect.rw * 0.092 * (0.4 + 0.6 * openVal));
+          spG.addColorStop(0, `rgba(92,245,130,${(openVal * (isLight ? 0.24 : 0.36) + vault.interiorFlash * 0.25).toFixed(2)})`);
+          spG.addColorStop(0.55, `rgba(63,185,80,${(openVal * (isLight ? 0.09 : 0.14)).toFixed(2)})`);
+          spG.addColorStop(1, 'rgba(63,185,80,0)');
+          ctx.fillStyle = spG;
+          ctx.beginPath();
+          ctx.ellipse(spillP.x, spillP.y, rect.rw * 0.092, rect.rh * 0.068, 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Real open chamber + entering green proof cube + sliding photorealistic titanium door
+        if (ok && (openVal > 0.002 || vault.state !== 'closed') && openImg && openImg.complete && openImg.naturalWidth > 0) {
+          ctx.save();
+          const { p0, p1, p2, p3 } = buildVaultPolyPath(ctx, rect, 0);
+          ctx.clip();
+
+          // Reveal the pixel-locked open vault interior chamber
+          ctx.drawImage(openImg, rect.ox, rect.oy, rect.rw, rect.rh);
+
+          // Interior emerald chamber glow pulsing when proof enters
+          if (vault.interiorFlash > 0.02 || openVal > 0.1) {
+            const chP = n2px(LANDMARKS.vaultChamber.x, LANDMARKS.vaultChamber.y, rect);
+            const chG = ctx.createRadialGradient(chP.x, chP.y, 2, chP.x, chP.y, rect.rw * 0.065);
+            const gAlpha = Math.min(0.85, openVal * 0.22 + vault.interiorFlash * 0.65);
+            chG.addColorStop(0, `rgba(148,255,176,${gAlpha.toFixed(2)})`);
+            chG.addColorStop(0.55, `rgba(63,185,80,${(gAlpha * 0.45).toFixed(2)})`);
+            chG.addColorStop(1, 'rgba(63,185,80,0)');
+            ctx.fillStyle = chG;
+            ctx.fillRect(p0.x - 10, p0.y - 10, (p1.x - p0.x) + 20, (p2.y - p0.y) + 20);
+          }
+
+          // Render any entering 200 proof cubes INSIDE the open chamber clip mask!
+          const baseSz = Math.max(15, rect.rw * 0.0235);
+          for (let i = 0; i < enteringCubes.length; i++) {
+            const c = enteringCubes[i];
+            const cubeP = n2px(c.nx, c.ny - c.hop - 0.014, rect);
+            drawIsoCube(ctx, cubeP.x, cubeP.y, baseSz * c.scale, false, c.displayLabel, c.rot, c.enterAlpha, c.squash, isLight, false);
+          }
+
+          // Sliding photorealistic closed titanium door leaf lifting smoothly upward into vault frame
+          if (openVal < 0.998 && closedImg && closedImg.complete && closedImg.naturalWidth > 0) {
+            const slidePx = openVal * LANDMARKS.vaultDoorSlideH * rect.rh;
+            // Soft shadow cast by the sliding armored door bottom edge onto the chamber below
+            if (openVal > 0.02) {
+              ctx.save();
+              ctx.fillStyle = `rgba(0,0,0,${(0.45 * (1 - openVal * 0.5)).toFixed(2)})`;
+              ctx.beginPath();
+              ctx.moveTo(p3.x, p3.y - slidePx);
+              ctx.lineTo(p2.x, p2.y - slidePx);
+              ctx.lineTo(p2.x, p2.y - slidePx + 14);
+              ctx.lineTo(p3.x, p3.y - slidePx + 14);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+
+            // Clip the sliding door itself to above its lifted bottom edge
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y - 4);
+            ctx.lineTo(p1.x, p1.y - 4);
+            ctx.lineTo(p2.x, p2.y - slidePx);
+            ctx.lineTo(p3.x, p3.y - slidePx);
+            ctx.closePath();
+            ctx.clip();
+            ctx.drawImage(closedImg, rect.ox, rect.oy - slidePx, rect.rw, rect.rh);
+            ctx.restore();
+
+            // Crisp machined copper-steel bottom bevel edge on the moving door leaf
+            if (openVal > 0.015) {
+              ctx.strokeStyle = isLight ? 'rgba(224,108,62,0.85)' : 'rgba(255,180,140,0.85)';
+              ctx.lineWidth = Math.max(1.6, rect.rw * 0.0022);
+              ctx.beginPath();
+              ctx.moveTo(p3.x, p3.y - slidePx);
+              ctx.lineTo(p2.x, p2.y - slidePx);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+
+          // Subtle glowing emerald frame outline along the beveled vault opening while open
+          if (openVal > 0.05) {
+            ctx.save();
+            buildVaultPolyPath(ctx, rect, 0);
+            ctx.strokeStyle = `rgba(88,245,120,${(openVal * 0.42 + vault.interiorFlash * 0.45).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, rect.rw * 0.0016);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 3. Rotating mechanical lock handwheel overlay during unlock / relock / hover
+        const wheelActive = vault.state === 'unlocking' || vault.lockSealFlash > 0.04 || (vaultHover && vault.state === 'closed');
+        if (ok && wheelActive && openVal < 0.25) {
+          const slidePx = openVal * LANDMARKS.vaultDoorSlideH * rect.rh;
+          const wp = n2px(LANDMARKS.vaultWheel.x, LANDMARKS.vaultWheel.y, rect);
+          const wrx = LANDMARKS.vaultWheel.rx * rect.rw;
+          const wry = LANDMARKS.vaultWheel.ry * rect.rh;
+          const isUnlock = vault.state === 'unlocking';
+          const colRgb = isUnlock ? '88,245,120' : '224,108,62';
+          const alpha = isUnlock ? 0.92 : Math.max(vault.lockSealFlash * 0.85, vaultHover ? 0.55 : 0);
+
+          ctx.save();
+          ctx.translate(wp.x, wp.y - slidePx);
+          ctx.scale(0.84, 1.0);
+          ctx.rotate(-0.18 + vault.wheelAngle);
+          const baseW = Math.max(1.8, rect.rw * 0.0022);
+          for (let pass = 0; pass < 2; pass++) {
+            ctx.strokeStyle = `rgba(${colRgb},${(pass === 0 ? alpha * 0.28 : alpha).toFixed(2)})`;
+            ctx.lineWidth = pass === 0 ? baseW * 3.0 : baseW;
+            ctx.beginPath();
+            ctx.arc(0, 0, wrx, 0, Math.PI * 2);
+            for (let s = 0; s < 4; s++) {
+              const a = (s * Math.PI) * 0.5;
+              ctx.moveTo(Math.cos(a) * wrx * 0.22, Math.sin(a) * wrx * 0.22);
+              ctx.lineTo(Math.cos(a) * wrx * 0.94, Math.sin(a) * wrx * 0.94);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+      }
+
+      // Render ambient + reactive FX over the pixel-locked CGI plates at 60fps
+      function stepSim(now) {
+        const dt = lastStepNow ? Math.min(0.05, Math.max(0.001, (now - lastStepNow) * 0.001)) : 0.016;
+        lastStepNow = now;
+        const t = now * 0.001;
+        const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
+        const isLight = themeCache.light;
+        const rect = getPlateRect();
+
+        // Update Agent & Vault DOM labels ONLY when text/class actually changes
+        const activeAgentCube = cubes.find((c) => c.state === 'agent_hold' || c.state === 'agent_forge');
+        const nextAgentTxt = activeAgentCube
+          ? (ok
+              ? 'Inspecting & forwarding proof…'
+              : (tamp ? 'Flipping signature bit!' : (curSc === 'toctou' ? 'Mutating aaa111 → bbb222!' : (curSc === 'replay' ? 'Replaying spent proof…' : 'Forging fake approval!'))))
+          : (tamp ? 'Flips 1 signature bit!' : s.speech);
+        const nextAgentCls = 'sim-speech' + (!ok ? ' bad' : '') + (activeAgentCube ? ' is-active' : '');
+        if (nextAgentTxt !== lastAgentTxt) { lblAgent.textContent = nextAgentTxt; lastAgentTxt = nextAgentTxt; }
+        if (nextAgentCls !== lastAgentCls) { lblAgent.className = nextAgentCls; lastAgentCls = nextAgentCls; }
+
+        let nextVaultTxt = 'PROD VAULT · SEALED', nextVaultCls = 'sim-tag';
+        if (!ok) {
+          nextVaultTxt = 'PROD VAULT · LOCKED';
+        } else if (vault.state === 'unlocking') {
+          nextVaultTxt = 'PROD VAULT · UNLOCKING'; nextVaultCls = 'sim-tag allow';
+        } else if (vault.state === 'opening' || vault.state === 'open') {
+          nextVaultTxt = 'PROD VAULT · OPEN'; nextVaultCls = 'sim-tag is-open';
+        } else if (vault.state === 'closing') {
+          nextVaultTxt = 'PROD VAULT · RELOCKING'; nextVaultCls = 'sim-tag rust';
+        }
+        if (nextVaultTxt !== lastVaultTxt) { lblVault.textContent = nextVaultTxt; lastVaultTxt = nextVaultTxt; }
+        if (nextVaultCls !== lastVaultCls) { lblVault.className = nextVaultCls; lastVaultCls = nextVaultCls; }
+
+        // Smooth 2.5D pointer parallax + micro-screen shake (skip style writes when resting)
+        const dpx = targetParX - parX, dpy = targetParY - parY;
+        parX += dpx * 0.075;
+        parY += dpy * 0.075;
+        camShake *= 0.82;
+        if (!reduced && (Math.abs(dpx) > 0.002 || Math.abs(dpy) > 0.002 || camShake > 0.04)) {
+          const shX = camShake > 0.15 ? (Math.random() - 0.5) * camShake * 11 : 0;
+          const shY = camShake > 0.15 ? (Math.random() - 0.5) * camShake * 8 : 0;
+          const tx = (-parX * 9 + shX).toFixed(2);
+          const ty = (-parY * 6 + shY).toFixed(2);
+          const rx = (parY * 1.35).toFixed(2);
+          const ry = (-parX * 1.65).toFixed(2);
+          stageRig.style.transform = `scale(1.032) translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+        }
+
+        // Advance Vault Mechanical State Machine
+        vault.interiorFlash *= 0.92;
+        vault.lockSealFlash *= 0.92;
+        const hasApproachingOk = ok && cubes.some((c) => c.ok && ((c.state === 'glide' && c.u >= 0.62) || c.state === 'entering'));
+        if (ok) {
+          if (vault.state === 'closed' && hasApproachingOk) {
+            vault.state = 'unlocking';
+            vault.unlockP = 0;
+            spawnRing(LANDMARKS.vaultWheel.x, LANDMARKS.vaultWheel.y, '63,185,80', 0.045, 1.15, 0.045);
+          } else if (vault.state === 'unlocking') {
+            vault.unlockP += dt / 0.22;
+            vault.wheelAngle = easeInOutCubic(vault.unlockP) * (Math.PI * 0.67);
+            if (vault.unlockP >= 1) {
+              vault.state = 'opening';
+            }
+          } else if (vault.state === 'opening') {
+            vault.open = Math.min(1, vault.open + dt / 0.34);
+            if (vault.open >= 1) {
+              vault.state = 'open';
+              vault.holdTimer = 0.30;
+            }
+          } else if (vault.state === 'open') {
+            if (hasApproachingOk) {
+              vault.holdTimer = 0.28;
+            } else {
+              vault.holdTimer -= dt;
+              if (vault.holdTimer <= 0) {
+                vault.state = 'closing';
+              }
+            }
+          } else if (vault.state === 'closing') {
+            if (hasApproachingOk) {
+              vault.state = 'opening';
+            } else {
+              vault.open = Math.max(0, vault.open - dt / 0.42);
+              vault.wheelAngle = vault.open * (Math.PI * 0.67);
+              if (vault.open <= 0) {
+                vault.state = 'closed';
+                vault.wheelAngle = 0;
+                vault.lockSealFlash = 1.0;
+                spawnRing(LANDMARKS.vaultWheel.x, LANDMARKS.vaultWheel.y, '224,108,62', 0.042, 1.15, 0.042);
+              }
+            }
+          }
+        }
+
+        bCtx.clearRect(0, 0, bW, bH);
+
+        // --- A. AMBIENT LIVING MICRO-FX ---
+        // 1. Blinking green LEDs on CI Server Rack (zero per-frame gradient allocations)
+        const ledRad = Math.max(1.8, rect.rw * 0.0038);
+        for (let i = 0; i < LANDMARKS.rackLeds.length; i++) {
+          const led = LANDMARKS.rackLeds[i];
+          const pulse = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * (2.6 + (i % 4) * 0.9) + led.p), 2);
+          const p = n2px(led.x, led.y, rect);
+          bCtx.fillStyle = `rgba(63,185,80,${(pulse * 0.32).toFixed(2)})`;
+          bCtx.beginPath(); bCtx.arc(p.x, p.y, ledRad * 2.1, 0, Math.PI * 2); bCtx.fill();
+          bCtx.fillStyle = `rgba(156,255,182,${(pulse * 0.88).toFixed(2)})`;
+          bCtx.beginPath(); bCtx.arc(p.x, p.y, ledRad * 0.82, 0, Math.PI * 2); bCtx.fill();
+        }
+
+        // 2. Breathing emerald halo on Touch ID scanner pad (double-stroke glow, zero shadowBlur)
+        {
+          const tp = n2px(LANDMARKS.touchId.x, LANDMARKS.touchId.y, rect);
+          const breath = 0.5 + 0.5 * Math.sin(t * 2.4);
+          const rx = LANDMARKS.touchId.rx * rect.rw * (0.98 + breath * 0.06);
+          const ry = LANDMARKS.touchId.ry * rect.rh * (0.98 + breath * 0.06);
+          const lw = Math.max(1.5, rect.rw * 0.0022);
+          bCtx.strokeStyle = `rgba(63,185,80,${(0.14 + breath * 0.16).toFixed(2)})`;
+          bCtx.lineWidth = lw * 3.2;
+          bCtx.beginPath(); bCtx.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.strokeStyle = `rgba(118,250,152,${(0.26 + breath * 0.34).toFixed(2)})`;
+          bCtx.lineWidth = lw;
+          bCtx.beginPath(); bCtx.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2); bCtx.stroke();
+        }
+
+        // 3. KINETIC UNTRUSTED AI AGENT GIMBAL, PIT MOTES & LIVE HAND-OFF BEAMS
+        {
+          agentFlare *= 0.91;
+          agentSpinBoost *= 0.93;
+          const gp = n2px(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, rect);
+          const grx = LANDMARKS.gimbal.rx * rect.rw;
+          const gry = LANDMARKS.gimbal.ry * rect.rh;
+          const isHolding = Boolean(activeAgentCube);
+          const aRgb = !ok ? '248,81,73' : (isHolding ? '240,148,86' : '224,108,62');
+          const hiRgb = !ok ? '255,168,162' : '255,212,175';
+          const energy = (!ok ? 0.58 : 0.34) + agentFlare * 0.42 + (isHolding ? 0.32 : 0) + (agentHover ? 0.22 : 0);
+          const spinRate = (!ok ? 2.4 : 1.15) + agentSpinBoost * 3.2 + (isHolding ? 2.6 : 0) + (agentHover ? 1.0 : 0);
+
+          bCtx.save();
+          // Subtle recessed pit floor reflection + rising energy motes
+          const pitP = n2px(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y + 0.088, rect);
+          const pitG = bCtx.createRadialGradient(pitP.x, pitP.y, 1, pitP.x, pitP.y, grx * 1.15);
+          pitG.addColorStop(0, `rgba(${aRgb},${(energy * 0.34).toFixed(2)})`);
+          pitG.addColorStop(1, `rgba(${aRgb},0)`);
+          bCtx.fillStyle = pitG;
+          bCtx.beginPath();
+          bCtx.ellipse(pitP.x, pitP.y, grx * 1.15, gry * 0.52, 0, 0, Math.PI * 2);
+          bCtx.fill();
+
+          for (let m = 0; m < pitMotes.length; m++) {
+            const mt = pitMotes[m];
+            const prog = (mt.yOff + t * mt.spd * 0.055) % 0.075;
+            const mxP = LANDMARKS.gimbal.x + Math.cos(mt.ang + t * 0.9) * mt.r;
+            const myP = LANDMARKS.gimbal.y + 0.082 - prog;
+            const mp = n2px(mxP, myP, rect);
+            const fade = Math.sin((prog / 0.075) * Math.PI);
+            bCtx.fillStyle = `rgba(${hiRgb},${(fade * energy * 0.65).toFixed(2)})`;
+            bCtx.beginPath();
+            bCtx.arc(mp.x, mp.y, Math.max(1.2, rect.rw * 0.0016), 0, Math.PI * 2);
+            bCtx.fill();
+          }
+
+          // Core energy aura pulsing over the crimson icosahedron
+          const cg = bCtx.createRadialGradient(gp.x, gp.y, 1, gp.x, gp.y, grx * (0.95 + agentFlare * 0.5));
+          cg.addColorStop(0, `rgba(${aRgb},${(energy * 0.44).toFixed(2)})`);
+          cg.addColorStop(0.55, `rgba(${aRgb},${(energy * 0.14).toFixed(2)})`);
+          cg.addColorStop(1, `rgba(${aRgb},0)`);
+          bCtx.fillStyle = cg;
+          bCtx.beginPath(); bCtx.arc(gp.x, gp.y, grx * (0.95 + agentFlare * 0.5), 0, Math.PI * 2); bCtx.fill();
+
+          // Outer & inner counter-rotating kinetic gyroscope arcs (double-stroke glow, zero shadowBlur)
+          const ang1 = t * spinRate;
+          const ang2 = -t * (spinRate * 1.35);
+          const lwG = Math.max(1.5, rect.rw * 0.0020);
+          bCtx.strokeStyle = `rgba(${aRgb},${Math.min(0.40, energy * 0.34).toFixed(2)})`;
+          bCtx.lineWidth = lwG * 3.0;
+          for (let k = 0; k < 2; k++) {
+            const st = ang1 + k * Math.PI;
+            bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.96, gry * 0.96, -0.22, st, st + 1.05); bCtx.stroke();
+          }
+          bCtx.strokeStyle = `rgba(${hiRgb},${Math.min(0.95, energy * 0.82).toFixed(2)})`;
+          bCtx.lineWidth = lwG;
+          for (let k = 0; k < 2; k++) {
+            const st = ang1 + k * Math.PI;
+            bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.96, gry * 0.96, -0.22, st, st + 1.05); bCtx.stroke();
+          }
+          // Inner tilted orbital scanner ring
+          bCtx.strokeStyle = `rgba(${aRgb},${Math.min(0.85, energy * 0.68).toFixed(2)})`;
+          bCtx.lineWidth = Math.max(1.2, rect.rw * 0.0014);
+          bCtx.beginPath();
+          bCtx.ellipse(gp.x, gp.y, grx * 0.72, gry * 0.34, 0.36 + Math.sin(t * 1.2) * 0.14, ang2, ang2 + Math.PI * 1.35);
+          bCtx.stroke();
+
+          // Live optical tractor/handling beams connecting Agent core to the suspended cube during hand-off!
+          if (activeAgentCube) {
+            const cp = n2px(activeAgentCube.nx, activeAgentCube.ny - activeAgentCube.hop - 0.018, rect);
+            const beamRgb = ok ? '240,156,92' : '248,81,73';
+            const beamHi = ok ? '168,255,188' : '255,175,170';
+            bCtx.strokeStyle = `rgba(${beamRgb},0.72)`;
+            bCtx.lineWidth = Math.max(1.6, rect.rw * 0.0022);
+            bCtx.beginPath();
+            bCtx.moveTo(gp.x - grx * 0.28, gp.y + gry * 0.12);
+            bCtx.lineTo(cp.x - 10, cp.y);
+            bCtx.moveTo(gp.x + grx * 0.28, gp.y + gry * 0.12);
+            bCtx.lineTo(cp.x + 10, cp.y);
+            bCtx.stroke();
+
+            // Soft volumetric tractor cone between gimbal & proof cube
+            const coneG = bCtx.createLinearGradient(gp.x, gp.y, cp.x, cp.y);
+            coneG.addColorStop(0, `rgba(${beamRgb},0.34)`);
+            coneG.addColorStop(1, `rgba(${beamHi},0.10)`);
+            bCtx.fillStyle = coneG;
+            bCtx.beginPath();
+            bCtx.moveTo(gp.x - grx * 0.22, gp.y + gry * 0.12);
+            bCtx.lineTo(gp.x + grx * 0.22, gp.y + gry * 0.12);
+            bCtx.lineTo(cp.x + 16, cp.y + 4);
+            bCtx.lineTo(cp.x - 16, cp.y + 4);
+            bCtx.closePath();
+            bCtx.fill();
+
+            // Cryptographic seal-intact hexagonal verification ring on Valid Proof 200
+            if (ok && activeAgentCube.state === 'agent_hold') {
+              const sealR = Math.max(18, rect.rw * 0.029) * (0.92 + Math.sin(activeAgentCube.holdT * Math.PI) * 0.24);
+              bCtx.strokeStyle = 'rgba(126,255,160,0.88)';
+              bCtx.lineWidth = 1.6;
+              bCtx.beginPath();
+              for (let h = 0; h <= 6; h++) {
+                const a = (h / 6) * Math.PI * 2 + t * 1.4;
+                const hx = cp.x + Math.cos(a) * sealR;
+                const hy = cp.y + Math.sin(a) * sealR * 0.72;
+                if (h === 0) bCtx.moveTo(hx, hy); else bCtx.lineTo(hx, hy);
+              }
+              bCtx.stroke();
+            }
+          }
+          bCtx.restore();
+        }
+
+        // 4. Shimmering vertical scan pulses on the Laser Curtain + 200 OK full sweep flash
+        {
+          laserSweep *= 0.91;
+          const c = ok
+            ? LANDMARKS.curtain200
+            : (isLight ? LANDMARKS.curtain403Light : LANDMARKS.curtain403Dark);
+          const lRgb = ok ? '88,245,120' : '255,82,76';
+          const lHi = ok ? '200,255,214' : '255,205,200';
+          const pT0 = n2px(c.x0, c.yTop0, rect), pB0 = n2px(c.x0, c.yBot0, rect);
+          const pT1 = n2px(c.x1, c.yTop1, rect), pB1 = n2px(c.x1, c.yBot1, rect);
+
+          bCtx.save();
+          const scanF = (t * (ok ? 0.55 : 0.95)) % 1;
+          const sx0 = pT0.x + (pB0.x - pT0.x) * scanF;
+          const sy0 = pT0.y + (pB0.y - pT0.y) * scanF;
+          const sx1 = pT1.x + (pB1.x - pT1.x) * scanF;
+          const sy1 = pT1.y + (pB1.y - pT1.y) * scanF;
+
+          const lwL = Math.max(2, rect.rw * 0.0028);
+          bCtx.strokeStyle = `rgba(${lRgb},${(0.18 + laserSweep * 0.34).toFixed(2)})`;
+          bCtx.lineWidth = lwL * 3.4;
+          bCtx.beginPath(); bCtx.moveTo(sx0, sy0); bCtx.lineTo(sx1, sy1); bCtx.stroke();
+          bCtx.strokeStyle = `rgba(${lHi},${(0.38 + laserSweep * 0.60).toFixed(2)})`;
+          bCtx.lineWidth = lwL;
+          bCtx.beginPath(); bCtx.moveTo(sx0, sy0); bCtx.lineTo(sx1, sy1); bCtx.stroke();
+
+          if (laserSweep > 0.03) {
+            bCtx.beginPath();
+            bCtx.moveTo(pT0.x, pT0.y); bCtx.lineTo(pT1.x, pT1.y);
+            bCtx.lineTo(pB1.x, pB1.y); bCtx.lineTo(pB0.x, pB0.y);
+            bCtx.closePath();
+            const sg = bCtx.createLinearGradient(pT0.x, pT0.y, pB0.x, pB0.y);
+            sg.addColorStop(0, `rgba(${lRgb},${(laserSweep * 0.14).toFixed(2)})`);
+            sg.addColorStop(0.5, `rgba(${lHi},${(laserSweep * 0.44).toFixed(2)})`);
+            sg.addColorStop(1, `rgba(${lRgb},${(laserSweep * 0.28).toFixed(2)})`);
+            bCtx.fillStyle = sg;
+            bCtx.fill();
+
+            bCtx.strokeStyle = `rgba(${lHi},${(laserSweep * 0.95).toFixed(2)})`;
+            bCtx.lineWidth = Math.max(2.5, rect.rw * 0.0038);
+            bCtx.beginPath(); bCtx.moveTo(pB0.x, pB0.y); bCtx.lineTo(pB1.x, pB1.y); bCtx.stroke();
+          }
+          bCtx.restore();
+        }
+
+        // --- B. PROOF CUBE SIMULATION, AGENT INTERACTION & VAULT ENTRY PHYSICS ---
+        const canSpawn = !reduced && cubes.length === 0 && (vault.state === 'closed' || (vault.state === 'closing' && vault.open < 0.22));
+        if (canSpawn) spawnCube();
+
+        const impactX = isLight ? LANDMARKS.curtain403Light.impactX : LANDMARKS.curtain403Dark.impactX;
+        const cubeSz = Math.max(15, rect.rw * 0.0235);
+        const enteringCubes = [];
+        const exteriorCubes = [];
+
+        for (let i = cubes.length - 1; i >= 0; i--) {
+          const c = cubes[i];
+          c.squash *= 0.84;
+
+          if (c.state === 'agent_forge') {
+            // Agent synthesizes a forged FAKE or replayed USED proof directly from its gimbal
+            c.holdT += dt / 0.38;
+            const ep = easeInOutCubic(c.holdT);
+            const pos = sampleTrack(0.44);
+            c.nx = LANDMARKS.gimbal.x + (pos.x - LANDMARKS.gimbal.x) * ep;
+            c.ny = LANDMARKS.gimbal.y + (pos.y - LANDMARKS.gimbal.y) * ep;
+            c.hop = 0.028 * (1 - ep);
+            c.scale = 0.35 + 0.65 * ep;
+            if (c.holdT >= 1) {
+              c.state = 'glide';
+              c.scale = 1.0;
+              c.squash = 0.26;
+              agentSpinBoost = 1.0;
+              spawnRing(c.nx, c.ny, curSc === 'replay' ? '210,153,34' : '248,81,73', 0.062, 0.62, 0.036);
+              spawnSparks(c.nx, c.ny - 0.01, '255,120,112', 8, 1);
+            }
+            exteriorCubes.push(c);
+          } else if (c.state === 'agent_hold') {
+            // Kinetic Agent hand-off pause: catch -> inspect/tamper -> propel forward!
+            c.holdT += dt / 0.46;
+            const pos = sampleTrack(0.44);
+            c.nx = pos.x;
+            c.ny = pos.y;
+            c.hop = 0.026 + Math.sin(c.holdT * Math.PI) * 0.016;
+
+            if (!c.ok && c.fromSigned && !c.tamperFired && c.holdT >= 0.44) {
+              c.tamperFired = true;
+              c.corrupted = true;
+              c.displayLabel = c.targetLabel;
+              c.squash = 0.38;
+              agentFlare = 1.0;
+              agentSpinBoost = 1.0;
+              spawnZapArc(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, c.nx, c.ny - c.hop, '255,126,120');
+              spawnRing(c.nx, c.ny, '248,81,73', 0.072, 0.62, 0.032);
+              spawnSparks(c.nx, c.ny - c.hop, '255,115,108', 14, 1);
+            }
+            if (c.holdT >= 1) {
+              c.state = 'glide';
+              c.agentHandled = true;
+              c.squash = 0.24;
+              agentSpinBoost = 0.85;
+              spawnRing(c.nx, c.ny, c.ok ? '63,185,80' : '248,81,73', 0.056, 0.62, 0.036);
+              if (c.ok) {
+                spawnSparks(c.nx, c.ny - 0.015, '148,255,172', 8, 1);
+              }
+            }
+            exteriorCubes.push(c);
+          } else if (c.state === 'glide') {
+            if (!reduced) c.u += dt * 0.285;
+            // Pause briefly at Untrusted AI Agent island for live catch/inspect/forward interaction
+            if (c.fromSigned && !c.agentHandled && c.u >= 0.44) {
+              c.u = 0.44;
+              c.state = 'agent_hold';
+              c.holdT = 0;
+              c.squash = 0.22;
+              agentFlare = 0.85;
+              agentSpinBoost = 0.9;
+              spawnRing(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, c.ok ? '224,108,62' : '248,81,73', 0.064, 0.95, 0.036);
+            }
+            const pos = sampleTrack(c.u);
+            c.nx = pos.x;
+            c.ny = pos.y;
+            const hopPhase = (c.u * 4.5) % 1;
+            c.hop = c.u > 0.78 ? Math.sin(hopPhase * Math.PI) * 0.016 : Math.sin(hopPhase * Math.PI) * 0.038;
+            if (hopPhase < 0.05 && c.u < 0.78) c.squash = 0.18;
+
+            // Record sleek forward kinetic trail after Agent hand-off
+            if (c.agentHandled && c.u < 0.86) {
+              c.trail.push({ x: c.nx, y: c.ny - c.hop - 0.018 });
+              if (c.trail.length > 7) c.trail.shift();
+            }
+
+            // 403 BLOCKED barrier impact!
+            if (!c.ok && c.nx >= impactX) {
+              c.state = 'bounce';
+              c.vx = -0.0046 - Math.random() * 0.0014;
+              c.vy = -0.0095;
+              c.vrot = -0.14 - Math.random() * 0.06;
+              c.squash = -0.38;
+              camShake = 1.0;
+              spawnRing(impactX, c.ny - 0.02, '248,81,73', 0.088, 1.15, 0.032);
+              spawnRing(impactX, c.ny + 0.01, '255,140,120', 0.072, 0.45, 0.028);
+              spawnSparks(impactX, c.ny - 0.025, '255,112,96', 22, -1);
+              spawnPop(impactX, c.ny - 0.11, c.tag, false);
+              triggerBgPulse('deny');
+            } else if (c.ok && !c.passed && c.nx >= 0.655) {
+              // 200 ALLOWED laser verification scan!
+              c.passed = true;
+              laserSweep = 1.0;
+              spawnRing(0.663, 0.474, '63,185,80', 0.082, 0.56, 0.026);
+              spawnSparks(0.663, 0.456, '148,255,172', 12, 1);
+              spawnPop(0.663, 0.355, '200 OK', true);
+              triggerBgPulse('allow');
+            } else if (c.ok && c.u >= 0.875) {
+              // Cross doorway threshold and glide INSIDE the open titanium vault chamber!
+              c.state = 'entering';
+              c.enterAlpha = 1.0;
+              enteringCubes.push(c);
+              continue;
+            }
+            exteriorCubes.push(c);
+          } else if (c.state === 'entering') {
+            // Smooth glide inside the open armored vault cavity
+            if (!reduced) c.u += dt * 0.24;
+            const entF = Math.max(0, Math.min(1, (c.u - 0.875) / 0.125));
+            const pos = sampleTrack(Math.min(1, c.u));
+            c.nx = pos.x;
+            c.ny = pos.y;
+            c.hop = 0.008 * (1 - entF);
+            c.scale = 1.0 - entF * 0.42;
+            c.enterAlpha = entF > 0.72 ? Math.max(0, (1 - entF) / 0.28) : 1.0;
+
+            if (c.u >= 1.0) {
+              vault.interiorFlash = 1.0;
+              spawnRing(LANDMARKS.vaultChamber.x, LANDMARKS.vaultChamber.y, '63,185,80', 0.056, 0.9, 0.032);
+              spawnSparks(LANDMARKS.vaultChamber.x - 0.015, LANDMARKS.vaultChamber.y, '148,255,172', 10, -1);
+              spawnPop(0.825, 0.245, '200 EXECUTED', true);
+              cubes.splice(i, 1);
+              continue;
+            }
+            enteringCubes.push(c);
+          } else {
+            // Tumbling physics bounce-back
+            c.nx += c.vx;
+            c.ny += c.vy;
+            c.vy += 0.00072;
+            c.rot += c.vrot;
+            c.hop = 0;
+            c.life -= 0.024;
+            if (c.life <= 0 || c.ny > 0.88) {
+              cubes.splice(i, 1);
+              continue;
+            }
+            exteriorCubes.push(c);
+          }
+        }
+
+        // Draw Vault Open Chamber, Entering Cubes (depth-clipped behind jamb), and Sliding Titanium Door!
+        drawVaultMechanism(bCtx, rect, isLight, ok, enteringCubes);
+
+        // Draw Exterior Proof Cubes (with kinetic trail + ground shadow)
+        for (let i = 0; i < exteriorCubes.length; i++) {
+          const c = exteriorCubes[i];
+          if (c.trail.length > 1 && c.state === 'glide') {
+            bCtx.save();
+            const trRgb = c.corrupted ? '248,81,73' : '63,185,80';
+            for (let k = 1; k < c.trail.length; k++) {
+              const p0 = n2px(c.trail[k - 1].x, c.trail[k - 1].y, rect);
+              const p1 = n2px(c.trail[k].x, c.trail[k].y, rect);
+              const frac = k / c.trail.length;
+              bCtx.strokeStyle = `rgba(${trRgb},${(frac * 0.34).toFixed(2)})`;
+              bCtx.lineWidth = Math.max(1.5, cubeSz * 0.26 * frac);
+              bCtx.lineCap = 'round';
+              bCtx.beginPath(); bCtx.moveTo(p0.x, p0.y); bCtx.lineTo(p1.x, p1.y); bCtx.stroke();
+            }
+            bCtx.restore();
+          }
+
+          const groundP = n2px(c.nx, c.ny + 0.016, rect);
+          const cubeP = n2px(c.nx, c.ny - c.hop - 0.018, rect);
+          const alpha = c.state === 'bounce' ? Math.min(1, c.life * 1.4) : 1.0;
+          const shScale = Math.max(0.45, (1 - c.hop * 8.5) * c.scale);
+          if (c.state !== 'bounce') {
+            bCtx.save();
+            bCtx.globalAlpha = alpha * (isLight ? 0.34 : 0.58);
+            const shG = bCtx.createRadialGradient(groundP.x, groundP.y, 1, groundP.x, groundP.y, cubeSz * 1.25 * shScale);
+            shG.addColorStop(0, 'rgba(0,0,0,0.72)');
+            shG.addColorStop(0.55, c.corrupted ? 'rgba(248,81,73,0.34)' : 'rgba(63,185,80,0.34)');
+            shG.addColorStop(1, 'rgba(0,0,0,0)');
+            bCtx.fillStyle = shG;
+            bCtx.beginPath();
+            bCtx.ellipse(groundP.x, groundP.y, cubeSz * 1.25 * shScale, cubeSz * 0.62 * shScale, 0, 0, Math.PI * 2);
+            bCtx.fill();
+            bCtx.restore();
+          }
+          drawIsoCube(bCtx, cubeP.x, cubeP.y, cubeSz * c.scale, c.corrupted, c.displayLabel, c.rot, alpha, c.squash, isLight, curSc === 'replay' && c.corrupted);
+        }
+
+        // --- C. SHOCKWAVE RINGS, ELECTRIC ARCS, AND RADIAL SPARKS (zero shadowBlur) ---
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const rg = rings[i];
+          rg.r += (rg.maxR - rg.r) * 0.14 + 0.0012;
+          rg.life -= rg.spd;
+          if (rg.life <= 0) { rings.splice(i, 1); continue; }
+          const rp = n2px(rg.nx, rg.ny, rect);
+          const lwR = Math.max(1.5, rect.rw * 0.0024 * rg.life);
+          bCtx.strokeStyle = `rgba(${rg.color},${(rg.life * 0.28).toFixed(2)})`;
+          bCtx.lineWidth = lwR * 3.0;
+          bCtx.beginPath(); bCtx.ellipse(rp.x, rp.y, rg.r * rect.rw, rg.r * rect.rw * rg.tiltY, 0, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.strokeStyle = `rgba(${rg.color},${(rg.life * 0.88).toFixed(2)})`;
+          bCtx.lineWidth = lwR;
+          bCtx.beginPath(); bCtx.ellipse(rp.x, rp.y, rg.r * rect.rw, rg.r * rect.rw * rg.tiltY, 0, 0, Math.PI * 2); bCtx.stroke();
+        }
+
+        for (let i = arcs.length - 1; i >= 0; i--) {
+          const a = arcs[i];
+          a.life -= 0.065;
+          if (a.life <= 0) { arcs.splice(i, 1); continue; }
+          bCtx.beginPath();
+          a.pts.forEach((pt, idx) => {
+            const p = n2px(pt.x, pt.y, rect);
+            if (idx === 0) bCtx.moveTo(p.x, p.y); else bCtx.lineTo(p.x, p.y);
+          });
+          bCtx.strokeStyle = `rgba(${a.color},${(a.life * 0.34).toFixed(2)})`;
+          bCtx.lineWidth = 6.5;
+          bCtx.stroke();
+          bCtx.strokeStyle = `rgba(${a.color},${a.life.toFixed(2)})`;
+          bCtx.lineWidth = 2.0;
+          bCtx.stroke();
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          const prevX = sp.nx, prevY = sp.ny;
+          sp.nx += sp.vx;
+          sp.ny += sp.vy;
+          sp.vy += 0.00028;
+          sp.life -= 0.032;
+          if (sp.life <= 0) { sparks.splice(i, 1); continue; }
+          const p0 = n2px(prevX, prevY, rect);
+          const p1 = n2px(sp.nx, sp.ny, rect);
+          bCtx.strokeStyle = `rgba(${sp.color},${Math.min(1, sp.life * 1.2).toFixed(2)})`;
+          bCtx.lineWidth = sp.size;
+          bCtx.lineCap = 'round';
+          bCtx.beginPath(); bCtx.moveTo(p0.x, p0.y); bCtx.lineTo(p1.x, p1.y); bCtx.stroke();
+        }
+
+        // --- D. POSITION TRANSIENT RESULT POPUPS ONLY (static HUD labels position on resize) ---
+        for (let i = pops.length - 1; i >= 0; i--) {
+          const p = pops[i];
+          p.life -= 0.018;
+          if (p.life <= 0) { p.el.remove(); pops.splice(i, 1); continue; }
+          p.ny -= 0.0014;
+          placeHudEl(p.el, p.nx, p.ny, rect);
+          p.el.style.opacity = Math.min(1, p.life * 1.45).toFixed(2);
+        }
+      }
+
+      stageWrap.addEventListener('click', (e) => {
+        const r = stageWrap.getBoundingClientRect();
+        const rect = getPlateRect();
+        const pNx = (e.clientX - r.left - rect.ox) / Math.max(1, rect.rw);
+        const pNy = (e.clientY - r.top - rect.oy) / Math.max(1, rect.rh);
+        if (Math.hypot(pNx - LANDMARKS.gimbal.x, pNy - LANDMARKS.gimbal.y) < 0.095) {
+          triggerAgentBurst();
+          return;
+        }
+        if (cubes.length < 4) spawnCube();
+      });
 
       function renderJson(obj, bad) {
         jsonPre.textContent = '';
@@ -1362,13 +2538,13 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
             const isF = tamp && i === flipIdx;
             b.className = 'hb' + (isF ? ' flip' : '');
             b.textContent = isF ? (parseInt(hx, 16) ^ 1).toString(16).padStart(2, '0') : hx;
-            b.addEventListener('click', () => { flipIdx = flipIdx === i ? -1 : i; renderSim(); simApi.resetMotion(); });
+            b.addEventListener('click', () => { flipIdx = flipIdx === i ? -1 : i; renderSim(); resetMotion(); });
             hexRow.appendChild(b);
           });
           if (tamp) {
             const rst = document.createElement('button'); rst.type = 'button';
             rst.className = 'copy-sm'; rst.textContent = 'Reset';
-            rst.addEventListener('click', () => { flipIdx = -1; renderSim(); simApi.resetMotion(); });
+            rst.addEventListener('click', () => { flipIdx = -1; renderSim(); resetMotion(); });
             hexRow.appendChild(rst);
           }
         } else {
@@ -1383,422 +2559,15 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           clone.attestations[0].sig = `ed25519:${bad}`;
         }
         renderJson(clone, bad);
+        syncPlateState();
       }
 
-      scPills.forEach((b) => b.addEventListener('click', () => { curSc = b.getAttribute('data-sc'); flipIdx = -1; renderSim(); simApi.resetMotion(); }));
-      themeBtn.addEventListener('click', () => setTimeout(() => simApi.setTheme(), 0));
+      scPills.forEach((b) => b.addEventListener('click', () => { curSc = b.getAttribute('data-sc'); flipIdx = -1; renderSim(); resetMotion(); }));
+      themeBtn.addEventListener('click', () => setTimeout(() => syncPlateState(), 0));
       renderSim();
+      spawnCube();
 
-      // Async boot of restrained Three.js PBR Orthographic 2.5D Diorama
-      (async () => {
-        let THREE;
-        try {
-          THREE = await import('https://esm.sh/three@0.172.0');
-        } catch (err) {
-          const note = document.createElement('div');
-          note.className = 'sim-tag rust';
-          note.style.left = '50%'; note.style.top = '50%';
-          note.textContent = '3D simulator requires network access to load Three.js';
-          sim2dLayer.appendChild(note);
-          return;
-        }
-
-        const wrap = bCanvas.parentElement;
-        const renderer = new THREE.WebGLRenderer({ canvas: bCanvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.06;
-
-        const scene = new THREE.Scene();
-        const camBase = new THREE.Vector3(6.4, 7.6, 10.6);
-        const camLook = new THREE.Vector3(0.05, 0.22, 0);
-        const camera = new THREE.OrthographicCamera(-6, 6, 3, -3, 0.1, 60);
-        camera.position.copy(camBase);
-        camera.lookAt(camLook);
-
-        function size3D() {
-          const r = wrap.getBoundingClientRect();
-          const w = Math.max(1, r.width), h = Math.max(1, r.height);
-          renderer.setSize(w, h, false);
-          const asp = w / h;
-          const frust = w < 640 ? 4.4 : 3.45;
-          camera.left = -frust * asp; camera.right = frust * asp;
-          camera.top = frust; camera.bottom = -frust;
-          camera.updateProjectionMatrix();
-        }
-        size3D(); window.addEventListener('resize', size3D);
-
-        // Soft Architectural Lighting (calm Stripe / Monument Valley balance)
-        const hemi = new THREE.HemisphereLight(0xdbe6f5, 0x0b1018, 0.78);
-        scene.add(hemi);
-        const keyLight = new THREE.DirectionalLight(0xfff4ea, 1.55);
-        keyLight.position.set(6.5, 13.5, 7.5);
-        keyLight.castShadow = true;
-        keyLight.shadow.mapSize.set(2048, 2048);
-        keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 32;
-        keyLight.shadow.camera.left = -9; keyLight.shadow.camera.right = 9;
-        keyLight.shadow.camera.top = 7; keyLight.shadow.camera.bottom = -7;
-        keyLight.shadow.bias = -0.0005;
-        keyLight.shadow.radius = 3;
-        scene.add(keyLight);
-
-        const rimLight = new THREE.DirectionalLight(0xe06c3e, 0.42);
-        rimLight.position.set(-8, 5, -6);
-        scene.add(rimLight);
-
-        const actionLight = new THREE.PointLight(0x3fb950, 0.0, 6.5, 2);
-        actionLight.position.set(2.3, 1.4, 0.6);
-        scene.add(actionLight);
-
-        // Materials (switched cleanly between Dark & Light themes)
-        const matSlab = new THREE.MeshStandardMaterial({ color: 0x161d29, roughness: 0.82, metalness: 0.14 });
-        const matDeck = new THREE.MeshStandardMaterial({ color: 0x1c2534, roughness: 0.72, metalness: 0.18 });
-        const matCopper = new THREE.MeshStandardMaterial({ color: 0xe06c3e, roughness: 0.34, metalness: 0.72 });
-        const matAllow = new THREE.MeshStandardMaterial({ color: 0x3fb950, roughness: 0.36, metalness: 0.2, emissive: 0x3fb950, emissiveIntensity: 0.25 });
-        const matDeny = new THREE.MeshStandardMaterial({ color: 0xf85149, roughness: 0.36, metalness: 0.2, emissive: 0xf85149, emissiveIntensity: 0.28 });
-        const matVaultStrip = new THREE.MeshStandardMaterial({ color: 0xe06c3e, roughness: 0.3, metalness: 0.3, emissive: 0xe06c3e, emissiveIntensity: 0.4 });
-        const matBridgeDeck = new THREE.MeshStandardMaterial({ color: 0x222c3c, roughness: 0.7, metalness: 0.22 });
-
-        // Crisp Recessed Blueprint Floor Grid
-        function makeGridTex(isLight) {
-          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-          const g = c.getContext('2d');
-          g.fillStyle = isLight ? '#F1F4F8' : '#080B10';
-          g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = isLight ? 'rgba(13,17,23,0.065)' : 'rgba(240,243,246,0.055)';
-          g.lineWidth = 2; g.strokeRect(0, 0, 256, 256);
-          const tex = new THREE.CanvasTexture(c);
-          tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(22, 16);
-          return tex;
-        }
-        const floorMat = new THREE.MeshStandardMaterial({ map: makeGridTex(false), roughness: 0.94, metalness: 0.04 });
-        const floor = new THREE.Mesh(new THREE.PlaneGeometry(34, 24), floorMat);
-        floor.rotation.x = -Math.PI * 0.5; floor.position.y = -0.92; floor.receiveShadow = true;
-        scene.add(floor);
-
-        // Subtle Expanding Floor Wave Ring on 200 / 403 Impact
-        const waveMat = new THREE.MeshBasicMaterial({ color: 0x3fb950, transparent: true, opacity: 0, side: THREE.DoubleSide });
-        const waveRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.52, 48), waveMat);
-        waveRing.rotation.x = -Math.PI * 0.5; waveRing.position.set(2.3, -0.90, 0);
-        scene.add(waveRing);
-        let waveProg = 1;
-
-        function triggerWave(x, colHex) {
-          waveRing.position.x = x; waveMat.color.setHex(colHex); waveProg = 0;
-        }
-
-        // Helper: Clean Beveled Architectural Island
-        function makeIsland(x, yTop, w, d, rimMat) {
-          const g = new THREE.Group();
-          const h = yTop - (-0.92);
-          const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matSlab);
-          body.position.set(x, -0.92 + h * 0.5, 0); body.castShadow = true; body.receiveShadow = true;
-          g.add(body);
-          const cap = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.08, d + 0.06), matDeck);
-          cap.position.set(x, yTop + 0.04, 0); cap.castShadow = true; cap.receiveShadow = true;
-          g.add(cap);
-          const trim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.09, 0.035, d + 0.09), rimMat);
-          trim.position.set(x, yTop + 0.085, 0);
-          g.add(trim);
-          scene.add(g);
-          return g;
-        }
-
-        // 3 Clean Staggered Matte Architectural Islands
-        makeIsland(-3.9, 0.05, 2.55, 2.35, matAllow);   // Zone 1: CI & Passkey
-        makeIsland(-0.15, -0.18, 2.45, 2.25, matDeny);  // Zone 2: Sunken AI Agent
-        makeIsland(3.85, 0.05, 2.95, 2.45, matCopper);  // Zone 3: Qadar Gate + Prod Vault
-
-        // Static Left Bridge (Zone 1 -> Zone 2)
-        const leftBridge = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.12, 0.92), matBridgeDeck);
-        leftBridge.position.set(-2.0, -0.04, 0); leftBridge.rotation.z = -0.14;
-        leftBridge.castShadow = true; leftBridge.receiveShadow = true;
-        scene.add(leftBridge);
-
-        // Zone 1 Architectural Monuments: CI Monolith + Touch ID Disc Pad
-        const ciTower = new THREE.Mesh(new THREE.BoxGeometry(0.66, 1.05, 0.66), matDeck);
-        ciTower.position.set(-4.35, 0.62, -0.52); ciTower.castShadow = true; ciTower.receiveShadow = true;
-        scene.add(ciTower);
-        const ciCap = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.7), matAllow);
-        ciCap.position.set(-4.35, 1.18, -0.52);
-        scene.add(ciCap);
-
-        const touchPad = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.18, 28), matDeck);
-        touchPad.position.set(-3.6, 0.19, 0.56); touchPad.castShadow = true; touchPad.receiveShadow = true;
-        scene.add(touchPad);
-        const touchRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.035, 10, 28), matAllow);
-        touchRing.rotation.x = Math.PI * 0.5; touchRing.position.set(-3.6, 0.3, 0.56);
-        scene.add(touchRing);
-
-        // Zone 2 Minimal AI Agent Sentinel (hovering matte-crimson octahedron)
-        const agentMat = new THREE.MeshStandardMaterial({ color: 0xf85149, roughness: 0.35, metalness: 0.25, emissive: 0xf85149, emissiveIntensity: 0.22 });
-        const agentCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), agentMat);
-        agentCore.position.set(-0.15, 0.72, -0.55); agentCore.castShadow = true;
-        scene.add(agentCore);
-        const agentHalo = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.025, 10, 32), matDeny);
-        agentHalo.rotation.x = Math.PI * 0.5; agentHalo.position.set(-0.15, 0.0, 0);
-        scene.add(agentHalo);
-
-        // Zone 3 Prod Vault Monolith (Right)
-        const vaultBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.55, 1.32), matDeck);
-        vaultBody.position.set(4.55, 0.87, 0); vaultBody.castShadow = true; vaultBody.receiveShadow = true;
-        scene.add(vaultBody);
-        const vaultBand = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 1.37), matVaultStrip);
-        vaultBand.position.set(4.55, 1.52, 0);
-        scene.add(vaultBand);
-        const vaultDoorRecess = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.78, 0.72), matSlab);
-        vaultDoorRecess.position.set(3.96, 0.5, 0);
-        scene.add(vaultDoorRecess);
-
-        // ===================================================================
-        // VALIDATED GATE: MONUMENT VALLEY COPPER DRAWBRIDGE
-        // ===================================================================
-        const bridgePivot = new THREE.Group();
-        bridgePivot.position.set(2.38, 0.08, 0);
-        const drawbridgeLen = 1.48;
-        const drawbridgeSlab = new THREE.Mesh(new THREE.BoxGeometry(drawbridgeLen, 0.14, 0.96), matCopper);
-        drawbridgeSlab.position.set(-drawbridgeLen * 0.5, 0, 0);
-        drawbridgeSlab.castShadow = true; drawbridgeSlab.receiveShadow = true;
-        const bridgeRim = new THREE.Mesh(new THREE.BoxGeometry(drawbridgeLen + 0.02, 0.04, 1.0), matDeck);
-        bridgeRim.position.set(-drawbridgeLen * 0.5, -0.06, 0);
-        const hingeAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.18, 18), matDeck);
-        hingeAxle.rotation.x = Math.PI * 0.5; hingeAxle.castShadow = true;
-        bridgePivot.add(drawbridgeSlab, bridgeRim, hingeAxle);
-        scene.add(bridgePivot);
-
-        // Crisp 2D CanvasTexture Stamps on Proof Cube Faces
-        const badgeCache = {};
-        function getCubeMats(label, isBad) {
-          const key = label + '_' + (isBad ? 'd' : 'a');
-          if (badgeCache[key]) return badgeCache[key];
-          const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-          const g = c.getContext('2d');
-          g.fillStyle = isBad ? '#F85149' : '#3FB950';
-          g.fillRect(0, 0, 256, 256);
-          g.strokeStyle = isBad ? '#FFFFFF' : '#05070B';
-          g.lineWidth = 14; g.strokeRect(14, 14, 228, 228);
-          g.fillStyle = isBad ? '#FFFFFF' : '#05070B';
-          g.font = '700 54px "JetBrains Mono", monospace';
-          g.textAlign = 'center'; g.textBaseline = 'middle';
-          g.fillText(label, 128, 132);
-          const tex = new THREE.CanvasTexture(c);
-          tex.colorSpace = THREE.SRGBColorSpace;
-          const faceMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.35, metalness: 0.1 });
-          const sideMat = new THREE.MeshStandardMaterial({ color: isBad ? 0xd93a32 : 0x2ea043, roughness: 0.4, metalness: 0.15 });
-          const arr = [faceMat, sideMat, sideMat, sideMat, faceMat, sideMat];
-          badgeCache[key] = arr;
-          return arr;
-        }
-
-        // 2D Projected HTML Labels (Mario 3D World 2D+3D clarity!)
-        function mkEl(cls, txt) {
-          const el = document.createElement('div'); el.className = cls; el.textContent = txt;
-          sim2dLayer.appendChild(el); return el;
-        }
-        const lblCI = mkEl('sim-tag allow', 'CI + PASSKEY');
-        const lblAgent = mkEl('sim-speech', 'Forwards signed proof');
-        const lblGate = mkEl('sim-tag rust', 'QADAR DRAWBRIDGE');
-        const lblVault = mkEl('sim-tag', 'PROD VAULT');
-        const pops = [];
-
-        function spawnPop(worldPos, text, isAllow) {
-          const el = document.createElement('div');
-          el.className = 'sim-pop ' + (isAllow ? 'allow' : 'deny');
-          el.textContent = text;
-          sim2dLayer.appendChild(el);
-          pops.push({ el, pos: worldPos.clone(), life: 1.0 });
-        }
-
-        const tmpV = new THREE.Vector3();
-        function placeEl(el, wx, wy, wz) {
-          tmpV.set(wx, wy, wz).project(camera);
-          const w = wrap.clientWidth, h = wrap.clientHeight;
-          el.style.left = ((tmpV.x * 0.5 + 0.5) * w).toFixed(1) + 'px';
-          el.style.top = ((-tmpV.y * 0.5 + 0.5) * h).toFixed(1) + 'px';
-        }
-
-        // Restrained Spring & Proof-Cube Physics State
-        let gatePos = 0, gateVel = 0; // 0 = open/flat, 1 = closed/upright
-        let camShake = 0, vaultPulse = 0, agentJolt = 0;
-        const cubes = [];
-        const cubeGeo = new THREE.BoxGeometry(0.56, 0.56, 0.56);
-
-        function spawnCube() {
-          const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
-          const startBad = !s.fromSigned;
-          const label = tamp ? 'BAD SIG' : s.shortTag;
-          const mesh = new THREE.Mesh(cubeGeo, getCubeMats(startBad ? label : 'CI+ID', startBad));
-          mesh.castShadow = true; mesh.receiveShadow = true;
-          const startX = s.fromSigned ? -3.45 : -0.15;
-          mesh.position.set(startX, 0.65, 0);
-          scene.add(mesh);
-          cubes.push({
-            mesh, x: startX, y: 0.65, z: 0, vx: 0, vy: 0, vz: 0, rx: 0, rz: 0,
-            ok, fromSigned: s.fromSigned, label, tag: tamp ? '403 TAMPERED' : s.tag,
-            corrupted: startBad, state: 'glide', u: s.fromSigned ? 0 : 0.46,
-            passed: false, life: 1.0, squash: 0,
-          });
-        }
-
-        function resetMotion() {
-          cubes.forEach((c) => scene.remove(c.mesh));
-          cubes.length = 0;
-          pops.forEach((p) => p.el.remove());
-          pops.length = 0;
-          spawnCube();
-        }
-
-        function applyTheme3D() {
-          const isLight = root.getAttribute('data-theme') === 'light';
-          scene.background = new THREE.Color(isLight ? 0xf1f4f8 : 0x080b10);
-          floorMat.map = makeGridTex(isLight); floorMat.needsUpdate = true;
-          matSlab.color.setHex(isLight ? 0xdbe2eb : 0x161d29);
-          matDeck.color.setHex(isLight ? 0xffffff : 0x1c2534);
-          matBridgeDeck.color.setHex(isLight ? 0xcfd8e3 : 0x222c3c);
-          hemi.intensity = isLight ? 1.05 : 0.78;
-          keyLight.intensity = isLight ? 1.35 : 1.55;
-        }
-        applyTheme3D();
-
-        bCanvas.addEventListener('click', () => { if (cubes.length < 4) spawnCube(); });
-
-        simApi = {
-          resetMotion,
-          setTheme: applyTheme3D,
-          step: (now) => {
-            const dt = 0.016;
-            const t = now * 0.001;
-            const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, isBad = !s.allow || tamp;
-
-            // Update 2D Agent speech bubble
-            lblAgent.textContent = tamp ? 'Flips 1 signature bit!' : s.speech;
-            lblAgent.className = 'sim-speech' + (isBad ? ' bad' : '');
-
-            // Restrained damped spring for Copper Drawbridge (k=210, c=19)
-            const targetGate = isBad ? 1.0 : 0.0;
-            const acc = (targetGate - gatePos) * 210 - gateVel * 19;
-            gateVel += acc * dt;
-            gatePos = Math.max(-0.08, Math.min(1.12, gatePos + gateVel * dt));
-            bridgePivot.rotation.z = -gatePos * 1.45;
-
-            // Subtle ambient animations
-            touchRing.scale.setScalar(1 + Math.sin(t * 2.4) * 0.06);
-            agentJolt *= 0.86;
-            agentCore.position.y = 0.72 + Math.sin(t * 2.2) * 0.07 + agentJolt * 0.25;
-            agentCore.rotation.y = t * (isBad ? 1.6 : 0.65);
-            agentMat.emissiveIntensity = isBad ? 0.38 + Math.sin(t * 5) * 0.14 : 0.12;
-            agentHalo.scale.setScalar(1 + agentJolt * 0.35);
-
-            vaultPulse *= 0.92;
-            matVaultStrip.color.setHex(vaultPulse > 0.1 ? 0x3fb950 : 0xe06c3e);
-            matVaultStrip.emissive.setHex(vaultPulse > 0.1 ? 0x3fb950 : 0xe06c3e);
-            matVaultStrip.emissiveIntensity = 0.35 + vaultPulse * 0.85;
-            actionLight.intensity *= 0.9;
-
-            // Gentle floor wave ring
-            if (waveProg < 1) {
-              waveProg = Math.min(1, waveProg + 0.022);
-              const scW = 0.6 + waveProg * 7.5;
-              waveRing.scale.set(scW, scW, 1);
-              waveMat.opacity = (1 - waveProg) * 0.42;
-            }
-
-            // Auto-spawn calm cadence
-            if (cubes.length === 0 || (cubes.length < 2 && cubes[cubes.length - 1].u > 0.62 && cubes[cubes.length - 1].state === 'glide')) {
-              spawnCube();
-            }
-
-            // Update Proof Cubes (Monument Valley parabolic hops + tactile squash-and-stretch!)
-            const xStop = 2.18;
-            for (let i = cubes.length - 1; i >= 0; i--) {
-              const c = cubes[i];
-              c.squash *= 0.82;
-              if (c.state === 'glide') {
-                c.u += 0.0052;
-                c.x = -3.45 + c.u * 7.55;
-                let baseH = 0.38;
-                if (c.x > -1.45 && c.x < 1.15) baseH = 0.15;
-                const hopPhase = (c.u * 4) % 1;
-                c.y = baseH + Math.sin(hopPhase * Math.PI) * 0.62;
-                if (hopPhase < 0.06) c.squash = 0.22;
-
-                // Zone 2 tamper / corruption contact moment
-                if (!c.ok && c.fromSigned && !c.corrupted && c.x >= -0.35) {
-                  c.corrupted = true; agentJolt = 1.0; c.squash = 0.28;
-                  c.mesh.material = getCubeMats(c.label, true);
-                  triggerWave(-0.15, 0xf85149);
-                }
-
-                // Drawbridge contact moment!
-                if (!c.ok && c.x >= xStop) {
-                  c.state = 'drop';
-                  c.vx = -0.042; c.vy = 0.048; c.vz = (Math.random() - 0.5) * 0.03;
-                  c.squash = -0.32;
-                  gateVel += 2.6;
-                  camShake = 0.09;
-                  actionLight.color.setHex(0xf85149); actionLight.intensity = 2.4;
-                  triggerWave(xStop, 0xf85149);
-                  triggerBgPulse('deny');
-                  spawnPop(new THREE.Vector3(xStop, c.y + 0.9, 0), c.tag, false);
-                } else if (c.ok && !c.passed && c.x >= xStop + 0.35) {
-                  c.passed = true;
-                  actionLight.color.setHex(0x3fb950); actionLight.intensity = 2.0;
-                  triggerWave(xStop + 0.2, 0x3fb950);
-                  triggerBgPulse('allow');
-                  spawnPop(new THREE.Vector3(xStop + 0.35, c.y + 0.9, 0), '200 OK', true);
-                } else if (c.x >= 3.92) {
-                  vaultPulse = 1.0;
-                  scene.remove(c.mesh); cubes.splice(i, 1); continue;
-                }
-              } else {
-                c.x += c.vx; c.y += c.vy; c.z += c.vz;
-                c.vy -= 0.0068; c.rz += 0.09; c.rx += 0.05;
-                c.life -= 0.022;
-                if (c.life <= 0 || c.y < -2.4) { scene.remove(c.mesh); cubes.splice(i, 1); continue; }
-              }
-
-              c.mesh.position.set(c.x, c.y, c.z);
-              c.mesh.rotation.set(c.rx, 0, c.rz);
-              const sy = 1 - c.squash * 0.75;
-              const sxz = 1 + c.squash * 0.45;
-              c.mesh.scale.set(sxz, sy, sxz);
-            }
-
-            // Subtle ±2° mouse parallax + crisp micro-shake on 403 impact
-            camShake *= 0.82;
-            const px3 = !reduced ? (mx - 0.5) * 0.65 : 0;
-            const py3 = !reduced ? (my - 0.5) * 0.35 : 0;
-            camera.position.set(
-              camBase.x + px3 + (Math.random() - 0.5) * camShake,
-              camBase.y - py3 + (Math.random() - 0.5) * camShake,
-              camBase.z
-            );
-            camera.lookAt(camLook);
-
-            renderer.render(scene, camera);
-
-            // Project crisp 2D badges from 3D world anchors
-            placeEl(lblCI, -3.9, 1.48, 0);
-            placeEl(lblAgent, -0.15, 1.45, -0.35);
-            placeEl(lblGate, 1.75, 2.02, 0);
-            placeEl(lblVault, 4.55, 1.98, 0);
-
-            for (let i = pops.length - 1; i >= 0; i--) {
-              const p = pops[i]; p.life -= 0.018;
-              if (p.life <= 0) { p.el.remove(); pops.splice(i, 1); continue; }
-              p.pos.y += 0.014;
-              placeEl(p.el, p.pos.x, p.pos.y, p.pos.z);
-              p.el.style.opacity = Math.min(1, p.life * 1.4).toFixed(2);
-            }
-          },
-        };
-
-        spawnCube();
-      })();
-
-      function drawB(now) { simApi.step(now); }
+      function drawB(now) { stepSim(now); }
 
       // 4. CODE COPY & RUNTIME TABS
       document.getElementById('yaml-copy').addEventListener('click', (e) => {
@@ -1838,9 +2607,38 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         kGrid.appendChild(tile);
       });
 
-      // 60FPS LOOP
+      // VIEWPORT CULLING (skip off-screen canvases completely)
+      let visHero = true, visSim = true;
+      const heroSecEl = document.getElementById('hero');
+      const simSecEl = document.getElementById('simulator');
+      if ('IntersectionObserver' in window) {
+        const visObs = new IntersectionObserver((entries) => {
+          entries.forEach((e) => {
+            if (e.target === heroSecEl) visHero = e.isIntersecting;
+            else if (e.target === simSecEl) {
+              visSim = e.isIntersecting;
+              if (!visSim) lastStepNow = 0;
+            } else {
+              const wc = waves.find((x) => x.c === e.target);
+              if (wc) wc.vis = e.isIntersecting;
+            }
+          });
+        }, { rootMargin: '80px 0px' });
+        if (heroSecEl) visObs.observe(heroSecEl);
+        if (simSecEl) visObs.observe(simSecEl);
+        waves.forEach((wc) => visObs.observe(wc.c));
+      }
+
+      // 60FPS LOOP (viewport-culled + pauses cleanly when tab is hidden)
       function loop(now) {
-        drawAmbientBg(now); drawHero(now); drawWaves(now); drawB(now);
+        if (!document.hidden) {
+          drawAmbientBg(now);
+          if (visHero) drawHero(now);
+          drawWaves(now);
+          if (visSim) drawB(now);
+        } else {
+          lastStepNow = 0;
+        }
         if (!reduced) requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
