@@ -398,6 +398,20 @@
     .tn { color: var(--accent-rust); } .te { background: var(--status-deny-fill); color: #FFFFFF; padding: 0 3px; }
 
     /* 02 // INTEGRATION CODE & ARCHITECTURE Q&A */
+    .onboard-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border-strong); border-bottom: none; background: var(--bg-surface);
+    }
+    .ob-step {
+      padding: 14px 18px; border-right: 1px solid var(--border-hairline);
+      font-size: 13px; line-height: 1.45; color: var(--text-secondary);
+    }
+    .ob-step:last-child { border-right: none; }
+    .ob-step strong {
+      display: block; font-family: var(--font-mono); font-size: 11px;
+      letter-spacing: 0.04em; color: var(--text-primary); margin-bottom: 4px;
+    }
+    .ob-num { color: var(--accent-rust-text); margin-right: 6px; }
     .arch-foot {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 24px;
       font-size: 13px; line-height: 1.5; color: var(--text-secondary);
@@ -489,7 +503,9 @@
 
     @media (max-width: 1380px) { .chapter-rail { display: none; } }
     @media (max-width: 1080px) {
-      .hero-grid, .tele-grid { grid-template-columns: 1fr; }
+      .hero-grid, .tele-grid, .onboard-steps { grid-template-columns: 1fr; }
+      .ob-step { border-right: none; border-bottom: 1px solid var(--border-hairline); }
+      .ob-step:last-child { border-bottom: none; }
       .hero-vignette {
         background: radial-gradient(circle at 50% 65%, transparent 25%, rgba(6,9,15,0.72) 92%);
       }
@@ -889,7 +905,7 @@
               <!-- ORTHOGONAL CONNECTORS (ALL NODES CONNECTED — CONTINUOUS PACKET TRAJECTORIES) -->
               <path id="edge-ci" class="arch-edge" d="M 238 106 L 274 106 L 274 298 L 310 298" stroke="var(--status-allow)" stroke-width="1.7" marker-end="url(#arr-allow)" />
               <path id="edge-touchid" class="arch-edge" d="M 238 212 L 274 212 L 274 298 L 310 298" stroke="var(--status-allow)" stroke-width="1.7" />
-              <path id="edge-policy" class="arch-edge" d="M 238 318 L 274 318 L 274 298 L 310 298" stroke="var(--text-muted)" stroke-width="1.4" stroke-dasharray="3 3" />
+              <path id="edge-policy" class="arch-edge" d="M 238 318 L 274 318 L 274 298" stroke="var(--text-muted)" stroke-width="1.4" stroke-dasharray="3 3" />
 
               <path id="edge-agent-wire" class="arch-edge" d="M 403 210 L 403 230" stroke="var(--status-deny)" stroke-width="1.7" marker-end="url(#arr-deny)" />
 
@@ -963,6 +979,13 @@
             <h2 class="sec-h2">Guard your tool server in 15 lines.</h2>
             <p class="sec-lead">Same Rust verifier across Python FastAPI, CLI signers, Node MCP WASM, and native Rust.</p>
           </div>
+        </div>
+
+        <!-- 3-STEP PLAIN-ENGLISH ONBOARDING STRIP FOR ANY READER -->
+        <div class="onboard-steps" aria-label="How Qadar works in 3 steps">
+          <div class="ob-step"><strong><span class="ob-num">01</span>Trusted systems sign a receipt</strong>CI or a human Touch ID tap signs a short-lived JSON proof for one exact action.</div>
+          <div class="ob-step"><strong><span class="ob-num">02</span>Your AI agent only carries it</strong>The agent attaches that proof file to its HTTP or MCP call—any edit breaks the signature.</div>
+          <div class="ob-step"><strong><span class="ob-num">03</span>Your server verifies locally</strong>Qadar checks signatures, target state, and one-time replay locks before running prod code.</div>
         </div>
 
         <!-- SINGLE UNIFIED TABBED CODE BLOCK (1 TAB OPEN AT A TIME) -->
@@ -1122,7 +1145,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         <div id="kani-grid" class="kani-grid"></div>
 
         <div class="tcb-bar">
-          <strong>What Kani proves vs. tests:</strong> Kani proves the pure Rust rule &amp; gate kernel (<code>#![forbid(unsafe_code)]</code> in <code>qadar-core</code> crate only; 5/5 negative vacuity probes verified in CI). Crypto crates, SQLite, and Python/WASM FFI are verified by 213 unit/E2E tests, 600 <code>proptest</code> cases, and 4,000 differential cases (streaming vs. reference oracle, 0 panics).
+          <strong>What is proven vs. tested:</strong> Kani mathematically checks the pure Rust rule &amp; gate kernel (<code>#![forbid(unsafe_code)]</code> inside <code>qadar-core</code> crate only; 5/5 negative sanity probes fail as expected in CI to catch vacuous proofs). Signature math, SQLite, and Python/WASM bindings are verified by 213 unit/E2E tests, 600 property tests, and 4,000 differential checks (streaming vs. reference oracle, 0 panics).
         </div>
 
         <details class="drawer">
@@ -1167,7 +1190,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         <div class="tele-grid">
           <div class="panel">
             <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--text-muted); gap:10px; flex-wrap:wrap;">
-              <span>VERIFY LATENCY</span>
+              <span>VERIFY LATENCY (LOG SCALE)</span>
               <span>CRITERION · 0 LLM TOKENS</span>
             </div>
 
@@ -1414,22 +1437,21 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           }
         }
 
-        // Draw concentric octagonal perimeter only on desktop (>=1080px) so it never collapses under stacked tablet/mobile cards
-        if (hW >= 1080) {
-          [
-            { r: sealOuterR, rot: t * 0.32, c: heroMode === 'allow' ? cA : cR, dash: [] },
-            { r: sealInnerR, rot: -t * 0.48, c: heroMode === 'allow' ? cA : cD, dash: [6, 5] },
-          ].forEach((rg) => {
-            hCtx.save(); hCtx.beginPath(); hCtx.setLineDash(rg.dash);
-            for (let i = 0; i <= 8; i++) {
-              const a = (i / 8) * Math.PI * 2 + rg.rot;
-              const sx = cx + Math.cos(a) * rg.r;
-              const sy = cy + Math.sin(a) * rg.r;
-              if (i === 0) hCtx.moveTo(sx, sy); else hCtx.lineTo(sx, sy);
-            }
-            hCtx.strokeStyle = rg.c; hCtx.lineWidth = 1.4; hCtx.stroke(); hCtx.restore();
-          });
-        }
+        // Draw concentric octagonal perimeter + incoming packets only on desktop (>=1080px)
+        if (hW < 1080) { hPackets.length = 0; hSparks.length = 0; return; }
+        [
+          { r: sealOuterR, rot: t * 0.32, c: heroMode === 'allow' ? cA : cR, dash: [] },
+          { r: sealInnerR, rot: -t * 0.48, c: heroMode === 'allow' ? cA : cD, dash: [6, 5] },
+        ].forEach((rg) => {
+          hCtx.save(); hCtx.beginPath(); hCtx.setLineDash(rg.dash);
+          for (let i = 0; i <= 8; i++) {
+            const a = (i / 8) * Math.PI * 2 + rg.rot;
+            const sx = cx + Math.cos(a) * rg.r;
+            const sy = cy + Math.sin(a) * rg.r;
+            if (i === 0) hCtx.moveTo(sx, sy); else hCtx.lineTo(sx, sy);
+          }
+          hCtx.strokeStyle = rg.c; hCtx.lineWidth = 1.4; hCtx.stroke(); hCtx.restore();
+        });
 
         hTick++;
         if (hTick % 46 === 0 && hPackets.length < 10) spawnHero(heroMode === 'allow');
@@ -1856,11 +1878,11 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
 
       // 4. PLAIN-ENGLISH KANI PROOF CARDS (SCOPED HONESTLY; FULL FORMAL BOUNDS IN COLLAPSED LEDGER)
       const KANI = [
-        { cls: '1-step · DAG≤6', title: 'No skipped rule logic', why: 'All 8 rule operators match spec with zero panics.', stat: '4/4 covers · 11.9s' },
-        { cls: 'Bounded (k≤6)', title: 'Matches spec oracle', why: 'O(1)-in-trace-length evaluator matches reference spec.', stat: '1/1 cover · 44.9s' },
-        { cls: '9-input kernel', title: 'Ignores LLM claims', why: 'Admission kernel fails closed; unsigned text stays untrusted.', stat: '3/3 covers · 2.7s' },
-        { cls: 'Per-request cap', title: 'Fails closed on overflow', why: 'Exceeding entity capacity rejects instead of evicting.', stat: '1/1 cover · 2.5s' },
-        { cls: 'Cross-service', title: 'Isolated per service', why: 'Within capacity, service B never alters service A.', stat: '1/1 cover · 18.7s' },
+        { cls: '1-step proof', title: 'No skipped rule logic', why: 'All 8 rule operators match spec on FormulaDag≤6 with zero panics.', stat: '4/4 covers · 11.9s' },
+        { cls: 'Trace match (k≤6)', title: 'Matches spec oracle', why: 'O(1)-in-trace-length check equals reference spec up to 6 steps.', stat: '1/1 cover · 44.9s' },
+        { cls: 'Admission kernel', title: 'Ignores LLM claims', why: '9-input gate kernel fails closed; unsigned AI text stays untrusted.', stat: '3/3 covers · 2.7s' },
+        { cls: 'Per-request cap', title: 'Fails closed on overflow', why: 'Exceeding entity capacity (MAX=2 model) rejects instead of evicting.', stat: '1/1 cover · 2.5s' },
+        { cls: 'Cross-service', title: 'Isolated per service', why: 'Within capacity (4 rounds), service B never alters service A.', stat: '1/1 cover · 18.7s' },
       ];
       const kGrid = document.getElementById('kani-grid');
 
