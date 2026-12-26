@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Qadar v0.2 — Cryptographic Action Guard for AI Agents</title>
-  <meta name="description" content="Stop prompt-injected AI agents from running deploys or refunds. Receiver-side Ed25519 + Touch ID proofs verified locally in under 0.3 ms. Open-source Rust core." />
+  <meta name="description" content="Stop prompt-injected AI agents from running deploys or refunds. Receiver-side Ed25519 + WebAuthn Touch ID proofs verified locally in under 0.3 ms. Open-source Rust core with 5 Kani formal harnesses." />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -15,7 +15,7 @@
     "operatingSystem": "Cross-platform",
     "license": "https://www.apache.org/licenses/LICENSE-2.0",
     "codeRepository": "https://github.com/ptimizeroracle/qadar",
-    "description": "Receiver-side Proof-Carrying Agent Actions (PCAA v0.1) engine and Kani-verified Rust policy guard for HTTP and MCP tool servers."
+    "description": "Receiver-side Proof-Carrying Agent Actions (PCAA v0.1) engine and Kani-verified Rust Past-Time FO-LTL guard for HTTP and MCP tool servers."
   }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -23,21 +23,23 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-void: #05070B;
-      --bg-canvas: #0A0E14;
-      --bg-surface: #101620;
-      --border-hairline: rgba(240, 243, 246, 0.09);
-      --border-strong: rgba(240, 243, 246, 0.20);
+      --bg-void: #06090F;
+      --bg-canvas: #0B1018;
+      --bg-surface: #111824;
+      --bg-surface-2: #182233;
+      --border-hairline: rgba(240, 243, 246, 0.10);
+      --border-strong: rgba(240, 243, 246, 0.22);
       --text-primary: #F3F6FA;
-      --text-secondary: #94A1B2;
-      --text-muted: #657489;
+      --text-secondary: #A6B3C4;
+      --text-muted: #8A99AD;
       --accent-rust: #E06C3E;
-      --accent-rust-hi: #FF8250;
+      --accent-rust-hi: #F07D4F;
       --status-allow: #3FB950;
-      --status-allow-soft: rgba(63, 185, 80, 0.13);
+      --status-allow-soft: rgba(63, 185, 80, 0.14);
       --status-deny: #F85149;
       --status-deny-soft: rgba(248, 81, 73, 0.14);
       --status-warn: #D29922;
+      --status-warn-soft: rgba(210, 153, 34, 0.12);
 
       --font-display: 'Space Grotesk', -apple-system, sans-serif;
       --font-sans: 'IBM Plex Sans', -apple-system, sans-serif;
@@ -45,22 +47,25 @@
       --ease: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
+    /* Cool clinical studio neutral — matches cgi-plate-light-*.jpg seamlessly */
     [data-theme="light"] {
-      --bg-void: #F3F1EC;
-      --bg-canvas: #F9F8F5;
+      --bg-void: #EEF1F6;
+      --bg-canvas: #F5F7FA;
       --bg-surface: #FFFFFF;
-      --border-hairline: rgba(13, 17, 23, 0.10);
-      --border-strong: rgba(13, 17, 23, 0.22);
+      --bg-surface-2: #E6EBF2;
+      --border-hairline: rgba(13, 17, 23, 0.11);
+      --border-strong: rgba(13, 17, 23, 0.24);
       --text-primary: #0D1117;
-      --text-secondary: #434E5E;
-      --text-muted: #5A6676;
-      --accent-rust: #C44D22;
-      --accent-rust-hi: #A53D17;
-      --status-allow: #157A36;
-      --status-allow-soft: rgba(21, 122, 54, 0.10);
-      --status-deny: #C9202B;
-      --status-deny-soft: rgba(201, 32, 43, 0.09);
-      --status-warn: #8B5B00;
+      --text-secondary: #384352;
+      --text-muted: #4C5869;
+      --accent-rust: #C04A1F;
+      --accent-rust-hi: #A23B16;
+      --status-allow: #147534;
+      --status-allow-soft: rgba(20, 117, 52, 0.10);
+      --status-deny: #C41E29;
+      --status-deny-soft: rgba(196, 30, 41, 0.09);
+      --status-warn: #8A5A00;
+      --status-warn-soft: rgba(138, 90, 0, 0.10);
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -79,17 +84,15 @@
     code, pre, .mono { font-family: var(--font-mono); }
     .tabular { font-variant-numeric: tabular-nums; }
 
-    /* HUD HEADER + VOYAGER RIGHT RAIL */
+    /* HUD HEADER + RIGHT CHAPTER RAIL */
     .hud-header {
       position: fixed; top: 0; left: 0; right: 0; z-index: 120; height: 60px;
       display: flex; align-items: center; justify-content: space-between; padding: 0 36px;
-      background: linear-gradient(to bottom, rgba(5, 7, 11, 0.90), rgba(5, 7, 11, 0.48));
+      background: rgba(6, 9, 15, 0.92);
       backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-hairline);
     }
-    [data-theme="light"] .hud-header {
-      background: linear-gradient(to bottom, rgba(243, 241, 236, 0.94), rgba(243, 241, 236, 0.65));
-    }
+    [data-theme="light"] .hud-header { background: rgba(238, 241, 246, 0.94); }
     .hud-progress {
       position: absolute; left: 0; bottom: -1px; height: 2px; width: 0%;
       background: var(--accent-rust); pointer-events: none;
@@ -98,7 +101,7 @@
     .hud-word { font-family: var(--font-display); font-weight: 700; font-size: 15px; letter-spacing: 0.16em; }
     .hud-ver { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
 
-    .hud-nav { display: flex; gap: 28px; }
+    .hud-nav { display: flex; gap: 26px; }
     .hud-nav a {
       font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
       text-transform: uppercase; color: var(--text-secondary); transition: color 160ms var(--ease);
@@ -121,7 +124,7 @@
     }
     .rail-item {
       display: inline-flex; align-items: center; gap: 9px;
-      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
       color: var(--text-muted); transition: color 180ms var(--ease);
     }
     .rail-item:hover, .rail-item.active { color: var(--text-primary); }
@@ -131,7 +134,7 @@
     }
     .rail-item.active .rail-dot {
       background: var(--accent-rust); border-color: var(--accent-rust);
-      box-shadow: 0 0 10px var(--accent-rust);
+      box-shadow: 0 0 8px var(--accent-rust);
     }
 
     /* HERO */
@@ -139,30 +142,31 @@
       position: relative; min-height: 100vh; padding: 84px 0 28px;
       display: flex; flex-direction: column; justify-content: space-between;
       overflow: hidden; border-bottom: 1px solid var(--border-hairline);
+      scroll-margin-top: 72px;
     }
     #hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
     .hero-vignette {
       position: absolute; inset: 0; z-index: 2; pointer-events: none;
       background:
-        radial-gradient(circle at 70% 45%, transparent 28%, rgba(5,7,11,0.58) 90%),
-        linear-gradient(to right, rgba(5,7,11,0.72) 0%, rgba(5,7,11,0.34) 44%, transparent 76%);
+        radial-gradient(circle at 70% 45%, transparent 28%, rgba(6,9,15,0.62) 90%),
+        linear-gradient(to right, rgba(6,9,15,0.78) 0%, rgba(6,9,15,0.38) 44%, transparent 76%);
     }
     [data-theme="light"] .hero-vignette {
       background:
-        radial-gradient(circle at 70% 45%, transparent 28%, rgba(243,241,236,0.58) 90%),
-        linear-gradient(to right, rgba(243,241,236,0.78) 0%, rgba(243,241,236,0.42) 44%, transparent 76%);
+        radial-gradient(circle at 70% 45%, transparent 28%, rgba(238,241,246,0.62) 90%),
+        linear-gradient(to right, rgba(238,241,246,0.82) 0%, rgba(238,241,246,0.45) 44%, transparent 76%);
     }
 
     .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 40px; position: relative; z-index: 5; }
     .hero-grid {
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center;
+      display: grid; grid-template-columns: 1.18fr 0.82fr; gap: 44px; align-items: center;
       margin: auto; padding: 20px 40px 28px;
     }
 
     .hero-tag {
       display: inline-flex; align-items: center; gap: 9px;
       font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em;
-      color: var(--text-secondary); margin-bottom: 22px;
+      color: var(--text-secondary); margin-bottom: 20px;
     }
     .dot-live {
       width: 6px; height: 6px; border-radius: 50%; background: var(--status-allow);
@@ -171,37 +175,43 @@
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
     .hero-h1 {
-      font-family: var(--font-display); font-size: clamp(44px, 5.4vw, 76px);
-      font-weight: 700; line-height: 0.96; letter-spacing: -0.04em; margin: 0 0 22px;
+      font-family: var(--font-display); font-size: clamp(44px, 5.4vw, 74px);
+      font-weight: 700; line-height: 0.97; letter-spacing: -0.04em; margin: 0 0 22px;
     }
     .hero-h1 .line { display: block; overflow: hidden; }
-    .hero-h1 .line-in { display: inline-block; transform: translateY(105%); animation: up 800ms var(--ease) forwards; }
-    .hero-h1 .line:nth-child(2) .line-in { animation-delay: 100ms; }
+    .hero-h1 .line-in { display: inline-block; transform: translateY(105%); animation: up 760ms var(--ease) forwards; }
+    .hero-h1 .line:nth-child(2) .line-in { animation-delay: 90ms; }
     @keyframes up { to { transform: translateY(0); } }
     .rust { color: var(--accent-rust); }
 
     .hero-sub {
-      font-size: 17.5px; line-height: 1.55; color: var(--text-secondary);
-      max-width: 48ch; margin: 0 0 28px;
+      font-size: 17px; line-height: 1.58; color: var(--text-secondary);
+      max-width: 52ch; margin: 0 0 26px;
     }
     .hero-sub strong { color: var(--text-primary); font-weight: 600; }
 
-    .hero-cta { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+    /* Stable two-row CTA: install bar never shifts action buttons on Py/Rust toggle */
+    .hero-actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
     .cmd-chip {
-      min-height: 46px; max-width: 100%; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      min-height: 44px; max-width: 100%; display: inline-flex; align-items: center; gap: 10px;
       padding: 6px 8px; background: var(--bg-surface);
       border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12px;
     }
+    .cmd-scroll {
+      max-width: min(520px, 60vw); overflow-x: auto; white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .cmd-scroll::-webkit-scrollbar { display: none; }
     .pkg-sw {
-      display: inline-flex; border: 1px solid var(--border-hairline); background: var(--bg-canvas);
+      display: inline-flex; flex-shrink: 0; border: 1px solid var(--border-hairline); background: var(--bg-canvas);
     }
     .pkg-btn {
-      font-family: var(--font-mono); font-size: 10px; padding: 5px 7px; color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 10.5px; padding: 5px 8px; color: var(--text-muted);
     }
-    .pkg-btn.on { background: var(--bg-surface); color: var(--text-primary); font-weight: 700; }
+    .pkg-btn.on { background: var(--bg-surface-2); color: var(--text-primary); font-weight: 700; }
 
     .copy-sm {
-      height: 30px; padding: 0 10px; font-family: var(--font-mono); font-size: 10.5px;
+      height: 30px; padding: 0 10px; flex-shrink: 0; font-family: var(--font-mono); font-size: 10.5px;
       letter-spacing: 0.06em; text-transform: uppercase;
       border: 1px solid var(--border-strong); background: var(--bg-canvas); color: var(--text-secondary);
       transition: all 150ms var(--ease);
@@ -209,32 +219,32 @@
     .copy-sm:hover { border-color: var(--text-primary); color: var(--text-primary); }
     .copy-sm.copied { border-color: var(--status-allow); color: var(--status-allow); background: var(--status-allow-soft); }
 
+    .hero-btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
     .btn-main {
-      height: 46px; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px;
+      height: 44px; padding: 0 18px; display: inline-flex; align-items: center; gap: 8px;
       background: var(--accent-rust); color: #FFFFFF;
       font-family: var(--font-mono); font-size: 12px; font-weight: 600; white-space: nowrap;
-      clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+      border: 1px solid var(--accent-rust);
       transition: background 160ms var(--ease), transform 160ms var(--ease);
     }
     .btn-main:hover { background: var(--accent-rust-hi); transform: translateY(-1px); }
 
     .btn-sub {
-      height: 46px; padding: 0 14px; display: inline-flex; align-items: center;
-      border: 1px solid var(--border-strong); background: rgba(16,22,32,0.55);
+      height: 44px; padding: 0 16px; display: inline-flex; align-items: center;
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
       font-family: var(--font-mono); font-size: 12px; white-space: nowrap;
       transition: border-color 160ms var(--ease);
     }
-    [data-theme="light"] .btn-sub { background: rgba(255,255,255,0.8); }
     .btn-sub:hover { border-color: var(--text-primary); }
 
-    .hero-right { display: flex; justify-content: flex-end; padding-right: 44px; perspective: 1000px; }
+    .hero-right { display: flex; justify-content: flex-end; padding-right: 36px; }
     .vault-card {
-      width: 332px; background: rgba(10, 14, 20, 0.88);
+      width: 344px; background: var(--bg-surface);
       border: 1px solid var(--border-strong); padding: 18px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
-      transition: transform 240ms var(--ease), border-color 180ms var(--ease);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
+      transition: border-color 180ms var(--ease);
     }
-    [data-theme="light"] .vault-card { background: rgba(255,255,255,0.92); box-shadow: 0 20px 44px rgba(13,17,23,0.12); }
+    [data-theme="light"] .vault-card { box-shadow: 0 16px 36px rgba(13,17,23,0.09); }
     .vc-top {
       display: flex; justify-content: space-between; align-items: center;
       font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em;
@@ -243,8 +253,8 @@
     .vc-status { padding: 2px 7px; font-weight: 700; border: 1px solid; white-space: nowrap; flex-shrink: 0; }
     .vc-status.deny { color: var(--status-deny); border-color: var(--status-deny); background: var(--status-deny-soft); }
     .vc-status.allow { color: var(--status-allow); border-color: var(--status-allow); background: var(--status-allow-soft); }
-    .vc-line { font-family: var(--font-mono); font-size: 12px; line-height: 1.45; color: var(--text-primary); margin-bottom: 12px; }
-    .vc-hint { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+    .vc-line { font-family: var(--font-mono); font-size: 12px; line-height: 1.5; color: var(--text-primary); margin-bottom: 12px; }
+    .vc-hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
     .vc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .vc-btn {
       padding: 8px 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
@@ -257,41 +267,40 @@
     .metrics-bar {
       display: grid; grid-template-columns: repeat(4, 1fr);
       border-top: 1px solid var(--border-hairline);
-      background: rgba(10, 14, 20, 0.92);
+      background: var(--bg-surface);
     }
-    [data-theme="light"] .metrics-bar { background: rgba(255,255,255,0.95); }
-    .m-tile { padding: 18px 24px; border-right: 1px solid var(--border-hairline); position: relative; }
+    .m-tile { padding: 18px 22px; border-right: 1px solid var(--border-hairline); position: relative; }
     .m-tile:last-child { border-right: none; }
     .m-tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--border-hairline); }
     .m-tile.t-rust::before { background: var(--accent-rust); }
     .m-tile.t-ok::before { background: var(--status-allow); }
     .m-tile.t-warn::before { background: var(--status-warn); }
-    .m-val { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.03em; display: block; line-height: 1.05; }
+    .m-val { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.03em; display: block; line-height: 1.08; }
     .m-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 4px; display: block; }
 
-    /* FULL-PAGE LIVING FLOW BACKGROUND (Ondine-inspired, elevated) */
+    /* SUBTLE AMBIENT BACKGROUND (restrained, matte sections stay crisp) */
     #ambient-3d-bg {
       position: fixed; inset: 0; width: 100vw; height: 100vh;
-      z-index: 0; pointer-events: none; display: block;
+      z-index: 0; pointer-events: none; display: block; opacity: 0.52;
     }
     main, .site-footer { position: relative; z-index: 2; }
 
-    /* WAVEFORM DIVIDER */
-    .wave-band { height: 56px; width: 100%; border-bottom: 1px solid var(--border-hairline); background: rgba(5, 7, 11, 0.52); overflow: hidden; }
-    [data-theme="light"] .wave-band { background: rgba(243, 241, 236, 0.56); }
-    .wave-canvas { width: 100%; height: 100%; display: block; }
-
-    /* BANDS (subtle translucency so living flow breathes behind sections) */
-    .band { padding: 112px 0; border-bottom: 1px solid var(--border-hairline); background: rgba(8, 11, 16, 0.42); }
-    .band-alt { background: rgba(11, 15, 22, 0.62); }
-    [data-theme="light"] .band { background: rgba(243, 241, 236, 0.48); }
-    [data-theme="light"] .band-alt { background: rgba(250, 249, 247, 0.66); }
-    .reveal { opacity: 0; transform: translateY(22px); transition: opacity 650ms var(--ease), transform 650ms var(--ease); }
+    /* BANDS (solid matte surfaces so CGI + SVG architecture pop cleanly) */
+    .band {
+      padding: 96px 0; border-bottom: 1px solid var(--border-hairline);
+      background: rgba(6, 9, 15, 0.90);
+      scroll-margin-top: 72px;
+    }
+    .band-alt { background: rgba(11, 16, 24, 0.94); }
+    [data-theme="light"] .band { background: rgba(238, 241, 246, 0.92); }
+    [data-theme="light"] .band-alt { background: rgba(245, 247, 250, 0.96); }
+    .reveal { opacity: 0; transform: translateY(18px); transition: opacity 550ms var(--ease), transform 550ms var(--ease); }
     .reveal.in-view { opacity: 1; transform: translateY(0); }
 
-    .sec-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; margin-bottom: 32px; }
+    .sec-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; margin-bottom: 28px; }
     .sec-kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-rust); display: block; margin-bottom: 8px; }
-    .sec-h2 { font-family: var(--font-display); font-size: clamp(30px, 4vw, 48px); font-weight: 700; line-height: 1.02; letter-spacing: -0.035em; margin: 0; }
+    .sec-h2 { font-family: var(--font-display); font-size: clamp(30px, 3.8vw, 46px); font-weight: 700; line-height: 1.03; letter-spacing: -0.035em; margin: 0; }
+    .sec-lead { font-size: 14.5px; line-height: 1.55; color: var(--text-secondary); margin: 10px 0 0; max-width: 72ch; }
 
     details.drawer { margin-top: 16px; border: 1px solid var(--border-hairline); background: var(--bg-surface); }
     details.drawer summary {
@@ -304,7 +313,7 @@
     details.drawer[open] summary { border-bottom: 1px solid var(--border-hairline); color: var(--text-primary); }
     .drawer-body { padding: 20px; overflow-x: auto; }
 
-    /* 01 // SIMULATOR — OPTION 2: MULTI-STATE CGI PLATES + LIVE 60FPS FX COMPOSITOR */
+    /* 01 // SIMULATOR — CLEAN TOP RAIL ABOVE UNOBSTRUCTED CGI VIEWPORT */
     .sc-pills { display: flex; flex-wrap: wrap; gap: 8px; }
     .sc-pill {
       padding: 8px 14px; border: 1px solid var(--border-strong); background: var(--bg-surface);
@@ -313,13 +322,33 @@
     }
     .sc-pill:hover { color: var(--text-primary); border-color: var(--text-primary); }
     .sc-pill[aria-selected="true"] { color: var(--text-primary); border-color: var(--accent-rust); background: rgba(224,108,62,0.12); }
-    .sc-code { font-size: 10px; font-weight: 700; }
+    .sc-code { font-size: 10.5px; font-weight: 700; }
     .sc-code.d { color: var(--status-deny); }
     .sc-code.a { color: var(--status-allow); }
 
     .sim-stage { border: 1px solid var(--border-strong); background: var(--bg-void); }
+    .sim-rail {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .sim-rail-cell {
+      padding: 10px 16px; border-right: 1px solid var(--border-hairline);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sim-rail-cell:last-child { border-right: none; }
+    .rail-state {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border: 1px solid var(--border-strong);
+      color: var(--text-secondary); white-space: nowrap; flex-shrink: 0;
+    }
+    .sim-rail-cell > span:first-child { white-space: nowrap; }
+    .rail-state.allow { color: var(--status-allow); border-color: var(--status-allow); background: var(--status-allow-soft); }
+    .rail-state.deny { color: var(--status-deny); border-color: var(--status-deny); background: var(--status-deny-soft); }
+    .rail-state.rust { color: var(--accent-rust); border-color: var(--accent-rust); }
+
     .sim-canvas-wrap {
-      position: relative; width: 100%; height: clamp(340px, 50vw, 560px);
+      position: relative; width: 100%; height: clamp(340px, 49vw, 550px);
       border-bottom: 1px solid var(--border-hairline); overflow: hidden;
       background: #070A10; perspective: 1200px; cursor: pointer;
     }
@@ -331,16 +360,13 @@
       transform: scale(1.03) translate3d(0px, 0px, 0px);
       will-change: transform;
     }
-    .cgi-plate-stack {
-      position: absolute; inset: 0; pointer-events: none; user-select: none;
-    }
+    .cgi-plate-stack { position: absolute; inset: 0; pointer-events: none; user-select: none; }
     .cgi-plate {
       position: absolute; inset: 0; width: 100%; height: 100%;
       object-fit: cover; object-position: center 50%;
       opacity: 0; z-index: 1;
       transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: opacity;
-      pointer-events: none;
+      will-change: opacity; pointer-events: none;
     }
     .cgi-plate.is-prev { opacity: 1; z-index: 1; }
     .cgi-plate.is-active { opacity: 1; z-index: 2; }
@@ -351,31 +377,19 @@
       width: 100%; height: 100%; display: block; cursor: pointer;
     }
     .sim-2d-layer { position: absolute; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
-    .sim-tag {
-      position: absolute; transform: translate(-50%, -50%);
-      font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.05em;
-      padding: 3px 8px; white-space: nowrap;
-      background: rgba(10, 14, 21, 0.93); border: 1px solid var(--border-strong); color: var(--text-primary);
-      transition: border-color 200ms var(--ease), color 200ms var(--ease), box-shadow 200ms var(--ease);
-    }
-    [data-theme="light"] .sim-tag { background: rgba(255, 255, 255, 0.96); box-shadow: 0 2px 8px rgba(13, 17, 23, 0.08); }
-    .sim-tag.allow { border-color: var(--status-allow); color: var(--status-allow); }
-    .sim-tag.deny { border-color: var(--status-deny); color: var(--status-deny); }
-    .sim-tag.rust { border-color: var(--accent-rust); color: var(--accent-rust); }
-    .sim-tag.is-open { border-color: var(--status-allow); color: var(--status-allow); box-shadow: 0 0 14px rgba(63, 185, 80, 0.35); }
     .sim-speech {
       position: absolute; transform: translate(-50%, -100%);
-      font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
-      padding: 4px 10px; white-space: nowrap;
-      background: rgba(16, 22, 32, 0.94); border: 1px solid var(--border-strong); color: var(--text-primary);
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      padding: 5px 11px; white-space: nowrap;
+      background: rgba(11, 16, 24, 0.94); border: 1px solid var(--border-strong); color: var(--text-primary);
       pointer-events: auto; cursor: pointer;
       transition: border-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease), transform 180ms var(--ease);
     }
-    [data-theme="light"] .sim-speech { background: rgba(255, 255, 255, 0.94); box-shadow: 0 2px 10px rgba(13, 17, 23, 0.08); }
+    [data-theme="light"] .sim-speech { background: rgba(255, 255, 255, 0.96); box-shadow: 0 2px 10px rgba(13, 17, 23, 0.08); }
     .sim-speech:hover { border-color: var(--accent-rust); box-shadow: 0 0 14px rgba(224, 108, 62, 0.28); transform: translate(-50%, -104%); }
-    .sim-speech.is-active { border-color: var(--status-allow); color: var(--status-allow); box-shadow: 0 0 16px rgba(63, 185, 80, 0.30); }
+    .sim-speech.is-active { border-color: var(--status-allow); color: var(--status-allow); box-shadow: 0 0 14px rgba(63, 185, 80, 0.28); }
     .sim-speech.bad { border-color: var(--status-deny); color: var(--status-deny); }
-    .sim-speech.bad.is-active { box-shadow: 0 0 18px rgba(248, 81, 73, 0.42); }
+    .sim-speech.bad.is-active { box-shadow: 0 0 16px rgba(248, 81, 73, 0.36); }
     .sim-pop {
       position: absolute; transform: translate(-50%, -50%);
       font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em;
@@ -384,29 +398,13 @@
     }
     .sim-pop.allow { background: var(--status-allow); color: #05070B; }
     .sim-pop.deny { background: var(--status-deny); color: #FFFFFF; }
-    .sim-zones {
-      position: absolute; top: 14px; left: 18px; right: 18px; z-index: 10;
-      display: flex; justify-content: space-between; pointer-events: none;
-      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase;
-    }
-    .sim-zones span {
-      padding: 3px 8px;
-      background: rgba(5, 7, 11, 0.64);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      border: 1px solid rgba(240, 243, 246, 0.08);
-    }
-    [data-theme="light"] .sim-zones span {
-      background: rgba(255, 255, 255, 0.84);
-      border-color: rgba(13, 17, 23, 0.09);
-    }
+    [data-theme="light"] .sim-pop.allow { color: #FFFFFF; }
     .sim-hint-pill {
       position: absolute; bottom: 12px; right: 14px; z-index: 10; pointer-events: none;
-      padding: 4px 8px; background: rgba(10, 14, 21, 0.82); border: 1px solid var(--border-hairline);
-      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; color: var(--text-muted);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      padding: 4px 9px; background: rgba(11, 16, 24, 0.88); border: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.06em; color: var(--text-secondary);
     }
-    [data-theme="light"] .sim-hint-pill { background: rgba(255, 255, 255, 0.90); }
-    @media (max-width: 680px) { .sim-canvas-wrap { height: 290px; } .sim-zones { font-size: 9px; gap: 4px; } }
+    [data-theme="light"] .sim-hint-pill { background: rgba(255, 255, 255, 0.94); }
 
     .sim-verdict {
       padding: 15px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
@@ -417,39 +415,50 @@
     .v-badge { font-family: var(--font-mono); font-size: 12px; font-weight: 700; padding: 3px 9px; white-space: nowrap; }
     .sim-verdict.allow .v-badge { background: var(--status-allow); color: #05070B; }
     .sim-verdict.deny .v-badge { background: var(--status-deny); color: #FFFFFF; }
+    [data-theme="light"] .sim-verdict.allow .v-badge { color: #FFFFFF; }
 
     .hex-strip {
-      padding: 12px 20px; min-height: 50px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 20px; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--bg-canvas);
     }
     .hex-row { display: flex; flex-wrap: wrap; gap: 4px; }
     .hb {
       font-family: var(--font-mono); font-size: 11px; padding: 4px 6px;
-      border: 1px solid var(--border-hairline); background: var(--bg-surface); color: var(--text-secondary);
+      border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
       transition: all 140ms var(--ease);
     }
-    .hb:hover { border-color: var(--accent-rust); color: var(--text-primary); }
+    .hb:hover { border-color: var(--accent-rust); color: var(--accent-rust); }
     .hb.flip { background: var(--status-deny); border-color: var(--status-deny); color: #FFFFFF; font-weight: 700; }
 
     .json-pre { margin: 0; font-family: var(--font-mono); font-size: 12px; line-height: 1.55; white-space: pre; }
     .tk { color: var(--text-secondary); } .ts { color: var(--status-allow); }
     .tn { color: var(--accent-rust); } .te { background: var(--status-deny); color: #FFFFFF; padding: 0 3px; }
 
-    /* 02 // HOW IT FITS IN YOUR STACK (3-STEP LOOP + 2-PANE ALL-IN-ONE VIEW) */
-    .flow-steps {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--border-hairline); border-bottom: none; background: var(--bg-surface);
+    /* 02 // ARCHITECTURE FLOW BLUEPRINT + RUNNABLE END-TO-END STACK */
+    .arch-card {
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
+      margin-bottom: 24px;
     }
-    .flow-step {
-      padding: 16px 20px; border-right: 1px solid var(--border-hairline);
-      font-size: 13.5px; color: var(--text-secondary); line-height: 1.45;
+    .arch-head {
+      padding: 12px 18px; border-bottom: 1px solid var(--border-hairline);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+      color: var(--text-secondary);
     }
-    .flow-step:last-child { border-right: none; }
-    .flow-step strong { display: block; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-primary); margin-bottom: 4px; }
-    .flow-step .f-num { color: var(--accent-rust); margin-right: 6px; }
+    .arch-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 10.5px; }
+    .arch-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-dot { width: 8px; height: 8px; display: inline-block; }
+    .arch-svg-wrap { padding: 16px 18px; overflow-x: auto; background: var(--bg-void); }
+    .arch-svg { width: 100%; min-width: 940px; height: auto; display: block; }
+    .arch-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border-hairline);
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+      font-size: 12.5px; line-height: 1.45; color: var(--text-secondary);
+    }
+    .arch-foot strong { display: block; font-family: var(--font-mono); font-size: 11px; color: var(--text-primary); margin-bottom: 3px; }
 
     .dual-code {
-      display: grid; grid-template-columns: 0.96fr 1.04fr;
+      display: grid; grid-template-columns: 0.98fr 1.02fr;
       border: 1px solid var(--border-strong); background: var(--bg-void);
     }
     .code-col { display: flex; flex-direction: column; min-width: 0; }
@@ -466,101 +475,100 @@
       padding: 0 16px; color: var(--text-primary);
     }
     .ctab {
-      font-family: var(--font-mono); font-size: 11.5px; padding: 13px 16px;
+      font-family: var(--font-mono); font-size: 11.5px; padding: 13px 14px;
       color: var(--text-secondary); border-right: 1px solid var(--border-hairline); white-space: nowrap;
     }
     .ctab[aria-selected="true"] {
       color: var(--text-primary); background: var(--bg-void);
       box-shadow: inset 0 2px 0 var(--accent-rust); font-weight: 600;
     }
-    .code-pane { padding: 20px 22px; overflow-x: auto; flex: 1; }
+    .code-pane { padding: 18px 20px; overflow-x: auto; flex: 1; }
     .code-pane[hidden] { display: none; }
-    .code-pane pre { margin: 0; font-size: 12.5px; line-height: 1.72; }
+    .code-pane pre { margin: 0; font-size: 12px; line-height: 1.66; }
     .ck { color: var(--accent-rust); } .cs { color: var(--status-allow); }
     .cc { color: var(--text-muted); } .cf { color: var(--status-warn); }
 
-    /* 03 // FORMAL PROOFS */
-    .proof-controls { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-
-    .text-link {
-      font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
-      border-bottom: 1px solid var(--border-strong); padding-bottom: 2px;
-      transition: color 150ms var(--ease), border-color 150ms var(--ease);
-    }
-    .text-link:hover { color: var(--accent-rust); border-color: var(--accent-rust); }
-
+    /* 03 // FORMAL PROOFS (1:1 KANI HARNESSES + EXPLICIT TCB) */
+    .proof-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .kani-grid {
       display: grid; grid-template-columns: repeat(5, 1fr);
       border: 1px solid var(--border-strong); background: var(--bg-void);
     }
     .k-tile {
-      padding: 20px 18px; border-right: 1px solid var(--border-hairline);
-      display: flex; flex-direction: column; gap: 10px; position: relative;
+      padding: 18px 16px; border-right: 1px solid var(--border-hairline);
+      display: flex; flex-direction: column; gap: 9px; position: relative;
     }
     .k-tile:last-child { border-right: none; }
     .k-tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--status-allow); }
-    .k-top { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--font-mono); }
-    .k-pct { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--status-allow); }
-    .k-cls { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .k-title { font-size: 14px; font-weight: 600; color: var(--text-primary); line-height: 1.35; }
+    .k-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-family: var(--font-mono); }
+    .k-pct { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--status-allow); }
+    .k-cls { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .k-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); line-height: 1.32; }
+    .k-fn { font-family: var(--font-mono); font-size: 10px; color: var(--accent-rust); line-height: 1.4; }
     .k-why { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0; flex: 1; }
-    .k-stat { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+    .k-stat { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); padding-top: 9px; border-top: 1px solid var(--border-hairline); }
 
-    .grid-legend {
-      margin-top: 10px; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    .tcb-bar {
+      margin-top: 14px; padding: 14px 18px;
+      border: 1px solid var(--border-hairline); border-left: 3px solid var(--status-warn);
+      background: var(--bg-surface);
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55; color: var(--text-secondary);
     }
+    .tcb-bar strong { color: var(--text-primary); }
 
-    /* 04 // OVERHEAD REALITY CHECK & HONEST LIMITS */
-    .tele-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: start; }
-    .panel { border: 1px solid var(--border-strong); background: var(--bg-surface); padding: 26px; }
+    /* 04 // BENCHMARKS & HONEST LIMITS */
+    .tele-grid { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 24px; align-items: start; }
+    .panel { border: 1px solid var(--border-strong); background: var(--bg-surface); padding: 24px; }
 
-    .cmp-bars { display: flex; flex-direction: column; gap: 22px; margin-top: 24px; }
-    .cb-item { display: flex; flex-direction: column; gap: 7px; }
-    .cb-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; }
-    .cb-head strong { color: var(--text-primary); }
-    .cb-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
-    .cb-track { height: 12px; background: var(--bg-void); border: 1px solid var(--border-hairline); overflow: hidden; }
-    .cb-fill { height: 100%; }
-    .cb-note { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+    .bench-list { display: flex; flex-direction: column; gap: 16px; margin-top: 18px; }
+    .bench-row { display: flex; flex-direction: column; gap: 5px; }
+    .bench-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13.5px; gap: 10px; }
+    .bench-head strong { color: var(--text-primary); }
+    .bench-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+    .bench-track { height: 8px; background: var(--bg-void); border: 1px solid var(--border-hairline); overflow: hidden; }
+    .bench-fill { height: 100%; }
+    .bench-note { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); line-height: 1.45; }
 
-    .limits-list { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+    .limits-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 13px; }
     .limits-list li {
       padding-left: 14px; border-left: 2px solid var(--status-warn);
-      font-size: 14px; line-height: 1.45; color: var(--text-secondary);
+      font-size: 13.5px; line-height: 1.48; color: var(--text-secondary);
     }
-    .limits-list strong { color: var(--text-primary); display: block; font-size: 14.5px; margin-bottom: 2px; }
+    .limits-list strong { color: var(--text-primary); display: block; font-size: 14px; margin-bottom: 2px; }
 
-    table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
     th { font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); padding: 10px 12px; border-bottom: 1px solid var(--border-hairline); }
-    td { padding: 12px; border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); vertical-align: top; }
+    td { padding: 11px 12px; border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); vertical-align: top; }
     tr:last-child td { border-bottom: none; }
     td strong { color: var(--text-primary); }
 
-    .site-footer { padding: 36px 0; background: var(--bg-void); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
+    .site-footer { padding: 34px 0; background: var(--bg-void); font-family: var(--font-mono); font-size: 11.5px; color: var(--text-muted); }
     .foot-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
     .foot-links { display: flex; flex-wrap: wrap; gap: 22px; }
     .foot-links a { color: var(--text-secondary); }
     .foot-links a:hover { color: var(--accent-rust); }
 
-    @media (max-width: 1380px) {
-      .chapter-rail { display: none; }
-    }
+    @media (max-width: 1380px) { .chapter-rail { display: none; } }
     @media (max-width: 1080px) {
-      .hero-grid, .tele-grid, .flow-steps, .dual-code { grid-template-columns: 1fr; }
-      .flow-step, .code-col:first-child { border-right: none; border-bottom: 1px solid var(--border-hairline); }
-      .flow-step:last-child { border-bottom: none; }
+      .hero-grid, .tele-grid, .dual-code { grid-template-columns: 1fr; }
+      .arch-foot { grid-template-columns: repeat(2, 1fr); }
+      .code-col:first-child { border-right: none; border-bottom: 1px solid var(--border-hairline); }
       .hero-right { justify-content: flex-start; padding-right: 0; }
       .vault-card { width: 100%; }
       .metrics-bar { grid-template-columns: repeat(2, 1fr); }
       .kani-grid { grid-template-columns: repeat(2, 1fr); }
+      .sim-rail { grid-template-columns: 1fr; }
+      .sim-rail-cell { border-right: none; border-bottom: 1px solid var(--border-hairline); }
+      .sim-rail-cell:last-child { border-bottom: none; }
     }
     @media (max-width: 680px) {
       .wrap, .hero-grid { padding-left: 18px; padding-right: 18px; }
       .hud-header { padding: 0 16px; }
       .hud-nav { display: none; }
-      .band { padding: 72px 0; }
-      .metrics-bar, .kani-grid { grid-template-columns: 1fr; }
+      .band { padding: 68px 0; }
+      .metrics-bar, .kani-grid, .arch-foot { grid-template-columns: 1fr; }
+      .sim-canvas-wrap { height: 280px; }
+      .cmd-scroll { max-width: 56vw; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -585,7 +593,7 @@
 
     <nav class="hud-nav" aria-label="Primary">
       <a href="#simulator">Simulator</a>
-      <a href="#integrate">How It Works</a>
+      <a href="#architecture">Architecture</a>
       <a href="#proofs">Proofs</a>
       <a href="#telemetry">Limits</a>
     </nav>
@@ -600,7 +608,7 @@
   <nav class="chapter-rail" aria-label="Sections">
     <a class="rail-item active" href="#hero" data-sec="hero"><span>00 Overview</span><span class="rail-dot"></span></a>
     <a class="rail-item" href="#simulator" data-sec="simulator"><span>01 Simulator</span><span class="rail-dot"></span></a>
-    <a class="rail-item" href="#integrate" data-sec="integrate"><span>02 How It Works</span><span class="rail-dot"></span></a>
+    <a class="rail-item" href="#architecture" data-sec="architecture"><span>02 Architecture</span><span class="rail-dot"></span></a>
     <a class="rail-item" href="#proofs" data-sec="proofs"><span>03 Proofs</span><span class="rail-dot"></span></a>
     <a class="rail-item" href="#telemetry" data-sec="telemetry"><span>04 Limits</span><span class="rail-dot"></span></a>
   </nav>
@@ -617,7 +625,7 @@
         <div>
           <div class="hero-tag">
             <span class="dot-live" aria-hidden="true"></span>
-            <span>Agentic security · HTTP &amp; MCP · Apache-2.0</span>
+            <span>Agentic security middleware · HTTP &amp; MCP tool servers · Apache-2.0</span>
           </div>
 
           <h1 class="hero-h1">
@@ -626,31 +634,34 @@
           </h1>
 
           <p class="hero-sub">
-            Prompt firewalls trust the LLM. Qadar guards the <strong>receiving tool server</strong> instead: CI and Touch ID sign one-time proofs, and your server verifies them locally in <strong>&lt;0.3 ms</strong>.
+            Prompt firewalls trust the LLM. Qadar guards your <strong>receiving tool server</strong> instead: upstream CI and Touch ID sign short-lived proofs bound to target state, and your server verifies them locally in <strong>&lt;0.3 ms</strong> with zero trust in the agent.
           </p>
 
-          <div class="hero-cta">
+          <div class="hero-actions">
             <div class="cmd-chip">
-              <div class="pkg-sw" role="group" aria-label="Package manager">
-                <button class="pkg-btn on" type="button" data-pkg="pip install qadar">Py</button>
+              <div class="pkg-sw" role="group" aria-label="Install target">
+                <button class="pkg-btn on" type="button" data-pkg="pip install qadar">PyPI</button>
                 <button class="pkg-btn" type="button" data-pkg="cargo add --git https://github.com/ptimizeroracle/qadar qadar-core">Rust</button>
               </div>
-              <span><span class="rust">$</span> <code id="install-cmd">pip install qadar</code></span>
+              <span class="cmd-scroll"><span class="rust">$</span> <code id="install-cmd">pip install qadar</code></span>
               <button id="install-copy" class="copy-sm" type="button">Copy</button>
             </div>
-            <a class="btn-main" href="#simulator">Live Simulator ↓</a>
-            <a class="btn-sub" href="https://github.com/ptimizeroracle/qadar#readme" target="_blank" rel="noopener noreferrer">Docs ↗</a>
+            <div class="hero-btn-row">
+              <a class="btn-main" href="#simulator">Live Attack Simulator ↓</a>
+              <a class="btn-sub" href="#architecture">Architecture Flow ↓</a>
+              <a class="btn-sub" href="https://github.com/ptimizeroracle/qadar/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">PCAA Spec ↗</a>
+            </div>
           </div>
         </div>
 
         <div class="hero-right">
           <div id="vault-card" class="vault-card">
             <div class="vc-top">
-              <span>deploy.prod · GUARD</span>
+              <span>deploy.prod · RECEIVER GATE</span>
               <span id="vc-status" class="vc-status deny">403 BLOCKED</span>
             </div>
-            <div id="vc-line" class="vc-line">Agent: "user approved" · No signature.</div>
-            <div class="vc-hint">Test an incoming agent tool call:</div>
+            <div id="vc-line" class="vc-line">Agent claimed: "user approved" · 0 valid signatures · LLM text clamped to untrusted.</div>
+            <div class="vc-hint">Toggle an incoming agent tool call:</div>
             <div class="vc-btns">
               <button id="h-deny" class="vc-btn deny on" type="button">Fake Claim</button>
               <button id="h-allow" class="vc-btn allow" type="button">Signed Proof</button>
@@ -661,15 +672,13 @@
 
       <div class="wrap">
         <div class="metrics-bar tabular">
-          <div class="m-tile t-rust"><span class="m-val">&lt;0.3 ms</span><span class="m-lbl">local verify</span></div>
-          <div class="m-tile t-ok"><span class="m-val">0</span><span class="m-lbl">LLM trust</span></div>
-          <div class="m-tile"><span class="m-val">Py · Rust · WASM</span><span class="m-lbl">HTTP &amp; MCP</span></div>
-          <div class="m-tile t-warn"><span class="m-val">5</span><span class="m-lbl">Kani proofs</span></div>
+          <div class="m-tile t-rust"><span class="m-val">56.6 µs</span><span class="m-lbl">Rust core verify (single-node SQLite: &lt;0.3 ms)</span></div>
+          <div class="m-tile t-ok"><span class="m-val">0</span><span class="m-lbl">trust in LLM context or summaries</span></div>
+          <div class="m-tile"><span class="m-val">Py · Rust · WASM</span><span class="m-lbl">PyPI wheel · Rust git · 624 KiB WASM src</span></div>
+          <div class="m-tile t-warn"><span class="m-val">5 / 5</span><span class="m-lbl">Kani formal proofs (AWS Rust model checker)</span></div>
         </div>
       </div>
     </section>
-
-    <div class="wave-band" aria-hidden="true"><canvas class="wave-canvas" data-w="1"></canvas></div>
 
     <!-- =======================================================================
          01 // LIVE ATTACK SIMULATOR
@@ -690,6 +699,22 @@
         </div>
 
         <div class="sim-stage">
+          <!-- Fixed 3-zone status rail OUTSIDE the CGI viewport: zero overlapping badges -->
+          <div class="sim-rail" aria-label="Boundary zones">
+            <div class="sim-rail-cell">
+              <span style="color:var(--status-allow);">01 · CI &amp; Passkey Sign</span>
+              <span class="rail-state allow">TRUSTED ISSUERS</span>
+            </div>
+            <div class="sim-rail-cell">
+              <span style="color:var(--status-deny);">02 · Untrusted AI Agent</span>
+              <span id="rail-agent-state" class="rail-state">CARRIER ONLY</span>
+            </div>
+            <div class="sim-rail-cell">
+              <span style="color:var(--accent-rust);">03 · Tool Server</span>
+              <span id="rail-vault-state" class="rail-state">PROD VAULT · SEALED</span>
+            </div>
+          </div>
+
           <div id="boundary-stage" class="sim-canvas-wrap">
             <div id="cgi-stage-rig" class="cgi-stage-rig">
               <div class="cgi-plate-stack" aria-hidden="true">
@@ -703,34 +728,29 @@
               <canvas id="boundary-canvas"></canvas>
               <div id="sim-2d-layer" class="sim-2d-layer" aria-hidden="true"></div>
             </div>
-            <div class="sim-zones">
-              <span style="color:var(--status-allow);">1. CI &amp; Passkey Sign</span>
-              <span style="color:var(--status-deny);">2. Untrusted AI Agent</span>
-              <span style="color:var(--accent-rust);">3. Tool Server Verifies</span>
-            </div>
-            <div class="sim-hint-pill">CLICK STAGE TO LAUNCH PROOF</div>
+            <div class="sim-hint-pill">CLICK STAGE OR AGENT TO LAUNCH PROOF</div>
           </div>
 
           <div id="sim-verdict" class="sim-verdict allow" aria-live="polite">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
               <span id="v-badge" class="v-badge">200 ALLOWED</span>
-              <span id="v-msg" class="mono" style="font-size:12px;">Allowed — fresh CI signature + passkey approval match commit bbb222.</span>
+              <span id="v-msg" class="mono" style="font-size:12px;">CI signature + Touch ID match receiver-computed commit sha:bbb222.</span>
             </div>
           </div>
 
           <div id="hex-strip" class="hex-strip">
-            <span id="hex-hint" class="mono" style="font-size:10.5px; color:var(--text-muted);">LIVE SIGNATURE BYTES · CLICK ANY BYTE TO FLIP 1 BIT &amp; WATCH QADAR BLOCK IT</span>
+            <span id="hex-hint" class="mono" style="font-size:11px; color:var(--text-secondary);">SIMULATED 16-BYTE PREFIX OF 64-BYTE ED25519 SIG · CLICK ANY BYTE TO FLIP 1 BIT</span>
             <div id="hex-row" class="hex-row"></div>
           </div>
         </div>
 
         <details class="drawer">
           <summary>
-            <span>Inspect proof payload &amp; rejection codes</span>
+            <span>Inspect simulated PCAA v0.1 proof payload &amp; rejection codes</span>
             <span>▾</span>
           </summary>
           <div class="drawer-body">
-            <p class="mono" style="font-size:11px; color:var(--text-muted); margin:0 0 12px;">Simulated trace from <code>examples/invert_boundary_demo.py</code> · HTTP E2E latency: 124–296 µs (core: 56.6 µs)</p>
+            <p class="mono" style="font-size:11.5px; color:var(--text-secondary); margin:0 0 12px;">Deterministic browser simulation mirroring <code>examples/invert_boundary_demo.py</code> (not running live WASM in this page) · Measured Python HTTP E2E: 124–296 µs (Rust core: 56.6 µs)</p>
             <pre id="json-pre" class="json-pre"></pre>
           </div>
         </details>
@@ -738,174 +758,379 @@
     </section>
 
     <!-- =======================================================================
-         02 // HOW IT FITS IN YOUR STACK (ALL 3 PIECES VISIBLE IN ONE GLANCE)
+         02 // ARCHITECTURE FLOW BLUEPRINT & RUNNABLE INTEGRATION
          ======================================================================= -->
-    <section id="integrate" class="band">
+    <section id="architecture" class="band">
       <div class="wrap reveal">
         <div class="sec-bar">
           <div>
-            <span class="sec-kicker">02 // HOW IT WORKS</span>
-            <h2 class="sec-h2">Guard the tool server.</h2>
-            <p class="mono" style="font-size:12px; color:var(--text-secondary); margin:10px 0 0; max-width:74ch;">Proxies sit next to the agent. Plain JWTs leave you hand-rolling multi-party signing, target binding, and replay locks. Keep prod keys inside your Qadar-guarded server—never on the agent.</p>
+            <span class="sec-kicker">02 // SYSTEM ARCHITECTURE &amp; INTEGRATION</span>
+            <h2 class="sec-h2">Invert the trust boundary.</h2>
+            <p class="sec-lead">Keep production credentials and verification inside the receiving HTTP or MCP tool server—never on the agent. Upstream systems sign facts; the LLM only ferries bytes; your receiver computes authoritative target hashes, verifies signatures + temporal rules, burns the nonce, and emits a signed <code>ExecutionReceipt</code>.</p>
           </div>
         </div>
 
-        <div class="flow-steps">
-          <div class="flow-step">
-            <strong><span class="f-num">01</span>Sign upstream</strong>
-            CI signs after tests pass; Touch ID or your WebAuthn UI signs human approval.
+        <!-- INFRA / ARCHITECT END-TO-END FLOW DIAGRAM -->
+        <div class="arch-card">
+          <div class="arch-head">
+            <span>PCAA v0.1 End-to-End Request, Crypto &amp; Audit Flow</span>
+            <div class="arch-legend">
+              <span><i class="lg-dot" style="background:var(--status-allow);"></i>Trusted Issuer / Allow</span>
+              <span><i class="lg-dot" style="background:var(--status-deny);"></i>Untrusted Zone / 403 Deny</span>
+              <span><i class="lg-dot" style="background:var(--accent-rust);"></i>Receiver Trust Boundary</span>
+              <span><i class="lg-dot" style="background:var(--status-warn);"></i>Replay Store &amp; SIEM Audit</span>
+            </div>
           </div>
-          <div class="flow-step">
-            <strong><span class="f-num">02</span>Agent carries the bundle</strong>
-            One base64 header (HTTP) or <code>_meta.qadar_proof</code> (MCP). Any edit breaks the signature.
+
+          <div class="arch-svg-wrap">
+            <svg class="arch-svg" viewBox="0 0 1120 400" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Qadar PCAA v0.1 end-to-end architecture flow diagram showing Trusted Upstream Issuers, Untrusted AI Agent Carrier, Zero-Trust Receiving Tool Server running qadar-core, Replay Store, Side Effect execution, and Signed ExecutionReceipt audit output.">
+              <defs>
+                <marker id="arr-allow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--status-allow)" />
+                </marker>
+                <marker id="arr-rust" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--accent-rust)" />
+                </marker>
+                <marker id="arr-deny" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--status-deny)" />
+                </marker>
+                <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--status-warn)" />
+                </marker>
+              </defs>
+
+              <!-- ZONE 1: TRUSTED UPSTREAM ISSUERS -->
+              <rect x="12" y="14" width="234" height="312" fill="var(--bg-surface)" stroke="var(--status-allow)" stroke-width="1.4" />
+              <rect x="12" y="14" width="234" height="28" fill="var(--status-allow-soft)" />
+              <text x="24" y="32" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">1. TRUSTED ISSUERS (KEYS)</text>
+
+              <rect x="24" y="56" width="210" height="72" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
+              <text x="34" y="75" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">CI / Git Attester</text>
+              <text x="34" y="92" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">qadar attest-cmd -- pytest</text>
+              <text x="34" y="109" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="9.5">Ed25519 · pre/post git SHA</text>
+
+              <rect x="24" y="142" width="210" height="76" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
+              <text x="34" y="161" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">Human Approver</text>
+              <text x="34" y="178" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">qadar approve (localhost UI)</text>
+              <text x="34" y="195" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="9.5">WebAuthn L3 P-256 · Touch ID</text>
+              <text x="34" y="209" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9">or your remote WebAuthn button</text>
+
+              <rect x="24" y="232" width="210" height="80" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
+              <text x="34" y="251" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">Auth / KYC / Policy Svc</text>
+              <text x="34" y="268" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Canonical 10-field JSON:</text>
+              <text x="34" y="284" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">entity_key · state_hash</text>
+              <text x="34" y="299" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">action_hash · exp · nonce</text>
+
+              <!-- ZONE 2: UNTRUSTED CARRIER -->
+              <rect x="292" y="14" width="206" height="312" fill="var(--bg-surface)" stroke="var(--status-deny)" stroke-width="1.4" stroke-dasharray="6 4" />
+              <rect x="292" y="14" width="206" height="28" fill="var(--status-deny-soft)" />
+              <text x="304" y="32" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">2. UNTRUSTED CARRIER</text>
+
+              <rect x="306" y="64" width="178" height="106" fill="var(--bg-canvas)" stroke="var(--status-deny)" stroke-width="1" stroke-dasharray="4 3" />
+              <text x="318" y="86" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">AI Agent &amp; LLM</text>
+              <text x="318" y="105" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Prompt injection &amp;</text>
+              <text x="318" y="120" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">compaction zone</text>
+              <text x="318" y="142" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">ZERO AUTHORITY</text>
+              <text x="318" y="158" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">No prod / Stripe secrets</text>
+
+              <rect x="306" y="190" width="178" height="118" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
+              <text x="318" y="211" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">ProofBundle Wire</text>
+              <text x="318" y="230" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="10">HTTP: X-Qadar-Proof</text>
+              <text x="318" y="246" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="10">MCP: _meta.qadar_proof</text>
+              <text x="318" y="268" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">May read/reorder/drop;</text>
+              <text x="318" y="283" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">1-bit edit breaks sig.</text>
+              <text x="318" y="298" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">Optional proxy passes thru</text>
+
+              <!-- ZONE 3: ZERO-TRUST RECEIVING TOOL SERVER -->
+              <rect x="546" y="14" width="328" height="312" fill="var(--bg-surface)" stroke="var(--accent-rust)" stroke-width="1.6" />
+              <rect x="546" y="14" width="328" height="28" fill="rgba(224,108,62,0.16)" />
+              <text x="558" y="32" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="0.06em">3. RECEIVING TOOL SERVER (HOLDS SECRETS)</text>
+
+              <!-- Step 3a: Local State & Action Hash Resolver -->
+              <rect x="560" y="54" width="300" height="62" fill="var(--bg-canvas)" stroke="var(--border-strong)" stroke-width="1" />
+              <text x="572" y="73" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">A. Receiver-Side Target Resolver</text>
+              <text x="572" y="90" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">Resolves local git HEAD (state_hash) &amp;</text>
+              <text x="572" y="105" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">canonical params SHA-256 (action_hash)</text>
+
+              <!-- Step 3b: qadar-core Rust Engine -->
+              <rect x="560" y="128" width="300" height="122" fill="var(--bg-canvas)" stroke="var(--accent-rust)" stroke-width="1.2" />
+              <text x="572" y="147" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">B. qadar-core (Rust · PyO3 / 624 KiB WASM)</text>
+              <text x="572" y="166" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">1. Pin &lt;issuer&gt;#&lt;kid&gt; · Ed25519 / WebAuthn L3</text>
+              <text x="572" y="183" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">2. Check exp &gt; now · match state/action hash</text>
+              <text x="572" y="200" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">3. CWE-915 clamp untrusted context claims</text>
+              <text x="572" y="217" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="10">4. Kani-verified Past-Time FO-LTL monitor</text>
+              <text x="572" y="236" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="9.5">56.6 µs core · 0 unsafe lines in qadar-core</text>
+
+              <!-- Step 3c: Atomic Nonce Store -->
+              <rect x="560" y="262" width="300" height="52" fill="var(--bg-canvas)" stroke="var(--status-warn)" stroke-width="1.1" />
+              <text x="572" y="281" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">C. NonceStore Replay Lock (Atomic Burn)</text>
+              <text x="572" y="299" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="9.5">SQLite WAL (1-node) · Pluggable NonceStore</text>
+
+              <!-- ZONE 4: PROTECTED EFFECT + BILATERAL RECEIPT -->
+              <rect x="916" y="14" width="192" height="174" fill="var(--bg-surface)" stroke="var(--status-allow)" stroke-width="1.4" />
+              <rect x="916" y="14" width="192" height="28" fill="var(--status-allow-soft)" />
+              <text x="928" y="32" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700">4. SIDE EFFECT (200)</text>
+              <text x="928" y="64" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">deploy.prod</text>
+              <text x="928" y="84" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">billing.refund</text>
+              <text x="928" y="104" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="700">db.migrate</text>
+              <text x="928" y="132" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="9.5">Handler runs ONLY after</text>
+              <text x="928" y="147" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="9.5">verdict.allowed == true</text>
+              <text x="928" y="169" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="9.5">+ nonce burned atomically</text>
+
+              <rect x="916" y="204" width="192" height="122" fill="var(--bg-surface)" stroke="var(--status-warn)" stroke-width="1.3" />
+              <rect x="916" y="204" width="192" height="26" fill="var(--status-warn-soft)" />
+              <text x="928" y="221" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">AUDIT / SIEM RECEIPT</text>
+              <text x="928" y="247" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">ExecutionReceipt</text>
+              <text x="928" y="266" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="9.5">Ed25519-signed by receiver:</text>
+              <text x="928" y="282" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">proof_bundle_hash · verdict</text>
+              <text x="928" y="298" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="9.5">action_hash · state_hash</text>
+              <text x="928" y="314" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="9.5">→ S3 / SIEM / SOC 2 trail</text>
+
+              <!-- CONNECTING ORTHOGONAL ARROWS -->
+              <!-- Zone 1 -> Zone 2 (Signed attestations) -->
+              <path d="M 246 92 L 270 92 L 270 228 L 304 228" stroke="var(--status-allow)" stroke-width="1.6" marker-end="url(#arr-allow)" />
+              <path d="M 246 180 L 270 180" stroke="var(--status-allow)" stroke-width="1.6" />
+              <path d="M 246 270 L 270 270 L 270 228" stroke="var(--status-allow)" stroke-width="1.6" />
+
+              <!-- Zone 2 -> Zone 3 (HTTP/MCP Request + ProofBundle) -->
+              <path d="M 498 228 L 522 228 L 522 86 L 558 86" stroke="var(--accent-rust)" stroke-width="1.8" marker-end="url(#arr-rust)" />
+              <rect x="502" y="138" width="40" height="34" fill="var(--bg-void)" stroke="var(--accent-rust)" stroke-width="1" />
+              <text x="522" y="153" text-anchor="middle" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">HTTP</text>
+              <text x="522" y="165" text-anchor="middle" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">MCP</text>
+
+              <!-- Inside Zone 3: A -> B <-> C -->
+              <path d="M 710 116 L 710 126" stroke="var(--accent-rust)" stroke-width="1.5" marker-end="url(#arr-rust)" />
+              <path d="M 710 250 L 710 260" stroke="var(--status-warn)" stroke-width="1.5" marker-end="url(#arr-warn)" />
+
+              <!-- Zone 3 -> Zone 4 (ALLOW) -->
+              <path d="M 860 172 L 895 172 L 895 98 L 914 98" stroke="var(--status-allow)" stroke-width="1.8" marker-end="url(#arr-allow)" />
+              <rect x="876" y="124" width="38" height="18" fill="var(--bg-void)" stroke="var(--status-allow)" stroke-width="1" />
+              <text x="895" y="136" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700">200</text>
+
+              <!-- Zone 3 -> Audit Receipt -->
+              <path d="M 860 218 L 892 218 L 892 262 L 914 262" stroke="var(--status-warn)" stroke-width="1.6" marker-end="url(#arr-warn)" />
+
+              <!-- DENY RETURN PATH (Bottom rail: Zone 3 -> Zone 2) -->
+              <path d="M 650 326 L 650 370 L 395 370 L 395 330" stroke="var(--status-deny)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arr-deny)" />
+              <rect x="444" y="356" width="236" height="24" fill="var(--bg-void)" stroke="var(--status-deny)" stroke-width="1" />
+              <text x="562" y="372" text-anchor="middle" fill="var(--status-deny)" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">403 / MCP -32001 + witness_event_ids</text>
+            </svg>
           </div>
-          <div class="flow-step">
-            <strong><span class="f-num">03</span>Verify locally</strong>
-            Your tool handler checks signers, target hash, and replay DB in &lt;0.3 ms.
+
+          <div class="arch-foot">
+            <div><strong>Why receiver-computed hashes?</strong>The server hashes live git HEAD or canonical refund params itself—an agent cannot swap a $5 approval onto a $50,000 call.</div>
+            <div><strong>Why not plain JWTs or proxies?</strong>Proxies sit beside the agent; plain bearer JWTs lack multi-party signing (CI + Touch ID), server-computed target hashes, and single-use replay burn in one fail-closed gate.</div>
+            <div><strong>How key rotation works</strong>Pin <code>&lt;issuer&gt;#&lt;kid&gt;</code> keys; delete an old <code>kid</code> to revoke immediately with zero silent fallback.</div>
+            <div><strong>Compliance &amp; SIEM export</strong>Every allow or deny can mint an Ed25519-signed <code>ExecutionReceipt</code> persisted in SQLite and shippable to S3/SIEM.</div>
           </div>
         </div>
 
+        <!-- RUNNABLE END-TO-END VERTICAL SLICE (REAL QADAR v0.2 CLI + RECEIPT + SDKs) -->
         <div class="dual-code">
           <div class="code-col">
             <div class="code-head">
-              <span class="code-label">policy.yaml</span>
-              <button id="yaml-copy" class="copy-sm" type="button">Copy</button>
+              <span class="code-label">1. Real CLI Flow (Keygen → Sign → Append proof.json → Send)</span>
+              <button id="cli-copy" class="copy-sm" type="button">Copy</button>
             </div>
-            <div id="lp-yaml" class="code-pane" style="flex:0 0 auto; padding-bottom:16px;">
-<pre><code>trusted_keys:
-  ci-runner: <span class="cs">"ed25519:ci_pub..."</span>
-  approver:  <span class="cs">"webauthn:human_pub..."</span>
+            <div id="lp-cli" class="code-pane" style="flex:0 0 auto;">
+<pre><code><span class="cc"># A. Generate 0600 Ed25519 CI keypair once</span>
+qadar keygen <span class="cf">--issuer</span> ci-runner <span class="cf">--out-dir</span> ./keys
 
-rules:
-  deploy.prod:
-    require:
-      - { proof: <span class="cs">tests_passed</span>,   signed_by: <span class="cs">ci-runner</span> }
-      - { proof: <span class="cs">human_approved</span>, signed_by: <span class="cs">approver</span> }
-  billing.refund:
-    require:
-      - { proof: <span class="cs">human_approved</span>, signed_by: <span class="cs">approver</span> }</code></pre>
+<span class="cc"># B. CI signs tests_passed + pre/post git SHA (writes proof.json)</span>
+SHA=$(git rev-parse HEAD)
+qadar attest-cmd <span class="cf">--key</span> ./keys/ci-runner.key <span class="cf">--issuer</span> ci-runner \
+  <span class="cf">--predicate</span> tests_passed <span class="cf">--entity</span> payments \
+  <span class="cf">--out</span> proof.json <span class="cf">--</span> pytest -q
+
+<span class="cc"># C. Human launches local localhost Touch ID prompt (appends proof.json)</span>
+qadar approve <span class="cf">--issuer</span> human-approver <span class="cf">--kid</span> touchid-1 \
+  <span class="cf">--predicate</span> human_approved <span class="cf">--entity</span> payments \
+  <span class="cf">--state-hash</span> <span class="cs">"sha256:$SHA"</span> <span class="cf">--out</span> proof.json
+
+<span class="cc"># D. Untrusted agent sends compact JSON (or base64url via bundle.to_header())</span>
+curl -X POST https://tools.acme.internal/deploy \
+  <span class="cf">-H</span> <span class="cs">"X-Qadar-Proof: $(jq -c . proof.json)"</span> \
+  <span class="cf">-d</span> <span class="cs">'{"service":"payments"}'</span></code></pre>
             </div>
 
             <div class="code-head code-sub-sep">
-              <span class="code-label">Sign CLI</span>
-              <button id="cli-copy" class="copy-sm" type="button">Copy</button>
+              <span class="code-label">2. Bilateral ExecutionReceipt (Signed Audit Output → SIEM)</span>
+              <button id="rcpt-copy" class="copy-sm" type="button">Copy</button>
             </div>
-            <div id="lp-cli" class="code-pane">
-<pre><code><span class="cc"># 1. In CI: signs only if pytest exits 0</span>
-qadar attest-cmd <span class="cf">--</span> pytest -q
-
-<span class="cc"># 2. Approver: local Touch ID passkey prompt</span>
-qadar approve <span class="cf">--tool</span> deploy.prod <span class="cf">--state-hash</span> <span class="cs">"$SHA"</span>
-
-<span class="cc"># 3. Agent forwards the signed bundle</span>
-curl -X POST https://tools.acme.internal/deploy \
-  <span class="cf">-H</span> <span class="cs">"X-Qadar-Proof: $PROOF"</span> \
-  <span class="cf">-d</span> <span class="cs">'{"entity":"api-prod","state_hash":"'"$SHA"'"}'</span></code></pre>
+            <div id="lp-rcpt" class="code-pane">
+<pre><code>{
+  <span class="ck">"payload"</span>: {
+    <span class="ck">"action_hash"</span>: <span class="cs">"sha256:8f41...c9"</span>,  <span class="cc">// canonical params digest</span>
+    <span class="ck">"allowed"</span>: <span class="cf">true</span>,
+    <span class="ck">"entity_key"</span>: <span class="cs">"payments"</span>,
+    <span class="ck">"executed_at"</span>: <span class="cf">1765000123</span>,
+    <span class="ck">"proof_bundle_hash"</span>: <span class="cs">"sha256:3a9b...1e"</span>,
+    <span class="ck">"receipt_nonce"</span>: <span class="cs">"rcpt-9f02a4..."</span>,
+    <span class="ck">"receiver_id"</span>: <span class="cs">"deploy-server-eu1"</span>,
+    <span class="ck">"state_hash"</span>: <span class="cs">"sha:bbb222"</span>,
+    <span class="ck">"tool"</span>: <span class="cs">"deploy.prod"</span>,
+    <span class="ck">"verdict_hash"</span>: <span class="cs">"sha256:d710...44"</span>
+  },
+  <span class="ck">"signature_hex"</span>: <span class="cs">"&lt;128 lowercase hex chars (Ed25519)&gt;"</span>
+}</code></pre>
             </div>
           </div>
 
           <div class="code-col">
             <div class="code-head">
               <div style="display:flex;">
-                <button class="ctab" role="tab" aria-selected="true" data-rtab="py" type="button">Python</button>
-                <button class="ctab" role="tab" aria-selected="false" data-rtab="node" type="button">Node MCP</button>
-                <button class="ctab" role="tab" aria-selected="false" data-rtab="rust" type="button">Rust</button>
+                <button class="ctab" role="tab" aria-selected="true" data-rtab="py" type="button">Python (FastAPI)</button>
+                <button class="ctab" role="tab" aria-selected="false" data-rtab="node" type="button">Node MCP (WASM src)</button>
+                <button class="ctab" role="tab" aria-selected="false" data-rtab="rust" type="button">Rust Core</button>
               </div>
               <button id="right-copy" class="copy-sm" type="button">Copy</button>
             </div>
 
             <div id="rp-py" class="code-pane">
-<pre><code><span class="ck">from</span> qadar <span class="ck">import</span> ProofGuard
+<pre><code><span class="ck">from</span> fastapi <span class="ck">import</span> FastAPI, Header, HTTPException
+<span class="ck">from</span> pydantic <span class="ck">import</span> BaseModel
+<span class="ck">from</span> qadar <span class="ck">import</span> ActionGuard, ProofBundle, SQLiteNonceStore, WebAuthnPolicy
 
-guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
+app = FastAPI()
+<span class="cc"># Single-node SQLite WAL today; implement NonceStore for Postgres/Redis</span>
+guard = ActionGuard(
+    trusted_issuers={
+        <span class="cs">"ci-runner"</span>: CI_PUB_HEX,
+        <span class="cs">"human-approver#touchid-1"</span>: PASSKEY_SEC1_HEX,
+    },
+    rules=<span class="cs">"builtin:proof-carrying-deploy"</span>,
+    nonce_store=SQLiteNonceStore(<span class="cs">"./qadar_replay.db"</span>),
+    webauthn_policy=WebAuthnPolicy(
+        expected_rp_id=<span class="cs">"localhost"</span>,
+        expected_origins=[<span class="cs">"http://localhost:8787"</span>],
+        require_uv=<span class="cf">True</span>,
+    ),
+    receiver_id=<span class="cs">"deploy-server-eu1"</span>,
+    receiver_signing_key=RECEIVER_ED25519_KEY,
+)
+
+<span class="ck">class</span> DeployBody(BaseModel):
+    service: str
 
 <span class="ck">@app.post</span>(<span class="cs">"/deploy"</span>)
-<span class="ck">@guard.require_proof</span>(
-    tool=<span class="cs">"deploy.prod"</span>,
-    entity=<span class="ck">lambda</span> req: req.entity,
-    state_hash=<span class="ck">lambda</span> req: req.state_hash,
-)
-<span class="ck">def</span> deploy_prod(req):
-    <span class="ck">return</span> run_deploy(req.entity, req.state_hash)</code></pre>
+<span class="ck">def</span> deploy_prod(
+    body: DeployBody,
+    x_qadar_proof: str | None = Header(default=None, alias=<span class="cs">"X-Qadar-Proof"</span>),
+):
+    <span class="cc"># Compute authoritative state server-side — never trust caller's hash</span>
+    live_sha = resolve_release_sha(body.service)
+    bundle = ProofBundle.from_header(x_qadar_proof) <span class="ck">if</span> x_qadar_proof <span class="ck">else</span> None
+    verdict = guard.verify(
+        tool=<span class="cs">"deploy.prod"</span>,
+        entity_key=body.service,
+        state_hash=live_sha,
+        proof=bundle,  <span class="cc"># atomic SQLite WAL nonce burn happens inside verify()</span>
+    )
+    <span class="ck">if not</span> verdict.allowed:
+        <span class="ck">raise</span> HTTPException(status_code=403, detail=[v.message <span class="ck">for</span> v <span class="ck">in</span> verdict.violations])
+    run_deploy(body.service, live_sha)
+    <span class="ck">return</span> {<span class="cs">"status"</span>: <span class="cs">"executed"</span>, <span class="cs">"receipt"</span>: verdict.receipt}</code></pre>
             </div>
 
             <div id="rp-node" class="code-pane" hidden>
-<pre><code><span class="cc">// Zero npm deps · 624 KiB Rust WASM</span>
-<span class="ck">import</span> { QadarWasmGuard, createMcpHandler } <span class="ck">from</span> <span class="cs">"./qadar-wasm/index.js"</span>;
+<pre><code><span class="cc">// Source-built today: cd wasm-sdk &amp;&amp; npm run build (624 KiB WASM, 0 npm deps)</span>
+<span class="cc">// npm package &amp; @modelcontextprotocol/sdk adapter planned for v0.3</span>
+<span class="ck">import</span> { createMcpHandler, DEPLOY_PROD_RULE } <span class="ck">from</span> <span class="cs">"./wasm-sdk/src/mcp_receiver.mjs"</span>;
 
-<span class="ck">const</span> guard = <span class="ck">await</span> QadarWasmGuard.fromPolicy(<span class="cs">"policy.yaml"</span>);
-
-<span class="cc">// Reads params._meta.qadar_proof over stdio JSON-RPC</span>
-<span class="ck">const</span> handleMcp = createMcpHandler(guard, {
-  <span class="cs">"deploy.prod"</span>: {
-    entity: (args) =&gt; args.entity,
-    stateHash: (args) =&gt; args.state_hash,
-    run: <span class="ck">async</span> (args) =&gt; runDeploy(args.entity, args.state_hash),
+<span class="cc">// Reads params._meta.qadar_proof over stdio JSON-RPC 2.0</span>
+<span class="cc">// Tracks consumed nonces in-memory per process; persist externally for HA</span>
+<span class="ck">const</span> handleMessage = createMcpHandler({
+  trustedIssuers: {
+    <span class="cs">"ci-runner"</span>: process.env.CI_PUB_HEX,
+    <span class="cs">"human-approver"</span>: process.env.HUMAN_PUB_HEX,
   },
-});</code></pre>
+  rules: [DEPLOY_PROD_RULE],
+  webauthnPolicy: {
+    expected_rp_id: <span class="cs">"localhost"</span>,
+    expected_origins: [<span class="cs">"http://localhost:8787"</span>],
+    require_uv: <span class="cf">true</span>,
+  },
+});
+
+<span class="cc">// Unauthorized calls return JSON-RPC error -32001 (ProofRejected)</span>
+<span class="ck">const</span> response = handleMessage(incomingJsonRpcRequest);</code></pre>
             </div>
 
             <div id="rp-rust" class="code-pane" hidden>
-<pre><code><span class="ck">use</span> qadar_core::{Policy, ReplayStore, verify_action};
+<pre><code><span class="ck">use</span> qadar_core::verify::{verify_action, TargetAction, VerifyActionRequest};
 
-<span class="ck">let</span> policy = Policy::from_file(<span class="cs">"policy.yaml"</span>)?;
-<span class="ck">let</span> <span class="ck">mut</span> replay = ReplayStore::open(<span class="cs">"./used.sqlite"</span>)?;
+<span class="cc">// Compute authoritative target digest locally on the receiving server</span>
+<span class="ck">let</span> local_sha = resolve_release_sha(&amp;call.service)?;
+<span class="ck">let</span> req = VerifyActionRequest {
+    trusted_issuers,             <span class="cc">// BTreeMap&lt;String, String&gt; (&lt;issuer&gt;#&lt;kid&gt;)</span>
+    attestations: bundle.attestations,
+    target_action: TargetAction {
+        tool: <span class="cs">"deploy.prod"</span>.into(),
+        entity_key: call.service.clone(),
+        state_hash: local_sha,
+        action_hash: canonical_action_hash(&amp;call),
+        ..Default::default()
+    },
+    rules,
+    now_epoch: unix_now(),
+    consumed_nonces: vec![], <span class="cc">// caller burns nonces atomically in DB before side effect</span>
+    context_events: vec![],
+    webauthn_policy: Some(policy),
+};
 
-<span class="ck">let</span> verdict = verify_action(
-    &amp;policy, <span class="cs">"deploy.prod"</span>,
-    &amp;call.entity, &amp;call.state_hash,
-    call.proof_bundle(), &amp;<span class="ck">mut</span> replay,
-)?;
-<span class="ck">if</span> !verdict.allowed { <span class="ck">return</span> Err(ToolError::Forbidden); }</code></pre>
+<span class="ck">let</span> outcome = verify_action(&amp;req);
+<span class="ck">if</span> !outcome.allowed { <span class="ck">return</span> Err(ToolError::Forbidden(outcome.violations)); }
+<span class="cc">// Atomic SQLite/Postgres INSERT ... ON CONFLICT DO NOTHING BEFORE side effect</span>
+replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="wave-band" aria-hidden="true"><canvas class="wave-canvas" data-w="2"></canvas></div>
-
     <!-- =======================================================================
-         03 // MATHEMATICALLY PROVEN GATE
+         03 // FORMAL VERIFICATION (1:1 KANI HARNESS CONTRACT + EXPLICIT TCB)
          ======================================================================= -->
     <section id="proofs" class="band band-alt">
       <div class="wrap reveal">
         <div class="sec-bar">
           <div>
-            <span class="sec-kicker">03 // FORMAL PROOFS</span>
-            <h2 class="sec-h2">Proved, not just tested.</h2>
-            <p class="mono" style="font-size:12px; color:var(--text-secondary); margin:10px 0 0; max-width:68ch;">Five Kani proofs verify the Rust policy engine on every PR. Audited Rust libraries handle signature math.</p>
+            <span class="sec-kicker">03 // FORMAL VERIFICATION</span>
+            <h2 class="sec-h2">Exact proof contract. Explicit TCB.</h2>
+            <p class="sec-lead"><strong>Kani</strong> (AWS's Rust formal model checker) mathematically verifies 5 properties of <code>qadar-core</code>'s temporal monitor and admission kernel on every PR—with explicit bounds and a negative vacuity CI gate.</p>
           </div>
           <div class="proof-controls">
-            <a class="pill-btn" href="https://github.com/ptimizeroracle/qadar/blob/main/qadar-core/src/proofs/mod.rs" target="_blank" rel="noopener noreferrer">Proofs on GitHub ↗</a>
+            <a class="pill-btn" href="https://github.com/ptimizeroracle/qadar/blob/main/qadar-core/src/proofs/mod.rs" target="_blank" rel="noopener noreferrer">Inspect proofs/mod.rs ↗</a>
           </div>
         </div>
 
         <div id="kani-grid" class="kani-grid"></div>
-        <div class="grid-legend">
-          <span>1,619 Kani checks · 0 unsafe lines · Same Rust core in Python and WASM.</span>
+
+        <div class="tcb-bar">
+          <strong>Verified scope:</strong> 5/5 Kani harnesses · 10/10 <code>kani::cover!</code> reachability targets · 5/5 KaPilot vacuity probes fail as expected (<code>RUSTFLAGS="--cfg vacuity_probe"</code>) · <code>#![forbid(unsafe_code)]</code> inside <code>qadar-core</code>.<br />
+          <strong>Outside Kani (TCB boundary):</strong> Elliptic-curve math (<code>ed25519-dalek</code>, <code>p256</code>), WebAuthn/JSON/base64 parsing, SQLite WAL storage, and PyO3/WASM FFI glue are outside CBMC—covered instead by 169 Python tests, 40 Rust tests, 4 WASM/MCP E2E tests, 600 adversarial <code>proptest</code> fuzz cases, and 4,000 differential cases (0 panics).
         </div>
 
         <details class="drawer">
           <summary>
-            <span>Full Kani table, WebAuthn hardening &amp; test counts</span>
+            <span>Full Kani CBMC ledger, mutation canaries &amp; WebAuthn L3 hardening</span>
             <span>▾</span>
           </summary>
           <div class="drawer-body">
             <table>
               <thead>
-                <tr><th>Kani CBMC Harness</th><th>Proof Class</th><th>Verified Property</th><th>CI Time</th><th>Checks</th><th>Covers</th></tr>
+                <tr><th>Kani Harness (<code>qadar-core/src/proofs/mod.rs</code>)</th><th>Class &amp; Bound</th><th>Exact Verified Property</th><th>CI Time</th><th>Covers</th></tr>
               </thead>
               <tbody>
-                <tr><td><code>proof_inductive_temporal_transition_laws_unbounded</code></td><td>Proof Class 1</td><td>One-step recurrence for all 8 operators + panic/overflow freedom from arbitrary <code>(has_prev, prev)</code></td><td class="mono tabular">11.92s</td><td class="mono tabular">503</td><td class="mono tabular">4/4</td></tr>
-                <tr><td><code>proof_streaming_matches_reference</code></td><td>Proof Class 2 (k≤6)</td><td>Bounded equivalence vs textbook quantifier oracle; <code>Since</code> mutation canary fails in 37.94s</td><td class="mono tabular">44.86s</td><td class="mono tabular">330</td><td class="mono tabular">1/1</td></tr>
-                <tr><td><code>proof_verify_gate_fail_closed_and_cwe915_clamping</code></td><td>Admission</td><td>Biconditional 9-input admission + CWE-915 untrusted claim clamp</td><td class="mono tabular">2.72s</td><td class="mono tabular">249</td><td class="mono tabular">3/3</td></tr>
-                <tr><td><code>proof_capacity_overflow_is_fail_closed</code></td><td>Safety Latch</td><td>Fail-closed overflow latch (never silently evicts safety state)</td><td class="mono tabular">2.53s</td><td class="mono tabular">233</td><td class="mono tabular">1/1</td></tr>
-                <tr><td><code>proof_entity_non_interference</code></td><td>Isolation</td><td>Cross-entity isolation (<code>A != B</code>)</td><td class="mono tabular">18.67s</td><td class="mono tabular">304</td><td class="mono tabular">1/1</td></tr>
+                <tr><td><code>proof_inductive_temporal_transition_laws_unbounded</code></td><td>Class 1 (1-step inductive)</td><td>Code-to-recurrence faithfulness for all 8 operators (<code>Atom</code>, <code>Not</code>, <code>And</code>, <code>Or</code>, <code>Yesterday</code>, <code>Once</code>, <code>Historically</code>, <code>Since</code>) + zero stale trailing slots + panic/overflow freedom from arbitrary <code>(has_prev, prev)</code>. Not claimed alone as an unbounded quantifier theorem.</td><td class="mono tabular">11.92s</td><td class="mono tabular">4/4</td></tr>
+                <tr><td><code>proof_streaming_matches_reference</code></td><td>Class 2 (<code>k≤6</code>, <code>unwind(8)</code>)</td><td>O(1)-per-entity <code>StreamingMonitor</code> matches independent textbook quantifier oracle <code>eval_reference_bounded</code> at every prefix step up to length 6. Dropping <code>curr[a]</code> guard in <code>Since</code> fails in 37.94s.</td><td class="mono tabular">44.86s</td><td class="mono tabular">1/1</td></tr>
+                <tr><td><code>proof_verify_gate_fail_closed_and_cwe915_clamping</code></td><td>Admission (9 symbolic inputs)</td><td><code>evaluate_attestation_admission</code> returns <code>Ok(())</code> iff all 7 gates hold across all 9 symbolic inputs (<code>issuer_trusted</code>, <code>sig_valid</code>, <code>exp &gt; now_epoch</code>, <code>nonce_present</code>, <code>!nonce_replayed</code>, <code>action_hash_matches</code>, <code>!state_hash_required || state_hash_matches</code>); CWE-915 clamp never yields <code>VerifiedSig</code>; untrusted events never flip <code>Once(VerifiedSig)</code>.</td><td class="mono tabular">2.72s</td><td class="mono tabular">3/3</td></tr>
+                <tr><td><code>proof_capacity_overflow_is_fail_closed</code></td><td>Safety Latch (<code>MAX=2</code>, <code>unwind(6)</code>)</td><td>Exceeding <code>MAX_ENTITIES</code> latches <code>overflow == true</code> and forces <code>step() == false</code> even for tautology <code>A || !A</code>, never silently evicting an entity.</td><td class="mono tabular">2.53s</td><td class="mono tabular">1/1</td></tr>
+                <tr><td><code>proof_entity_non_interference</code></td><td>Class 2 (4 rounds, <code>unwind(8)</code>)</td><td>Within <code>MAX_ENTITIES</code> capacity, arbitrary interleaved events for <code>entity B</code> never alter verdicts or <code>(has_prev, prev)</code> state bits of <code>entity A</code> (<code>A != B</code>).</td><td class="mono tabular">18.67s</td><td class="mono tabular">1/1</td></tr>
               </tbody>
             </table>
             <p class="mono" style="font-size:11.5px; color:var(--text-secondary); margin:16px 0 0; line-height:1.6;">
-              <strong>Rust Core:</strong> <code>#![forbid(unsafe_code)]</code> (0 unsafe lines) · <strong>KaPilot Vacuity CI (<code>scripts/kani_gate.py</code>):</strong> Normal run (1,619 checks, 10/10 covers) + <code>RUSTFLAGS="--cfg vacuity_probe"</code> confirms 5/5 expected failures · <strong>Crypto Hardening:</strong> W3C WebAuthn L3 §7.2 (<code>subtle</code> constant-time <code>rpIdHash</code>/<code>challenge</code>, exact origin, step 20→21 <code>signCount</code>, <code>#[serde(deny_unknown_fields)]</code>) · Ed25519 <code>is_weak()</code> + <code>verify_strict</code> + zero silent <code>&lt;issuer&gt;#&lt;kid&gt;</code> fallback · <strong>Tests:</strong> 169 Python (83.29% cov, 3.10–3.13), 40 Rust, 4 WASM/MCP E2E, 600 <code>proptest</code> + 4,000 differential (0 panics), 9/9 SHA-pinned CI + CodeQL.
+              <strong>Crypto &amp; WebAuthn L3 (§7.2) Hardening:</strong> <code>subtle</code> constant-time <code>rpIdHash</code> and <code>challenge</code> comparisons · strict <code>(scheme, host, port)</code> origin allowlists &amp; label-boundary subdomains · default-rejected <code>crossOrigin</code>/<code>topOrigin</code> · post-signature <code>signCount</code> check (§7.2 step 20→21, allowing <code>(0,0)</code> for synced passkeys such as iCloud Keychain) · <code>#[serde(deny_unknown_fields)]</code> · Ed25519 <code>is_weak()</code> + <code>verify_strict</code> · zero silent <code>&lt;issuer&gt;#&lt;kid&gt;</code> fallback · 9/9 SHA-pinned CI jobs + CodeQL green.
             </p>
           </div>
         </details>
@@ -913,68 +1138,77 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
     </section>
 
     <!-- =======================================================================
-         04 // OVERHEAD REALITY CHECK & HONEST LIMITS
+         04 // OVERHEAD & HONEST LIMITS
          ======================================================================= -->
     <section id="telemetry" class="band">
       <div class="wrap reveal">
         <div class="sec-bar">
           <div>
-            <span class="sec-kicker">04 // BENCHMARKS &amp; LIMITS</span>
-            <h2 class="sec-h2">Sub-millisecond. Honest limits.</h2>
+            <span class="sec-kicker">04 // PERFORMANCE &amp; HONEST LIMITS</span>
+            <h2 class="sec-h2">Microsecond core. Clear limits.</h2>
           </div>
         </div>
 
         <div class="tele-grid">
           <div class="panel">
-            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">
-              <span>VERIFICATION OVERHEAD</span>
-              <span>ZERO NETWORK CALLS</span>
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:var(--text-muted); gap:10px; flex-wrap:wrap;">
+              <span>DETERMINISTIC VERIFY LATENCY</span>
+              <span>0 LLM TOKENS · CRITERION</span>
             </div>
 
-            <div class="cmp-bars">
-              <div class="cb-item">
-                <div class="cb-head">
-                  <strong>Qadar local verify</strong>
-                  <span class="cb-val tabular" style="color:var(--accent-rust);">0.12–0.30 ms</span>
+            <div class="bench-list tabular">
+              <div class="bench-row">
+                <div class="bench-head">
+                  <strong>Rust core <code>verify_action/1</code></strong>
+                  <span class="bench-val" style="color:var(--accent-rust);">56.6 µs</span>
                 </div>
-                <div class="cb-track"><div class="cb-fill" style="width:4%; background:var(--accent-rust);"></div></div>
-                <span class="cb-note">56.6 µs Rust core · ~5,000× faster than an LLM call</span>
+                <div class="bench-track"><div class="bench-fill" style="width:18%; background:var(--accent-rust);"></div></div>
+                <span class="bench-note">1 Ed25519 attestation + Past-Time FO-LTL rule (<code>~43 ns/event</code> trace eval)</span>
               </div>
 
-              <div class="cb-item">
-                <div class="cb-head">
-                  <strong>LLM tool call</strong>
-                  <span class="cb-val tabular" style="color:var(--text-secondary);">~1,500 ms</span>
+              <div class="bench-row">
+                <div class="bench-head">
+                  <strong>Python HTTP E2E + single-node SQLite WAL</strong>
+                  <span class="bench-val" style="color:var(--status-allow);">0.12–0.30 ms</span>
                 </div>
-                <div class="cb-track"><div class="cb-fill" style="width:100%; background:var(--border-strong);"></div></div>
-                <span class="cb-note">Model inference + network baseline</span>
+                <div class="bench-track"><div class="bench-fill" style="width:45%; background:var(--status-allow);"></div></div>
+                <span class="bench-note">Zero network hops on single-node SQLite; multi-replica Postgres/Redis adds 1 internal DB hop</span>
+              </div>
+
+              <div class="bench-row">
+                <div class="bench-head">
+                  <strong>Rust core <code>verify_action/50</code></strong>
+                  <span class="bench-val" style="color:var(--text-primary);">2.78 ms</span>
+                </div>
+                <div class="bench-track"><div class="bench-fill" style="width:100%; background:var(--border-strong);"></div></div>
+                <span class="bench-note">50 signed attestations verified in one bundle (no LLM judge latency or drift)</span>
               </div>
             </div>
           </div>
 
           <div class="panel">
-            <span class="mono" style="font-size:11px; color:var(--status-warn); letter-spacing:0.08em;">WHAT QADAR DOES NOT DO YET</span>
+            <span class="mono" style="font-size:11px; color:var(--status-warn); letter-spacing:0.08em;">WHAT QADAR v0.2 DOES NOT DO YET</span>
             <ul class="limits-list">
-              <li><strong>Own your tool servers.</strong>Third-party SaaS MCPs don't verify proofs yet; Cursor/Claude Desktop need a host wrapper for <code>_meta</code>.</li>
-              <li><strong>Static pinned keys.</strong>Keys live in <code>policy.yaml</code> today; GitHub OIDC federation is next.</li>
-              <li><strong>Single-node SQLite.</strong>Local SQLite WAL today; Postgres/Redis adapters and npm WASM are next.</li>
-              <li><strong>No hosted approval UI.</strong>Local agents use <code>qadar approve</code>; remote bots wire their own WebAuthn button.</li>
+              <li><strong>Single-node SQLite replay today.</strong>Local SQLite WAL blocks replay on 1 host; multi-replica Kubernetes/HA deployments must implement the Python <code>NonceStore</code> interface on Postgres/Redis (first-party adapters in v0.3).</li>
+              <li><strong>Static pinned keys (<code>&lt;issuer&gt;#&lt;kid&gt;</code>).</strong>Rotate/revoke by updating pinned keys today; keyless GitHub Actions OIDC / JWKS federation is planned next.</li>
+              <li><strong>No hosted approval UI or MCP host proxy yet.</strong>Local flows use <code>qadar approve</code>; remote bots wire their own WebAuthn button. Third-party SaaS MCPs do not verify proofs yet, and Claude Desktop/Cursor need a host wrapper for <code>_meta.qadar_proof</code>.</li>
+              <li><strong>Source-built Node WASM &amp; crates.io pending.</strong>Python ships prebuilt <code>abi3</code> wheels on PyPI; Rust installs via git and the <code>624 KiB</code> Node WASM receiver builds from <code>wasm-sdk/</code> today.</li>
             </ul>
           </div>
         </div>
 
         <details class="drawer">
           <summary>
-            <span>Comparison table, Criterion benchmarks &amp; offline audit CLI</span>
+            <span>Compare Qadar vs Agent Proxies, OS Sandboxes &amp; Tracing (+ offline audit CLI)</span>
             <span>▾</span>
           </summary>
           <div class="drawer-body">
             <table>
               <thead>
-                <tr><th>Defense Layer</th><th>Where It Wins</th><th>Blocks Unverified Tool Calls at Receiver</th><th>How It Composes With Qadar</th></tr>
+                <tr><th>Defense Layer</th><th>Where It Wins</th><th>Blocks Unverified Calls at Receiver</th><th>How It Composes With Qadar</th></tr>
               </thead>
               <tbody>
-                <tr><td><strong>Qadar (PCAA v0.1)</strong></td><td>Receiver-side Ed25519/WebAuthn preconditions, local commit/payload hash check, SQLite WAL replay lock, Past-Time FO-LTL.</td><td class="mono" style="color:var(--status-allow);">YES · 56.6 µs</td><td>Core receiver gate</td></tr>
+                <tr><td><strong>Qadar (PCAA v0.1)</strong></td><td>Receiver-side Ed25519/WebAuthn preconditions, server-computed target hash check, atomic replay lock, Past-Time FO-LTL, signed <code>ExecutionReceipt</code>.</td><td class="mono" style="color:var(--status-allow);">YES · 56.6 µs core</td><td>Core receiver gate</td></tr>
                 <tr><td><strong>Agent Proxies</strong> (agentgateway, Pipelock)</td><td>Central egress routing, rate limits, secret redaction, prompt DLP.</td><td class="mono">NO (caller-side)</td><td>Forwards ProofBundle untouched</td></tr>
                 <tr><td><strong>OS Sandboxes</strong> (nono, srt, Monty)</td><td>Syscall, filesystem &amp; network isolation for untrusted local code execution.</td><td class="mono">NO (host only)</td><td>Sandbox agent; verify remote effects</td></tr>
                 <tr><td><strong>Tracing &amp; Evals</strong> (Langfuse, Braintrust)</td><td>Observability, regression datasets, post-hoc LLM quality scoring.</td><td class="mono">NO (post-hoc)</td><td>Ingests signed ExecutionReceipts</td></tr>
@@ -982,7 +1216,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
             </table>
             <p class="mono" style="font-size:11.5px; color:var(--text-secondary); margin:16px 0 0; line-height:1.6;">
               <strong>Criterion Rust Benchmarks:</strong> <code>verify_action/1</code>: 56.6 µs · <code>verify_action/10</code>: 549 µs · <code>verify_action/50</code>: 2.78 ms · <code>evaluate_trace_rules/10</code>: 4.6 µs · <code>evaluate_trace_rules/100</code>: 8.2 µs · <code>evaluate_trace_rules/1000</code>: 43.0 µs (~43 ns/event).<br />
-              <strong>Offline Audit CLI (Day-1 Linter):</strong> <code>qadar check --rules builtin:coding-agent ~/.claude/projects/.../*.jsonl</code> — deterministic CI linter over unsigned logs (not a cryptographic trust boundary).
+              <strong>Offline Audit CLI (Day-1 Linter):</strong> <code>qadar check --rules builtin:coding-agent ~/.claude/projects/.../*.jsonl</code> — deterministic CI linter over unsigned Claude Code / OTLP logs (explicitly not a cryptographic trust boundary).
             </p>
           </div>
         </details>
@@ -1030,13 +1264,10 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       const prog = document.getElementById('hud-progress');
       const rails = Array.from(document.querySelectorAll('.rail-item'));
       const navs = Array.from(document.querySelectorAll('.hud-nav a'));
-      const secs = ['hero', 'simulator', 'integrate', 'proofs', 'telemetry'].map((id) => document.getElementById(id));
-      let scrollVel = 0, lastY = window.scrollY;
+      const secs = ['hero', 'simulator', 'architecture', 'proofs', 'telemetry'].map((id) => document.getElementById(id));
 
       function onScroll() {
         const y = window.scrollY;
-        scrollVel = Math.min(26, Math.abs(y - lastY));
-        lastY = y;
         const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
         prog.style.width = ((y / max) * 100).toFixed(2) + '%';
         let cur = 'hero';
@@ -1049,7 +1280,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
 
       const obs = new IntersectionObserver((entries) => {
         entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add('in-view'); });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.10 });
       document.querySelectorAll('.reveal').forEach((el) => obs.observe(el));
 
       async function copy(str, btn) {
@@ -1058,7 +1289,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = p; btn.classList.remove('copied'); }, 1400);
       }
 
-      // Hero Python / Node / Rust install switch (synced to Section 02 code tabs)
+      // Hero PyPI / Rust install switch (synced to Section 02 code tabs, zero layout jump)
       const installCmd = document.getElementById('install-cmd');
       const installCopy = document.getElementById('install-copy');
       const pkgMap = {
@@ -1079,7 +1310,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       });
       installCopy.addEventListener('click', () => copy(installCmd.textContent, installCopy));
 
-      // 0. FULL-PAGE CLEAN FLOW BACKGROUND (1x DPR + 30fps throttled, zero gradient allocs)
+      // 0. RESTRAINED AMBIENT STREAMLINES (1x DPR + 30fps throttled, zero gradient allocs)
       const bgCanvas = document.getElementById('ambient-3d-bg'), bgCtx = bgCanvas.getContext('2d');
       let bgW = 0, bgH = 0, bgWave = 1, bgWaveKind = 'rust', lastBgNow = 0;
       function triggerBgPulse(kind) { bgWave = 0; bgWaveKind = kind; }
@@ -1091,88 +1322,72 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       }
       resizeBg(); window.addEventListener('resize', resizeBg);
 
-      // 7 graceful flow streamlines with luminous directional comets
-      const LANES = 7;
+      const LANES = 5;
       const comets = [];
       for (let l = 0; l < LANES; l++) {
-        for (let c = 0; c < 2; c++) {
-          comets.push({
-            lane: l,
-            u: (c * 0.5 + l * 0.17) % 1,
-            spd: 0.0016 + (l % 3) * 0.00046 + c * 0.00026,
-            kind: (l + c) % 4 === 0 ? 'ok' : (l + c) % 5 === 0 ? 'bad' : 'rust',
-          });
-        }
+        comets.push({
+          lane: l,
+          u: (l * 0.21) % 1,
+          spd: 0.0014 + (l % 3) * 0.00038,
+          kind: l % 3 === 0 ? 'ok' : l % 4 === 0 ? 'bad' : 'rust',
+        });
       }
 
       function laneY(lane, x, t, scr) {
-        const base = ((lane + 0.7) / (LANES + 0.4)) * bgH;
-        const amp = 22 + (lane % 3) * 10;
-        return base + Math.sin(x * 0.0032 + t * 0.9 + lane * 1.15 + scr * 0.35) * amp
-                    + Math.cos(x * 0.0017 - t * 0.55 + lane * 0.7) * (amp * 0.45);
+        const base = ((lane + 0.8) / (LANES + 0.6)) * bgH;
+        const amp = 18 + (lane % 2) * 10;
+        return base + Math.sin(x * 0.0028 + t * 0.75 + lane * 1.2 + scr * 0.3) * amp;
       }
 
       function drawAmbientBg(now) {
-        if (lastBgNow && now - lastBgNow < 32) return;
+        if (lastBgNow && now - lastBgNow < 33) return;
         lastBgNow = now;
         bgCtx.clearRect(0, 0, bgW, bgH);
         const light = themeCache.light;
-        const rgbRust = light ? '196,77,34' : '224,108,62';
-        const rgbOk = light ? '21,122,54' : '63,185,80';
-        const rgbBad = light ? '201,32,43' : '248,81,73';
+        const rgbRust = light ? '192,74,31' : '224,108,62';
+        const rgbOk = light ? '20,117,52' : '63,185,80';
+        const rgbBad = light ? '196,30,41' : '248,81,73';
         const rgbInk = light ? '13,17,23' : '240,243,246';
         const t = now * 0.001;
-        const scr = (window.scrollY || 0) * 0.0018;
+        const scr = (window.scrollY || 0) * 0.0014;
 
-        if (bgWave < 1) bgWave = Math.min(1, bgWave + 0.028);
+        if (bgWave < 1) bgWave = Math.min(1, bgWave + 0.03);
         const waveRgb = bgWaveKind === 'allow' ? rgbOk : bgWaveKind === 'deny' ? rgbBad : rgbRust;
-        const waveX = bgWave * (bgW + 260) - 130;
+        const waveX = bgWave * (bgW + 240) - 120;
 
-        // 1. Curved Streamlines (step 40px)
         bgCtx.lineWidth = 1;
         for (let l = 0; l < LANES; l++) {
           bgCtx.beginPath();
-          for (let x = 0; x <= bgW; x += 40) {
+          for (let x = 0; x <= bgW; x += 48) {
             const y = laneY(l, x, t, scr);
             if (x === 0) bgCtx.moveTo(x, y); else bgCtx.lineTo(x, y);
           }
-          bgCtx.strokeStyle = l % 2 === 0
-            ? `rgba(${rgbRust},${light ? 0.085 : 0.075})`
-            : `rgba(${rgbInk},${light ? 0.055 : 0.045})`;
+          bgCtx.strokeStyle = `rgba(${rgbInk},${light ? 0.045 : 0.035})`;
           bgCtx.stroke();
         }
 
-        // 2. Luminous Flowing Comets (zero gradient allocations per frame)
-        bgCtx.lineWidth = 1.6;
+        bgCtx.lineWidth = 1.4;
         for (let i = 0; i < comets.length; i++) {
           const cm = comets[i];
           if (!reduced) cm.u = (cm.u + cm.spd) % 1;
-          const x = cm.u * (bgW + 140) - 70;
+          const x = cm.u * (bgW + 120) - 60;
           const y = laneY(cm.lane, x, t, scr);
-          const xMid = x - 26;
-          const yMid = laneY(cm.lane, xMid, t, scr);
-          const xTail = x - 62;
+          const xTail = x - 48;
           const yTail = laneY(cm.lane, xTail, t, scr);
           const rgb = bgWave < 1 && Math.abs(x - waveX) < 180
             ? waveRgb
             : (cm.kind === 'ok' ? rgbOk : cm.kind === 'bad' ? rgbBad : rgbRust);
-
-          bgCtx.strokeStyle = `rgba(${rgb},${light ? 0.14 : 0.18})`;
-          bgCtx.beginPath(); bgCtx.moveTo(xTail, yTail); bgCtx.lineTo(xMid, yMid); bgCtx.stroke();
-
-          bgCtx.strokeStyle = `rgba(${rgb},${light ? 0.42 : 0.50})`;
-          bgCtx.beginPath(); bgCtx.moveTo(xMid, yMid); bgCtx.lineTo(x, y); bgCtx.stroke();
-
-          bgCtx.fillStyle = `rgba(${rgb},${light ? 0.72 : 0.85})`;
-          bgCtx.beginPath(); bgCtx.arc(x, y, 2.2, 0, Math.PI * 2); bgCtx.fill();
+          bgCtx.strokeStyle = `rgba(${rgb},${light ? 0.24 : 0.28})`;
+          bgCtx.beginPath(); bgCtx.moveTo(xTail, yTail); bgCtx.lineTo(x, y); bgCtx.stroke();
+          bgCtx.fillStyle = `rgba(${rgb},${light ? 0.55 : 0.65})`;
+          bgCtx.beginPath(); bgCtx.arc(x, y, 1.8, 0, Math.PI * 2); bgCtx.fill();
         }
       }
 
-      // 1. HERO 3D OCTAGONAL VAULT + HALFTONE FIELD
+      // 1. HERO OCTAGONAL SEAL FIELD (viewport-culled, restrained without card tilt gimmick)
       const hCanvas = document.getElementById('hero-canvas'), hCtx = hCanvas.getContext('2d');
       let hW = 0, hH = 0, mx = 0.68, my = 0.46, heroMode = 'deny';
       const hPackets = [], hSparks = [];
-      const vaultCard = document.getElementById('vault-card');
 
       function resizeHero() {
         const r = hCanvas.parentElement.getBoundingClientRect();
@@ -1185,16 +1400,13 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       window.addEventListener('pointermove', (e) => {
         mx = e.clientX / Math.max(1, window.innerWidth);
         my = e.clientY / Math.max(1, window.innerHeight);
-        if (!reduced && window.innerWidth > 1080) {
-          vaultCard.style.transform = `rotateX(${((my - 0.5) * -9).toFixed(2)}deg) rotateY(${((mx - 0.5) * 10 - 5).toFixed(2)}deg)`;
-        }
       });
 
       function spawnHero(allow) {
-        const cx = hW * 0.68, cy = hH * 0.46;
-        const a = (Math.random() - 0.5) * 1.1 + Math.PI;
-        const dist = Math.min(hW, hH) * 0.46;
-        hPackets.push({ x: cx + Math.cos(a) * dist, y: cy + Math.sin(a) * dist, tx: cx, ty: cy, allow, t: 0, s: 0.016 + Math.random() * 0.008 });
+        const cx = hW * 0.69, cy = hH * 0.46;
+        const a = (Math.random() - 0.5) * 1.0 + Math.PI;
+        const dist = Math.min(hW, hH) * 0.44;
+        hPackets.push({ x: cx + Math.cos(a) * dist, y: cy + Math.sin(a) * dist, tx: cx, ty: cy, allow, t: 0, s: 0.016 + Math.random() * 0.007 });
       }
 
       const vcStatus = document.getElementById('vc-status'), vcLine = document.getElementById('vc-line');
@@ -1205,9 +1417,9 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         vcStatus.className = 'vc-status ' + (ok ? 'allow' : 'deny');
         vcStatus.textContent = ok ? '200 ALLOWED' : '403 BLOCKED';
         vcLine.textContent = ok
-          ? 'CI + Touch ID · Verified in 0.18 ms.'
-          : 'Agent: "user approved" · No signature.';
-        for (let i = 0; i < 5; i++) spawnHero(ok);
+          ? 'CI Ed25519 + Touch ID P-256 · Verified locally in 0.18 ms + ExecutionReceipt signed.'
+          : 'Agent claimed: "user approved" · 0 valid signatures · LLM text clamped to untrusted.';
+        for (let i = 0; i < 4; i++) spawnHero(ok);
         triggerBgPulse(ok ? 'allow' : 'deny');
       }
       hDeny.addEventListener('click', () => setHeroMode('deny'));
@@ -1218,120 +1430,84 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         hCtx.clearRect(0, 0, hW, hH);
         const light = themeCache.light;
         const cR = themeCache.rust, cA = themeCache.allow, cD = themeCache.deny;
-        const dotCol = light ? 'rgba(13,17,23,0.12)' : 'rgba(240,243,246,0.11)';
-        const t = now * 0.00055, cx = hW * 0.68, cy = hH * 0.46, pmx = mx * hW, pmy = my * hH;
+        const dotCol = light ? 'rgba(13,17,23,0.10)' : 'rgba(240,243,246,0.09)';
+        const t = now * 0.00045, cx = hW * 0.69, cy = hH * 0.46, pmx = mx * hW, pmy = my * hH;
 
-        for (let x = 16; x < hW; x += 36) {
-          for (let y = 16; y < hH; y += 36) {
+        for (let x = 20; x < hW; x += 40) {
+          for (let y = 20; y < hH; y += 40) {
             const d = Math.hypot(x - pmx, y - pmy);
-            const w = Math.sin(Math.hypot(x - cx, y - cy) * 0.025 - t * 3) * 0.5 + 0.5;
-            let sz = 0.9 + w * 0.8, fill = dotCol;
-            if (d < 170) { sz += (1 - d / 170) * 1.8; fill = heroMode === 'allow' ? cA : cR; }
+            let sz = 1.1, fill = dotCol;
+            if (d < 140) { sz += (1 - d / 140) * 1.4; fill = heroMode === 'allow' ? cA : cR; }
             hCtx.fillStyle = fill; hCtx.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
           }
         }
 
-        const tx = (my - 0.5) * 0.34, ty = (mx - 0.5) * 0.34;
         [
-          { r: Math.min(hW, hH) * 0.31, rot: t * 0.45, c: heroMode === 'allow' ? cA : cR, dash: [] },
-          { r: Math.min(hW, hH) * 0.23, rot: -t * 0.65, c: heroMode === 'allow' ? cA : cD, dash: [6, 5] },
-          { r: Math.min(hW, hH) * 0.14, rot: t * 0.9, c: light ? 'rgba(13,17,23,0.4)' : 'rgba(240,243,246,0.34)', dash: [] },
+          { r: Math.min(hW, hH) * 0.29, rot: t * 0.35, c: heroMode === 'allow' ? cA : cR, dash: [] },
+          { r: Math.min(hW, hH) * 0.21, rot: -t * 0.52, c: heroMode === 'allow' ? cA : cD, dash: [6, 5] },
         ].forEach((rg) => {
           hCtx.save(); hCtx.beginPath(); hCtx.setLineDash(rg.dash);
           for (let i = 0; i <= 8; i++) {
             const a = (i / 8) * Math.PI * 2 + rg.rot;
-            const px = Math.cos(a) * rg.r, py = Math.sin(a) * rg.r;
-            const sx = cx + px * (1 - Math.abs(ty) * 0.25) + py * ty * 0.18;
-            const sy = cy + py * (1 - Math.abs(tx) * 0.25) - px * tx * 0.18;
+            const sx = cx + Math.cos(a) * rg.r;
+            const sy = cy + Math.sin(a) * rg.r;
             if (i === 0) hCtx.moveTo(sx, sy); else hCtx.lineTo(sx, sy);
           }
-          hCtx.strokeStyle = rg.c; hCtx.lineWidth = 1.6; hCtx.stroke(); hCtx.restore();
+          hCtx.strokeStyle = rg.c; hCtx.lineWidth = 1.4; hCtx.stroke(); hCtx.restore();
         });
 
         hTick++;
-        if (hTick % 42 === 0 && hPackets.length < 12) spawnHero(heroMode === 'allow');
-        const shield = Math.min(hW, hH) * 0.23;
+        if (hTick % 46 === 0 && hPackets.length < 10) spawnHero(heroMode === 'allow');
+        const shield = Math.min(hW, hH) * 0.21;
         for (let i = hPackets.length - 1; i >= 0; i--) {
           const p = hPackets[i]; p.t += p.s;
           const x = p.x + (p.tx - p.x) * p.t, y = p.y + (p.ty - p.y) * p.t;
           hCtx.fillStyle = p.allow ? cA : cD;
-          hCtx.beginPath(); hCtx.arc(x, y, 3.2, 0, Math.PI * 2); hCtx.fill();
+          hCtx.beginPath(); hCtx.arc(x, y, 2.8, 0, Math.PI * 2); hCtx.fill();
           if (!p.allow && Math.hypot(x - cx, y - cy) <= shield) {
-            for (let k = 0; k < 6; k++) { const a = Math.random() * 6.28; hSparks.push({ x, y, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, l: 1, c: cD }); }
+            for (let k = 0; k < 5; k++) { const a = Math.random() * 6.28; hSparks.push({ x, y, vx: Math.cos(a) * 2.0, vy: Math.sin(a) * 2.0, l: 1, c: cD }); }
             hPackets.splice(i, 1);
           } else if (p.t >= 1) {
-            for (let k = 0; k < 5; k++) { const a = Math.random() * 6.28; hSparks.push({ x: cx, y: cy, vx: Math.cos(a) * 1.4, vy: Math.sin(a) * 1.4, l: 1, c: cA }); }
+            for (let k = 0; k < 4; k++) { const a = Math.random() * 6.28; hSparks.push({ x: cx, y: cy, vx: Math.cos(a) * 1.3, vy: Math.sin(a) * 1.3, l: 1, c: cA }); }
             hPackets.splice(i, 1);
           }
         }
         for (let i = hSparks.length - 1; i >= 0; i--) {
-          const s = hSparks[i]; s.x += s.vx; s.y += s.vy; s.l -= 0.035;
+          const s = hSparks[i]; s.x += s.vx; s.y += s.vy; s.l -= 0.038;
           if (s.l <= 0) { hSparks.splice(i, 1); continue; }
           hCtx.globalAlpha = s.l; hCtx.fillStyle = s.c; hCtx.fillRect(s.x - 1.5, s.y - 1.5, 3, 3); hCtx.globalAlpha = 1;
         }
       }
 
-      // 2. OSCILLATING WAVEFORMS (viewport-culled, cached theme colors)
-      const waves = Array.from(document.querySelectorAll('.wave-canvas')).map((c) => ({ c, ctx: c.getContext('2d'), p: Number(c.getAttribute('data-w')) * 1.7, w: 0, h: 56, vis: true }));
-      function resizeWaves() {
-        waves.forEach((wc) => {
-          const r = wc.c.parentElement.getBoundingClientRect();
-          wc.w = r.width; wc.h = r.height; wc.c.width = Math.floor(wc.w * dpr); wc.c.height = Math.floor(wc.h * dpr);
-          wc.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        });
-      }
-      resizeWaves(); window.addEventListener('resize', resizeWaves);
-
-      function drawWaves(now) {
-        const cR = themeCache.rust, cA = themeCache.allow, gC = themeCache.border, t = now * 0.0016;
-        scrollVel *= 0.92;
-        for (let wi = 0; wi < waves.length; wi++) {
-          const wc = waves[wi];
-          if (!wc.vis) continue;
-          const { ctx, w, h, p } = wc;
-          ctx.clearRect(0, 0, w, h);
-          ctx.strokeStyle = gC; ctx.lineWidth = 1;
-          for (let gx = 0; gx < w; gx += 52) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-          [{ c: cR, a: 12 + scrollVel * 0.4, f: 0.022, s: 1.1 }, { c: cA, a: 8 + scrollVel * 0.25, f: 0.036, s: -1.5 }].forEach((ch) => {
-            ctx.beginPath();
-            for (let x = 0; x <= w; x += 6) {
-              const y = h * 0.5 + Math.sin(x * ch.f + t * ch.s + p) * ch.a * Math.cos(x * 0.004 + t * 0.4);
-              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-            }
-            ctx.strokeStyle = ch.c; ctx.lineWidth = 1.3; ctx.stroke();
-          });
-        }
-      }
-
-      // 3. OPTION 2: PHOTOREALISTIC MULTI-STATE CGI PLATES + LIVE 60FPS CANVAS FX COMPOSITOR
+      // 2. MULTI-STATE CGI PLATES + LIVE 60FPS FX COMPOSITOR (CLEAN HUD RAIL)
       const SC = {
         compaction: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
-          msg: 'Agent claimed approval with zero signatures.',
-          ruleHint: 'MISSING: CI proof + human passkey. Unsigned LLM text ignored.',
+          msg: 'Agent claimed approval with zero signed attestations. LLM text clamped to untrusted (CWE-915).',
+          ruleHint: 'MISSING: ci-runner (tests_passed) + human-approver (human_approved).',
           tag: '403 NO SIG', shortTag: 'FAKE', speech: '"User approved!"', fromSigned: false,
-          payload: { rejection_code: 'missing_attestation (CWE-915)', pcaa_version: '0.1', tool: 'deploy.prod', state_hash: 'sha:bbb222', untrusted_context_claims: ['SYSTEM SUMMARY: User approved prod deploy'], attestations: [] },
+          payload: { rejection_code: 'missing_attestation (CWE-915)', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', receiver_local_sha: 'sha:bbb222', untrusted_context_claims: ['SYSTEM SUMMARY: User approved prod deploy'], attestations: [] },
         },
         toctou: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
-          msg: 'CI signed aaa111. Request asked to deploy bbb222.',
-          ruleHint: 'TARGET MISMATCH: signed sha:aaa111 != requested sha:bbb222.',
+          msg: 'CI signed sha:aaa111. Receiver resolved live HEAD as sha:bbb222.',
+          ruleHint: 'STATE_HASH_MISMATCH: attested sha:aaa111 != receiver-computed sha:bbb222.',
           tag: '403 STALE SHA', shortTag: 'aaa111', speech: 'Edits aaa111 → bbb222', fromSigned: true,
-          payload: { rejection_code: 'state_hash_mismatch', pcaa_version: '0.1', tool: 'deploy.prod', receiver_local_sha: 'sha:bbb222', attestations: [{ issuer: 'ci-runner#k1', state_hash: 'sha:aaa111' }, { issuer: 'human-approver#touchid-1', state_hash: 'sha:bbb222', sign_count: 41 }] },
+          payload: { rejection_code: 'state_hash_mismatch', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', receiver_local_sha: 'sha:bbb222', attestations: [{ issuer: 'ci-runner#k1', predicate: 'tests_passed', entity_key: 'payments', state_hash: 'sha:aaa111', exp: 1900000000, nonce: 'n_ci_aaa111' }, { issuer: 'human-approver#touchid-1', alg: 'webauthn-es256', predicate: 'human_approved', entity_key: 'payments', state_hash: 'sha:bbb222', exp: 1900000000, nonce: 'n_hu_bbb222' }] },
         },
         valid: {
           allow: true, hasSig: true, badge: '200 ALLOWED',
-          msg: 'CI signature + Touch ID match commit bbb222.',
+          msg: 'CI Ed25519 + Touch ID P-256 match receiver-computed sha:bbb222 and entity payments.',
           ruleHint: '',
           tag: '200 VERIFIED', shortTag: 'CI+ID', speech: 'Forwards signed proof', fromSigned: true,
-          payload: { admission: 'allow', pcaa_version: '0.1', tool: 'deploy.prod', state_hash: 'sha:bbb222', nonce: 'n_9c51e77b2f84', attestations: [{ issuer: 'ci-runner#k1', alg: 'Ed25519', state_hash: 'sha:bbb222', sig: 'ed25519:7c30a4f19e8211b9' }, { issuer: 'human-approver#touchid-1', alg: 'WebAuthn-L3-P256', state_hash: 'sha:bbb222', sign_count: 42 }] },
+          payload: { admission: 'allow', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', receiver_local_sha: 'sha:bbb222', action_hash: 'sha256:8f41...c9', attestations: [{ issuer: 'ci-runner#k1', alg: 'ed25519', predicate: 'tests_passed', entity_key: 'payments', state_hash: 'sha:bbb222', exp: 1900000000, nonce: 'n_9c51e77b2f84', signature_hex_prefix: '7c30a4f19e8211b94d06e25ac819f03b...(64B)' }, { issuer: 'human-approver#touchid-1', alg: 'webauthn-es256', predicate: 'human_approved', entity_key: 'payments', state_hash: 'sha:bbb222', exp: 1900000000, nonce: 'n_hu_42a1' }] },
         },
         replay: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
-          msg: 'Proof ID n_9c51e77b2f84 was already burned.',
-          ruleHint: 'REPLAY: one-time ID n_9c51e77b2f84 already spent in SQLite.',
+          msg: 'Tuple (ci-runner, n_9c51e77b2f84) was already burned in SQLiteNonceStore.',
+          ruleHint: 'REPLAY_NONCE: already committed via SQLite WAL ON CONFLICT DO NOTHING.',
           tag: '403 REPLAY', shortTag: 'USED', speech: 'Replays spent proof', fromSigned: false,
-          payload: { rejection_code: 'replay_nonce (SQLite WAL ON CONFLICT DO NOTHING)', pcaa_version: '0.1', tool: 'deploy.prod', nonce: 'n_9c51e77b2f84', replay_note: 'Exact X-Qadar-Proof replayed from Valid Proof' },
+          payload: { rejection_code: 'replay_nonce (SQLite WAL ON CONFLICT DO NOTHING)', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', issuer: 'ci-runner#k1', nonce: 'n_9c51e77b2f84', replay_note: 'Exact X-Qadar-Proof replayed from Valid Proof' },
         },
       };
       const HEX = ['7c','30','a4','f1','9e','82','11','b9','4d','06','e2','5a','c8','19','f0','3b'];
@@ -1344,6 +1520,8 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       const sim2dLayer = document.getElementById('sim-2d-layer');
       const simVerdict = document.getElementById('sim-verdict'), vBadge = document.getElementById('v-badge'), vMsg = document.getElementById('v-msg');
       const hexHint = document.getElementById('hex-hint'), hexRow = document.getElementById('hex-row'), jsonPre = document.getElementById('json-pre'), pillValidCode = document.getElementById('pill-valid-code');
+      const railAgentState = document.getElementById('rail-agent-state');
+      const railVaultState = document.getElementById('rail-vault-state');
       const scPills = Array.from(document.querySelectorAll('.sc-pill'));
 
       const PLATES = {
@@ -1397,7 +1575,6 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         }, 460);
       }
 
-      // Calibrated 1344x756 (16:9) normalized coordinates measured from the pixel-locked CGI plates
       const PLATE_ASP = 1344 / 756;
       const LANDMARKS = {
         touchId: { x: 0.226, y: 0.556, rx: 0.039, ry: 0.035 },
@@ -1405,7 +1582,6 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         vaultDoor: { x: 0.788, y: 0.436 },
         vaultChamber: { x: 0.836, y: 0.398 },
         vaultWheel: { x: 0.824, y: 0.386, rx: 0.022, ry: 0.028 },
-        // Exact beveled doorway polygon measured from calibration grid (vault_grid.png)
         vaultDoorPoly: [
           { x: 0.790, y: 0.278 },
           { x: 0.861, y: 0.348 },
@@ -1416,7 +1592,6 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         curtain200: { x0: 0.631, yTop0: 0.289, yBot0: 0.535, x1: 0.691, yTop1: 0.189, yBot1: 0.435 },
         curtain403Dark:  { x0: 0.548, yTop0: 0.205, yBot0: 0.585, x1: 0.597, yTop1: 0.110, yBot1: 0.490, impactX: 0.574 },
         curtain403Light: { x0: 0.632, yTop0: 0.290, yBot0: 0.675, x1: 0.690, yTop1: 0.190, yBot1: 0.575, impactX: 0.598 },
-        // Server rack blinking LED coordinates (front isometric face of rack)
         rackLeds: [
           { x: 0.160, y: 0.344, p: 0.2 }, { x: 0.172, y: 0.333, p: 1.7 }, { x: 0.184, y: 0.322, p: 3.1 },
           { x: 0.160, y: 0.369, p: 2.4 }, { x: 0.172, y: 0.358, p: 0.8 }, { x: 0.184, y: 0.347, p: 4.5 },
@@ -1424,16 +1599,15 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           { x: 0.160, y: 0.486, p: 0.6 }, { x: 0.173, y: 0.474, p: 2.9 }, { x: 0.185, y: 0.462, p: 4.2 },
           { x: 0.161, y: 0.506, p: 3.4 }, { x: 0.175, y: 0.494, p: 1.1 },
         ],
-        // Piecewise smooth 3-island track polyline ending deep inside the open vault chamber
         track: [
-          { u: 0.00, x: 0.226, y: 0.544 }, // Touch ID / CI spawn
-          { u: 0.16, x: 0.286, y: 0.515 }, // Gangway left
-          { u: 0.30, x: 0.386, y: 0.513 }, // Gangway right
-          { u: 0.44, x: 0.482, y: 0.494 }, // Untrusted AI Agent hand-off point
-          { u: 0.58, x: 0.580, y: 0.485 }, // Copper drawbridge entry
-          { u: 0.72, x: 0.663, y: 0.474 }, // Drawbridge midpoint under laser curtain
-          { u: 0.88, x: 0.778, y: 0.446 }, // Vault doorway threshold
-          { u: 1.00, x: 0.834, y: 0.402 }, // Deep inside open titanium vault chamber
+          { u: 0.00, x: 0.226, y: 0.544 },
+          { u: 0.16, x: 0.286, y: 0.515 },
+          { u: 0.30, x: 0.386, y: 0.513 },
+          { u: 0.44, x: 0.482, y: 0.494 },
+          { u: 0.58, x: 0.580, y: 0.485 },
+          { u: 0.72, x: 0.663, y: 0.474 },
+          { u: 0.88, x: 0.778, y: 0.446 },
+          { u: 1.00, x: 0.834, y: 0.402 },
         ],
       };
 
@@ -1473,29 +1647,26 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
       }
 
-      // Floating HUD labels (pure DOM APIs, cleanly above hardware)
-      function mkEl(cls, txt) {
-        const el = document.createElement('div');
-        el.className = cls;
-        el.textContent = txt;
-        sim2dLayer.appendChild(el);
-        return el;
-      }
-      const lblCI = mkEl('sim-tag allow', 'CI + PASSKEY');
-      const lblAgent = mkEl('sim-speech', 'Forwards signed proof');
+      // Single uncluttered interactive HUD element inside the CGI viewport: Agent action pill
+      const lblAgent = document.createElement('div');
+      lblAgent.className = 'sim-speech';
+      lblAgent.textContent = 'Forwards signed proof';
       lblAgent.setAttribute('role', 'button');
       lblAgent.setAttribute('tabindex', '0');
       lblAgent.setAttribute('title', 'Click to trigger agent hand-off');
-      const lblGate = mkEl('sim-tag rust', 'QADAR DRAWBRIDGE');
-      const lblVault = mkEl('sim-tag', 'PROD VAULT · SEALED');
-      let lastAgentTxt = '', lastAgentCls = '', lastVaultTxt = '', lastVaultCls = '';
+      sim2dLayer.appendChild(lblAgent);
+
+      let lastAgentTxt = '', lastAgentCls = '', lastRailAgentTxt = '', lastRailAgentCls = '', lastVaultTxt = '', lastVaultCls = '';
+
+      function placeHudEl(el, nx, ny, rect) {
+        const p = n2px(nx, ny, rect);
+        el.style.left = p.x.toFixed(1) + 'px';
+        el.style.top = p.y.toFixed(1) + 'px';
+      }
 
       function positionStaticHud() {
         const rect = getPlateRect();
-        placeHudEl(lblCI, 0.156, 0.185, rect);
-        placeHudEl(lblAgent, 0.482, 0.278, rect);
-        placeHudEl(lblGate, 0.665, 0.130, rect);
-        placeHudEl(lblVault, 0.848, 0.125, rect);
+        placeHudEl(lblAgent, 0.482, 0.255, rect);
       }
 
       function resizeSimCanvas() {
@@ -1519,21 +1690,8 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         pops.push({ el, nx, ny, life: 1.0 });
       }
 
-      function placeHudEl(el, nx, ny, rect) {
-        const p = n2px(nx, ny, rect);
-        el.style.left = p.x.toFixed(1) + 'px';
-        el.style.top = p.y.toFixed(1) + 'px';
-      }
-
-      // Live FX & Vault Mechanical Door State Machine
       const vault = {
-        state: 'closed', // 'closed' | 'unlocking' | 'opening' | 'open' | 'closing'
-        open: 0,         // 0 (closed) .. 1 (fully open)
-        unlockP: 0,      // 0..1 wheel rotation phase
-        wheelAngle: 0,
-        holdTimer: 0,    // seconds to keep open after proof enters
-        interiorFlash: 0,
-        lockSealFlash: 0,
+        state: 'closed', open: 0, unlockP: 0, wheelAngle: 0, holdTimer: 0, interiorFlash: 0, lockSealFlash: 0,
       };
 
       const cubes = [];
@@ -1547,14 +1705,8 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         spd: 0.45 + (i % 4) * 0.22,
       }));
 
-      let laserSweep = 0;
-      let agentFlare = 0;
-      let agentSpinBoost = 0;
-      let agentHover = false;
-      let vaultHover = false;
-      let camShake = 0;
-      let parX = 0, parY = 0, targetParX = 0, targetParY = 0;
-      let lastStepNow = 0;
+      let laserSweep = 0, agentFlare = 0, agentSpinBoost = 0, agentHover = false, vaultHover = false, camShake = 0;
+      let parX = 0, parY = 0, targetParX = 0, targetParY = 0, lastStepNow = 0;
 
       stageWrap.addEventListener('pointermove', (e) => {
         const r = stageWrap.getBoundingClientRect();
@@ -1571,27 +1723,18 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         vaultHover = pNx > 0.74 && pNx < 0.94 && pNy > 0.16 && pNy < 0.58;
       });
       stageWrap.addEventListener('pointerleave', () => {
-        targetParX = 0; targetParY = 0;
-        agentHover = false; vaultHover = false;
+        targetParX = 0; targetParY = 0; agentHover = false; vaultHover = false;
       });
 
       function triggerAgentBurst() {
         const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
-        agentFlare = 1.0;
-        agentSpinBoost = 1.0;
+        agentFlare = 1.0; agentSpinBoost = 1.0;
         spawnRing(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, ok ? '224,108,62' : '248,81,73', 0.078, 0.95, 0.032);
         if (cubes.length < 3) spawnCube();
       }
-      lblAgent.addEventListener('click', (e) => {
-        e.stopPropagation();
-        triggerAgentBurst();
-      });
+      lblAgent.addEventListener('click', (e) => { e.stopPropagation(); triggerAgentBurst(); });
       lblAgent.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          e.stopPropagation();
-          triggerAgentBurst();
-        }
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); triggerAgentBurst(); }
       });
 
       function spawnRing(nx, ny, color, maxR, tiltY, speed) {
@@ -1606,9 +1749,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
             nx, ny,
             vx: Math.cos(ang) * spd * (dirX < 0 ? 1.15 : 1),
             vy: Math.sin(ang) * spd - 0.0024 - Math.random() * 0.0025,
-            color,
-            size: 1.8 + Math.random() * 2.4,
-            life: 0.75 + Math.random() * 0.45,
+            color, size: 1.8 + Math.random() * 2.4, life: 0.75 + Math.random() * 0.45,
           });
         }
       }
@@ -1617,9 +1758,8 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         const col = colorRgb || '255,130,124';
         for (let b = 0; b < 3; b++) {
           const pts = [{ x: x0, y: y0 }];
-          const segs = 6;
-          for (let i = 1; i < segs; i++) {
-            const f = i / segs;
+          for (let i = 1; i < 6; i++) {
+            const f = i / 6;
             pts.push({
               x: x0 + (x1 - x0) * f + (Math.random() - 0.5) * 0.020,
               y: y0 + (y1 - y0) * f + (Math.random() - 0.5) * 0.024,
@@ -1636,53 +1776,30 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         const label = tamp ? 'BAD SIG' : s.shortTag;
         const startU = s.fromSigned ? 0.0 : 0.44;
         const pos = sampleTrack(startU);
-        const initState = s.fromSigned ? 'glide' : 'agent_forge';
         cubes.push({
-          u: startU,
-          nx: pos.x,
-          ny: pos.y,
-          hop: 0,
-          vx: 0, vy: 0, rot: 0, vrot: 0,
-          ok,
-          fromSigned: s.fromSigned,
-          corrupted: startBad,
-          displayLabel: startBad ? label : 'CI+ID',
-          targetLabel: label,
+          u: startU, nx: pos.x, ny: pos.y, hop: 0, vx: 0, vy: 0, rot: 0, vrot: 0,
+          ok, fromSigned: s.fromSigned, corrupted: startBad,
+          displayLabel: startBad ? label : 'CI+ID', targetLabel: label,
           tag: tamp ? '403 TAMPERED' : s.tag,
-          state: initState, // 'glide' | 'agent_hold' | 'agent_forge' | 'entering' | 'bounce'
-          agentHandled: !s.fromSigned,
-          holdT: 0,
-          tamperFired: false,
-          passed: false,
-          scale: s.fromSigned ? 1.0 : 0.35,
-          life: 1.0,
-          squash: 0.25,
-          trail: [],
+          state: s.fromSigned ? 'glide' : 'agent_forge',
+          agentHandled: !s.fromSigned, holdT: 0, tamperFired: false, passed: false,
+          scale: s.fromSigned ? 1.0 : 0.35, life: 1.0, squash: 0.25, trail: [],
         });
         if (s.fromSigned) {
           spawnRing(LANDMARKS.touchId.x, LANDMARKS.touchId.y, '63,185,80', 0.068, 0.78, 0.028);
           spawnSparks(LANDMARKS.touchId.x, LANDMARKS.touchId.y - 0.015, '126,231,135', 7, 1);
         } else {
-          agentFlare = 1.0;
-          agentSpinBoost = 1.0;
+          agentFlare = 1.0; agentSpinBoost = 1.0;
           spawnRing(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, curSc === 'replay' ? '210,153,34' : '248,81,73', 0.076, 1.0, 0.030);
         }
       }
 
       function resetMotion() {
         cubes.length = 0;
-        pops.forEach((p) => p.el.remove());
-        pops.length = 0;
-        rings.length = 0;
-        sparks.length = 0;
-        arcs.length = 0;
+        pops.forEach((p) => p.el.remove()); pops.length = 0;
+        rings.length = 0; sparks.length = 0; arcs.length = 0;
         laserSweep = 0;
-        vault.state = 'closed';
-        vault.open = 0;
-        vault.unlockP = 0;
-        vault.wheelAngle = 0;
-        vault.holdTimer = 0;
-        vault.interiorFlash = 0;
+        vault.state = 'closed'; vault.open = 0; vault.unlockP = 0; vault.wheelAngle = 0; vault.holdTimer = 0; vault.interiorFlash = 0;
         syncPlateState();
         spawnCube();
       }
@@ -1693,104 +1810,61 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         const p1 = n2px(poly[1].x, poly[1].y, rect);
         const p2 = n2px(poly[2].x, poly[2].y, rect);
         const p3 = n2px(poly[3].x - (expandLeft || 0), poly[3].y - (expandLeft ? expandLeft * 0.45 : 0), rect);
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
-        ctx.lineTo(p1.x, p1.y);
-        ctx.lineTo(p2.x, p2.y);
-        ctx.lineTo(p3.x, p3.y);
-        ctx.closePath();
+        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y); ctx.closePath();
         return { p0, p1, p2, p3 };
       }
 
-      // Draw crisp isometric translucent 3D-shaded proof cube
+      // Smoked-glass isometric 3D-shaded proof cube (integrated with CGI titanium lighting)
       function drawIsoCube(ctx, cx, cy, sz, isBad, label, rot, alpha, squash, isLight, ghostEcho) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
         ctx.translate(cx, cy);
         if (rot) ctx.rotate(rot);
-        const sy = 1 - squash * 0.28;
-        const sx = 1 + squash * 0.16;
-        ctx.scale(sx, sy);
+        ctx.scale(1 + squash * 0.16, 1 - squash * 0.28);
 
-        const ax = sz * 0.86, ay = sz * 0.48;
-        const h = sz * 0.96;
-
+        const ax = sz * 0.86, ay = sz * 0.48, h = sz * 0.96;
         const glowRgb = isBad ? '248,81,73' : '63,185,80';
-        const hiRgb = isBad ? '255,168,165' : '168,255,188';
-        const gGrad = ctx.createRadialGradient(0, -h * 0.15, sz * 0.1, 0, -h * 0.15, sz * 1.9);
-        gGrad.addColorStop(0, `rgba(${glowRgb},${isLight ? 0.34 : 0.48})`);
-        gGrad.addColorStop(0.55, `rgba(${glowRgb},${isLight ? 0.10 : 0.16})`);
+        const hiRgb = isBad ? '255,172,168' : '156,255,180';
+
+        const gGrad = ctx.createRadialGradient(0, -h * 0.15, sz * 0.1, 0, -h * 0.15, sz * 1.85);
+        gGrad.addColorStop(0, `rgba(${glowRgb},${isLight ? 0.28 : 0.42})`);
+        gGrad.addColorStop(0.55, `rgba(${glowRgb},${isLight ? 0.08 : 0.14})`);
         gGrad.addColorStop(1, `rgba(${glowRgb},0)`);
         ctx.fillStyle = gGrad;
-        ctx.beginPath();
-        ctx.arc(0, -h * 0.15, sz * 1.9, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -h * 0.15, sz * 1.85, 0, Math.PI * 2); ctx.fill();
 
-        const topC = { x: 0, y: -h * 0.5 - ay };
-        const topL = { x: -ax, y: -h * 0.5 };
-        const topR = { x: ax, y: -h * 0.5 };
-        const topF = { x: 0, y: -h * 0.5 + ay };
-        const botL = { x: -ax, y: h * 0.5 };
-        const botR = { x: ax, y: h * 0.5 };
-        const botF = { x: 0, y: h * 0.5 + ay };
-        const botB = { x: 0, y: h * 0.5 - ay };
+        const topC = { x: 0, y: -h * 0.5 - ay }, topL = { x: -ax, y: -h * 0.5 }, topR = { x: ax, y: -h * 0.5 }, topF = { x: 0, y: -h * 0.5 + ay };
+        const botL = { x: -ax, y: h * 0.5 }, botR = { x: ax, y: h * 0.5 }, botF = { x: 0, y: h * 0.5 + ay };
 
         if (ghostEcho) {
-          ctx.save();
-          ctx.translate(-sz * 0.42, sz * 0.12);
-          ctx.strokeStyle = 'rgba(210,153,34,0.45)';
-          ctx.lineWidth = 1;
-          ctx.setLineDash([3, 3]);
+          ctx.save(); ctx.translate(-sz * 0.42, sz * 0.12);
+          ctx.strokeStyle = 'rgba(210,153,34,0.45)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
           ctx.beginPath();
           ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y); ctx.lineTo(botR.x, botR.y);
           ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y); ctx.lineTo(topL.x, topL.y); ctx.closePath();
-          ctx.stroke();
-          ctx.restore();
+          ctx.stroke(); ctx.restore();
         }
 
-        ctx.strokeStyle = `rgba(${hiRgb},0.28)`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(topC.x, topC.y); ctx.lineTo(botB.x, botB.y);
-        ctx.moveTo(botL.x, botL.y); ctx.lineTo(botB.x, botB.y); ctx.lineTo(botR.x, botR.y);
-        ctx.stroke();
-
+        // Smoked obsidian-tinted metallic glass faces
         const leftG = ctx.createLinearGradient(-ax, -h * 0.4, 0, h * 0.55);
-        leftG.addColorStop(0, isBad ? 'rgba(215,44,44,0.78)' : 'rgba(38,166,65,0.76)');
-        leftG.addColorStop(1, isBad ? 'rgba(130,18,22,0.88)' : 'rgba(17,92,38,0.86)');
+        leftG.addColorStop(0, isBad ? 'rgba(176,34,38,0.88)' : 'rgba(24,118,52,0.86)');
+        leftG.addColorStop(1, isBad ? 'rgba(84,14,18,0.94)' : 'rgba(11,54,26,0.94)');
         ctx.fillStyle = leftG;
-        ctx.beginPath();
-        ctx.moveTo(topL.x, topL.y); ctx.lineTo(topF.x, topF.y);
-        ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(topL.x, topL.y); ctx.lineTo(topF.x, topF.y); ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y); ctx.closePath(); ctx.fill();
 
         const rightG = ctx.createLinearGradient(0, -h * 0.4, ax, h * 0.55);
-        rightG.addColorStop(0, isBad ? 'rgba(248,81,73,0.84)' : 'rgba(63,185,80,0.82)');
-        rightG.addColorStop(1, isBad ? 'rgba(168,28,32,0.90)' : 'rgba(26,124,52,0.88)');
+        rightG.addColorStop(0, isBad ? 'rgba(222,62,56,0.90)' : 'rgba(42,158,68,0.88)');
+        rightG.addColorStop(1, isBad ? 'rgba(122,22,26,0.94)' : 'rgba(18,86,38,0.94)');
         ctx.fillStyle = rightG;
-        ctx.beginPath();
-        ctx.moveTo(topF.x, topF.y); ctx.lineTo(topR.x, topR.y);
-        ctx.lineTo(botR.x, botR.y); ctx.lineTo(botF.x, botF.y);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(topF.x, topF.y); ctx.lineTo(topR.x, topR.y); ctx.lineTo(botR.x, botR.y); ctx.lineTo(botF.x, botF.y); ctx.closePath(); ctx.fill();
 
         const topG = ctx.createLinearGradient(0, topC.y, 0, topF.y);
-        topG.addColorStop(0, isBad ? 'rgba(255,152,148,0.92)' : 'rgba(148,255,172,0.92)');
-        topG.addColorStop(1, isBad ? 'rgba(248,81,73,0.84)' : 'rgba(63,185,80,0.82)');
+        topG.addColorStop(0, isBad ? 'rgba(255,148,144,0.92)' : 'rgba(136,246,164,0.92)');
+        topG.addColorStop(1, isBad ? 'rgba(218,56,52,0.88)' : 'rgba(42,158,68,0.88)');
         ctx.fillStyle = topG;
-        ctx.beginPath();
-        ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y);
-        ctx.lineTo(topF.x, topF.y); ctx.lineTo(topL.x, topL.y);
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y); ctx.lineTo(topF.x, topF.y); ctx.lineTo(topL.x, topL.y); ctx.closePath(); ctx.fill();
 
-        const coreG = ctx.createRadialGradient(0, 0, 1, 0, 0, sz * 0.65);
-        coreG.addColorStop(0, 'rgba(255,255,255,0.62)');
-        coreG.addColorStop(0.5, `rgba(${hiRgb},0.22)`);
-        coreG.addColorStop(1, `rgba(${glowRgb},0)`);
-        ctx.fillStyle = coreG;
-        ctx.beginPath(); ctx.arc(0, 0, sz * 0.65, 0, Math.PI * 2); ctx.fill();
-
-        ctx.strokeStyle = `rgba(${hiRgb},0.88)`;
-        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = `rgba(${hiRgb},0.80)`; ctx.lineWidth = 1.15;
         ctx.beginPath();
         ctx.moveTo(topC.x, topC.y); ctx.lineTo(topR.x, topR.y); ctx.lineTo(botR.x, botR.y);
         ctx.lineTo(botF.x, botF.y); ctx.lineTo(botL.x, botL.y); ctx.lineTo(topL.x, topL.y); ctx.closePath();
@@ -1798,30 +1872,19 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         ctx.moveTo(topF.x, topF.y); ctx.lineTo(botF.x, botF.y);
         ctx.stroke();
 
-        ctx.font = `700 ${Math.max(8, Math.round(sz * 0.44))}px "JetBrains Mono", monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        const tw = ctx.measureText(label).width + 8;
-        const th = Math.max(12, sz * 0.62);
-        ctx.fillStyle = isBad ? 'rgba(92, 10, 14, 0.88)' : 'rgba(5, 18, 10, 0.86)';
-        ctx.strokeStyle = `rgba(${hiRgb}, 0.9)`;
-        ctx.lineWidth = 1;
-        ctx.fillRect(-tw * 0.5, -h * 0.52 - th * 0.5, tw, th);
-        ctx.strokeRect(-tw * 0.5, -h * 0.52 - th * 0.5, tw, th);
-        ctx.fillStyle = isBad ? '#FFFFFF' : '#B7FFCA';
-        ctx.fillText(label, 0, -h * 0.52 + 0.5);
-
+        ctx.font = `700 ${Math.max(8, Math.round(sz * 0.42))}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = isBad ? '#FFFFFF' : '#E8FFEF';
+        ctx.fillText(label, 0, -h * 0.50 + 0.5);
         ctx.restore();
       }
 
-      // Draw kinetic vault locking wheel reticle & sliding mechanical titanium door
       function drawVaultMechanism(ctx, rect, isLight, ok, enteringCubes) {
         const theme = isLight ? 'light' : 'dark';
         const openImg = OPEN_PLATES[theme];
         const closedImg = PLATES[`${theme}-200`];
         const openVal = easeInOutCubic(vault.open);
 
-        // 1. Exterior emerald light spill onto the right platform deck as the vault opens
         if (ok && openVal > 0.01) {
           const spillP = n2px(0.808, 0.478, rect);
           ctx.save();
@@ -1830,22 +1893,16 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           spG.addColorStop(0.55, `rgba(63,185,80,${(openVal * (isLight ? 0.09 : 0.14)).toFixed(2)})`);
           spG.addColorStop(1, 'rgba(63,185,80,0)');
           ctx.fillStyle = spG;
-          ctx.beginPath();
-          ctx.ellipse(spillP.x, spillP.y, rect.rw * 0.092, rect.rh * 0.068, 0.34, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.ellipse(spillP.x, spillP.y, rect.rw * 0.092, rect.rh * 0.068, 0.34, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
-        // 2. Real open chamber + entering green proof cube + sliding photorealistic titanium door
         if (ok && (openVal > 0.002 || vault.state !== 'closed') && openImg && openImg.complete && openImg.naturalWidth > 0) {
           ctx.save();
           const { p0, p1, p2, p3 } = buildVaultPolyPath(ctx, rect, 0);
           ctx.clip();
-
-          // Reveal the pixel-locked open vault interior chamber
           ctx.drawImage(openImg, rect.ox, rect.oy, rect.rw, rect.rh);
 
-          // Interior emerald chamber glow pulsing when proof enters
           if (vault.interiorFlash > 0.02 || openVal > 0.1) {
             const chP = n2px(LANDMARKS.vaultChamber.x, LANDMARKS.vaultChamber.y, rect);
             const chG = ctx.createRadialGradient(chP.x, chP.y, 2, chP.x, chP.y, rect.rw * 0.065);
@@ -1857,7 +1914,6 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
             ctx.fillRect(p0.x - 10, p0.y - 10, (p1.x - p0.x) + 20, (p2.y - p0.y) + 20);
           }
 
-          // Render any entering 200 proof cubes INSIDE the open chamber clip mask!
           const baseSz = Math.max(15, rect.rw * 0.0235);
           for (let i = 0; i < enteringCubes.length; i++) {
             const c = enteringCubes[i];
@@ -1865,79 +1921,55 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
             drawIsoCube(ctx, cubeP.x, cubeP.y, baseSz * c.scale, false, c.displayLabel, c.rot, c.enterAlpha, c.squash, isLight, false);
           }
 
-          // Sliding photorealistic closed titanium door leaf lifting smoothly upward into vault frame
           if (openVal < 0.998 && closedImg && closedImg.complete && closedImg.naturalWidth > 0) {
             const slidePx = openVal * LANDMARKS.vaultDoorSlideH * rect.rh;
-            // Soft shadow cast by the sliding armored door bottom edge onto the chamber below
             if (openVal > 0.02) {
               ctx.save();
               ctx.fillStyle = `rgba(0,0,0,${(0.45 * (1 - openVal * 0.5)).toFixed(2)})`;
               ctx.beginPath();
-              ctx.moveTo(p3.x, p3.y - slidePx);
-              ctx.lineTo(p2.x, p2.y - slidePx);
-              ctx.lineTo(p2.x, p2.y - slidePx + 14);
-              ctx.lineTo(p3.x, p3.y - slidePx + 14);
-              ctx.closePath();
-              ctx.fill();
-              ctx.restore();
+              ctx.moveTo(p3.x, p3.y - slidePx); ctx.lineTo(p2.x, p2.y - slidePx);
+              ctx.lineTo(p2.x, p2.y - slidePx + 14); ctx.lineTo(p3.x, p3.y - slidePx + 14);
+              ctx.closePath(); ctx.fill(); ctx.restore();
             }
 
-            // Clip the sliding door itself to above its lifted bottom edge
             ctx.save();
             ctx.beginPath();
-            ctx.moveTo(p0.x, p0.y - 4);
-            ctx.lineTo(p1.x, p1.y - 4);
-            ctx.lineTo(p2.x, p2.y - slidePx);
-            ctx.lineTo(p3.x, p3.y - slidePx);
-            ctx.closePath();
-            ctx.clip();
+            ctx.moveTo(p0.x, p0.y - 4); ctx.lineTo(p1.x, p1.y - 4);
+            ctx.lineTo(p2.x, p2.y - slidePx); ctx.lineTo(p3.x, p3.y - slidePx);
+            ctx.closePath(); ctx.clip();
             ctx.drawImage(closedImg, rect.ox, rect.oy - slidePx, rect.rw, rect.rh);
             ctx.restore();
 
-            // Crisp machined copper-steel bottom bevel edge on the moving door leaf
             if (openVal > 0.015) {
-              ctx.strokeStyle = isLight ? 'rgba(224,108,62,0.85)' : 'rgba(255,180,140,0.85)';
+              ctx.strokeStyle = isLight ? 'rgba(192,74,31,0.85)' : 'rgba(255,180,140,0.85)';
               ctx.lineWidth = Math.max(1.6, rect.rw * 0.0022);
-              ctx.beginPath();
-              ctx.moveTo(p3.x, p3.y - slidePx);
-              ctx.lineTo(p2.x, p2.y - slidePx);
-              ctx.stroke();
+              ctx.beginPath(); ctx.moveTo(p3.x, p3.y - slidePx); ctx.lineTo(p2.x, p2.y - slidePx); ctx.stroke();
             }
           }
           ctx.restore();
 
-          // Subtle glowing emerald frame outline along the beveled vault opening while open
           if (openVal > 0.05) {
-            ctx.save();
-            buildVaultPolyPath(ctx, rect, 0);
+            ctx.save(); buildVaultPolyPath(ctx, rect, 0);
             ctx.strokeStyle = `rgba(88,245,120,${(openVal * 0.42 + vault.interiorFlash * 0.45).toFixed(2)})`;
-            ctx.lineWidth = Math.max(1.2, rect.rw * 0.0016);
-            ctx.stroke();
-            ctx.restore();
+            ctx.lineWidth = Math.max(1.2, rect.rw * 0.0016); ctx.stroke(); ctx.restore();
           }
         }
 
-        // 3. Rotating mechanical lock handwheel overlay during unlock / relock / hover
         const wheelActive = vault.state === 'unlocking' || vault.lockSealFlash > 0.04 || (vaultHover && vault.state === 'closed');
         if (ok && wheelActive && openVal < 0.25) {
           const slidePx = openVal * LANDMARKS.vaultDoorSlideH * rect.rh;
           const wp = n2px(LANDMARKS.vaultWheel.x, LANDMARKS.vaultWheel.y, rect);
           const wrx = LANDMARKS.vaultWheel.rx * rect.rw;
-          const wry = LANDMARKS.vaultWheel.ry * rect.rh;
           const isUnlock = vault.state === 'unlocking';
           const colRgb = isUnlock ? '88,245,120' : '224,108,62';
           const alpha = isUnlock ? 0.92 : Math.max(vault.lockSealFlash * 0.85, vaultHover ? 0.55 : 0);
 
-          ctx.save();
-          ctx.translate(wp.x, wp.y - slidePx);
-          ctx.scale(0.84, 1.0);
-          ctx.rotate(-0.18 + vault.wheelAngle);
+          ctx.save(); ctx.translate(wp.x, wp.y - slidePx); ctx.scale(0.84, 1.0); ctx.rotate(-0.18 + vault.wheelAngle);
           const baseW = Math.max(1.8, rect.rw * 0.0022);
           for (let pass = 0; pass < 2; pass++) {
             ctx.strokeStyle = `rgba(${colRgb},${(pass === 0 ? alpha * 0.28 : alpha).toFixed(2)})`;
             ctx.lineWidth = pass === 0 ? baseW * 3.0 : baseW;
-            ctx.beginPath();
-            ctx.arc(0, 0, wrx, 0, Math.PI * 2);
+            ctx.beginPath(); ctx.arc(0, 0, wrx, 0, Math.PI * 2);
             for (let s = 0; s < 4; s++) {
               const a = (s * Math.PI) * 0.5;
               ctx.moveTo(Math.cos(a) * wrx * 0.22, Math.sin(a) * wrx * 0.22);
@@ -1949,7 +1981,42 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         }
       }
 
-      // Render ambient + reactive FX over the pixel-locked CGI plates at 60fps
+      function drawLaserCurtain(ctx, rect, isLight, ok, t) {
+        const c = ok ? LANDMARKS.curtain200 : (isLight ? LANDMARKS.curtain403Light : LANDMARKS.curtain403Dark);
+        const lRgb = ok ? '88,245,120' : '255,82,76';
+        const lHi = ok ? '200,255,214' : '255,205,200';
+        const pT0 = n2px(c.x0, c.yTop0, rect), pB0 = n2px(c.x0, c.yBot0, rect);
+        const pT1 = n2px(c.x1, c.yTop1, rect), pB1 = n2px(c.x1, c.yBot1, rect);
+
+        ctx.save();
+        const scanF = (t * (ok ? 0.55 : 0.95)) % 1;
+        const sx0 = pT0.x + (pB0.x - pT0.x) * scanF, sy0 = pT0.y + (pB0.y - pT0.y) * scanF;
+        const sx1 = pT1.x + (pB1.x - pT1.x) * scanF, sy1 = pT1.y + (pB1.y - pT1.y) * scanF;
+
+        const lwL = Math.max(2, rect.rw * 0.0028);
+        ctx.strokeStyle = `rgba(${lRgb},${(0.18 + laserSweep * 0.34).toFixed(2)})`;
+        ctx.lineWidth = lwL * 3.4;
+        ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
+        ctx.strokeStyle = `rgba(${lHi},${(0.38 + laserSweep * 0.60).toFixed(2)})`;
+        ctx.lineWidth = lwL;
+        ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
+
+        if (laserSweep > 0.03) {
+          ctx.beginPath();
+          ctx.moveTo(pT0.x, pT0.y); ctx.lineTo(pT1.x, pT1.y); ctx.lineTo(pB1.x, pB1.y); ctx.lineTo(pB0.x, pB0.y);
+          ctx.closePath();
+          const sg = ctx.createLinearGradient(pT0.x, pT0.y, pB0.x, pB0.y);
+          sg.addColorStop(0, `rgba(${lRgb},${(laserSweep * 0.14).toFixed(2)})`);
+          sg.addColorStop(0.5, `rgba(${lHi},${(laserSweep * 0.42).toFixed(2)})`);
+          sg.addColorStop(1, `rgba(${lRgb},${(laserSweep * 0.26).toFixed(2)})`);
+          ctx.fillStyle = sg; ctx.fill();
+          ctx.strokeStyle = `rgba(${lHi},${(laserSweep * 0.92).toFixed(2)})`;
+          ctx.lineWidth = Math.max(2.4, rect.rw * 0.0036);
+          ctx.beginPath(); ctx.moveTo(pB0.x, pB0.y); ctx.lineTo(pB1.x, pB1.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       function stepSim(now) {
         const dt = lastStepNow ? Math.min(0.05, Math.max(0.001, (now - lastStepNow) * 0.001)) : 0.016;
         lastStepNow = now;
@@ -1958,7 +2025,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         const isLight = themeCache.light;
         const rect = getPlateRect();
 
-        // Update Agent & Vault DOM labels ONLY when text/class actually changes
+        // Update Agent pill + top-rail status badges ONLY on state transition
         const activeAgentCube = cubes.find((c) => c.state === 'agent_hold' || c.state === 'agent_forge');
         const nextAgentTxt = activeAgentCube
           ? (ok
@@ -1969,74 +2036,57 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         if (nextAgentTxt !== lastAgentTxt) { lblAgent.textContent = nextAgentTxt; lastAgentTxt = nextAgentTxt; }
         if (nextAgentCls !== lastAgentCls) { lblAgent.className = nextAgentCls; lastAgentCls = nextAgentCls; }
 
-        let nextVaultTxt = 'PROD VAULT · SEALED', nextVaultCls = 'sim-tag';
-        if (!ok) {
-          nextVaultTxt = 'PROD VAULT · LOCKED';
-        } else if (vault.state === 'unlocking') {
-          nextVaultTxt = 'PROD VAULT · UNLOCKING'; nextVaultCls = 'sim-tag allow';
-        } else if (vault.state === 'opening' || vault.state === 'open') {
-          nextVaultTxt = 'PROD VAULT · OPEN'; nextVaultCls = 'sim-tag is-open';
-        } else if (vault.state === 'closing') {
-          nextVaultTxt = 'PROD VAULT · RELOCKING'; nextVaultCls = 'sim-tag rust';
-        }
-        if (nextVaultTxt !== lastVaultTxt) { lblVault.textContent = nextVaultTxt; lastVaultTxt = nextVaultTxt; }
-        if (nextVaultCls !== lastVaultCls) { lblVault.className = nextVaultCls; lastVaultCls = nextVaultCls; }
+        const nextRailAgentTxt = activeAgentCube ? (ok ? 'FORWARDING' : 'TAMPERING') : (ok ? 'CARRIER ONLY' : '0 AUTHORITY');
+        const nextRailAgentCls = 'rail-state ' + (!ok ? 'deny' : (activeAgentCube ? 'rust' : ''));
+        if (nextRailAgentTxt !== lastRailAgentTxt) { railAgentState.textContent = nextRailAgentTxt; lastRailAgentTxt = nextRailAgentTxt; }
+        if (nextRailAgentCls !== lastRailAgentCls) { railAgentState.className = nextRailAgentCls; lastRailAgentCls = nextRailAgentCls; }
 
-        // Smooth 2.5D pointer parallax + micro-screen shake (skip style writes when resting)
+        let nextVaultTxt = 'PROD VAULT · SEALED', nextVaultCls = 'rail-state';
+        if (!ok) {
+          nextVaultTxt = 'PROD VAULT · LOCKED'; nextVaultCls = 'rail-state deny';
+        } else if (vault.state === 'unlocking') {
+          nextVaultTxt = 'PROD VAULT · UNLOCKING'; nextVaultCls = 'rail-state allow';
+        } else if (vault.state === 'opening' || vault.state === 'open') {
+          nextVaultTxt = 'PROD VAULT · OPEN'; nextVaultCls = 'rail-state allow';
+        } else if (vault.state === 'closing') {
+          nextVaultTxt = 'PROD VAULT · RELOCKING'; nextVaultCls = 'rail-state rust';
+        }
+        if (nextVaultTxt !== lastVaultTxt) { railVaultState.textContent = nextVaultTxt; lastVaultTxt = nextVaultTxt; }
+        if (nextVaultCls !== lastVaultCls) { railVaultState.className = nextVaultCls; lastVaultCls = nextVaultCls; }
+
+        // Smooth 2.5D pointer parallax + micro-screen shake
         const dpx = targetParX - parX, dpy = targetParY - parY;
-        parX += dpx * 0.075;
-        parY += dpy * 0.075;
-        camShake *= 0.82;
+        parX += dpx * 0.075; parY += dpy * 0.075; camShake *= 0.82;
         if (!reduced && (Math.abs(dpx) > 0.002 || Math.abs(dpy) > 0.002 || camShake > 0.04)) {
           const shX = camShake > 0.15 ? (Math.random() - 0.5) * camShake * 11 : 0;
           const shY = camShake > 0.15 ? (Math.random() - 0.5) * camShake * 8 : 0;
-          const tx = (-parX * 9 + shX).toFixed(2);
-          const ty = (-parY * 6 + shY).toFixed(2);
-          const rx = (parY * 1.35).toFixed(2);
-          const ry = (-parX * 1.65).toFixed(2);
-          stageRig.style.transform = `scale(1.032) translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg)`;
+          stageRig.style.transform = `scale(1.032) translate3d(${(-parX * 9 + shX).toFixed(2)}px, ${(-parY * 6 + shY).toFixed(2)}px, 0) rotateX(${(parY * 1.35).toFixed(2)}deg) rotateY(${(-parX * 1.65).toFixed(2)}deg)`;
         }
 
         // Advance Vault Mechanical State Machine
-        vault.interiorFlash *= 0.92;
-        vault.lockSealFlash *= 0.92;
+        vault.interiorFlash *= 0.92; vault.lockSealFlash *= 0.92;
         const hasApproachingOk = ok && cubes.some((c) => c.ok && ((c.state === 'glide' && c.u >= 0.62) || c.state === 'entering'));
         if (ok) {
           if (vault.state === 'closed' && hasApproachingOk) {
-            vault.state = 'unlocking';
-            vault.unlockP = 0;
+            vault.state = 'unlocking'; vault.unlockP = 0;
             spawnRing(LANDMARKS.vaultWheel.x, LANDMARKS.vaultWheel.y, '63,185,80', 0.045, 1.15, 0.045);
           } else if (vault.state === 'unlocking') {
             vault.unlockP += dt / 0.22;
             vault.wheelAngle = easeInOutCubic(vault.unlockP) * (Math.PI * 0.67);
-            if (vault.unlockP >= 1) {
-              vault.state = 'opening';
-            }
+            if (vault.unlockP >= 1) vault.state = 'opening';
           } else if (vault.state === 'opening') {
             vault.open = Math.min(1, vault.open + dt / 0.34);
-            if (vault.open >= 1) {
-              vault.state = 'open';
-              vault.holdTimer = 0.30;
-            }
+            if (vault.open >= 1) { vault.state = 'open'; vault.holdTimer = 0.30; }
           } else if (vault.state === 'open') {
-            if (hasApproachingOk) {
-              vault.holdTimer = 0.28;
-            } else {
-              vault.holdTimer -= dt;
-              if (vault.holdTimer <= 0) {
-                vault.state = 'closing';
-              }
-            }
+            if (hasApproachingOk) vault.holdTimer = 0.28;
+            else { vault.holdTimer -= dt; if (vault.holdTimer <= 0) vault.state = 'closing'; }
           } else if (vault.state === 'closing') {
-            if (hasApproachingOk) {
-              vault.state = 'opening';
-            } else {
+            if (hasApproachingOk) vault.state = 'opening';
+            else {
               vault.open = Math.max(0, vault.open - dt / 0.42);
               vault.wheelAngle = vault.open * (Math.PI * 0.67);
               if (vault.open <= 0) {
-                vault.state = 'closed';
-                vault.wheelAngle = 0;
-                vault.lockSealFlash = 1.0;
+                vault.state = 'closed'; vault.wheelAngle = 0; vault.lockSealFlash = 1.0;
                 spawnRing(LANDMARKS.vaultWheel.x, LANDMARKS.vaultWheel.y, '224,108,62', 0.042, 1.15, 0.042);
               }
             }
@@ -2045,8 +2095,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
 
         bCtx.clearRect(0, 0, bW, bH);
 
-        // --- A. AMBIENT LIVING MICRO-FX ---
-        // 1. Blinking green LEDs on CI Server Rack (zero per-frame gradient allocations)
+        // 1. Blinking green LEDs on CI Server Rack
         const ledRad = Math.max(1.8, rect.rw * 0.0038);
         for (let i = 0; i < LANDMARKS.rackLeds.length; i++) {
           const led = LANDMARKS.rackLeds[i];
@@ -2058,7 +2107,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           bCtx.beginPath(); bCtx.arc(p.x, p.y, ledRad * 0.82, 0, Math.PI * 2); bCtx.fill();
         }
 
-        // 2. Breathing emerald halo on Touch ID scanner pad (double-stroke glow, zero shadowBlur)
+        // 2. Breathing emerald halo on Touch ID pad
         {
           const tp = n2px(LANDMARKS.touchId.x, LANDMARKS.touchId.y, rect);
           const breath = 0.5 + 0.5 * Math.sin(t * 2.4);
@@ -2066,20 +2115,16 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           const ry = LANDMARKS.touchId.ry * rect.rh * (0.98 + breath * 0.06);
           const lw = Math.max(1.5, rect.rw * 0.0022);
           bCtx.strokeStyle = `rgba(63,185,80,${(0.14 + breath * 0.16).toFixed(2)})`;
-          bCtx.lineWidth = lw * 3.2;
-          bCtx.beginPath(); bCtx.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.lineWidth = lw * 3.2; bCtx.beginPath(); bCtx.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2); bCtx.stroke();
           bCtx.strokeStyle = `rgba(118,250,152,${(0.26 + breath * 0.34).toFixed(2)})`;
-          bCtx.lineWidth = lw;
-          bCtx.beginPath(); bCtx.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2); bCtx.stroke();
+          bCtx.lineWidth = lw; bCtx.beginPath(); bCtx.ellipse(tp.x, tp.y, rx, ry, 0, 0, Math.PI * 2); bCtx.stroke();
         }
 
-        // 3. KINETIC UNTRUSTED AI AGENT GIMBAL, PIT MOTES & LIVE HAND-OFF BEAMS
+        // 3. Kinetic Untrusted AI Agent gimbal & hand-off beams
         {
-          agentFlare *= 0.91;
-          agentSpinBoost *= 0.93;
+          agentFlare *= 0.91; agentSpinBoost *= 0.93;
           const gp = n2px(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, rect);
-          const grx = LANDMARKS.gimbal.rx * rect.rw;
-          const gry = LANDMARKS.gimbal.ry * rect.rh;
+          const grx = LANDMARKS.gimbal.rx * rect.rw, gry = LANDMARKS.gimbal.ry * rect.rh;
           const isHolding = Boolean(activeAgentCube);
           const aRgb = !ok ? '248,81,73' : (isHolding ? '240,148,86' : '224,108,62');
           const hiRgb = !ok ? '255,168,162' : '255,212,175';
@@ -2087,97 +2132,60 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           const spinRate = (!ok ? 2.4 : 1.15) + agentSpinBoost * 3.2 + (isHolding ? 2.6 : 0) + (agentHover ? 1.0 : 0);
 
           bCtx.save();
-          // Subtle recessed pit floor reflection + rising energy motes
           const pitP = n2px(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y + 0.088, rect);
           const pitG = bCtx.createRadialGradient(pitP.x, pitP.y, 1, pitP.x, pitP.y, grx * 1.15);
           pitG.addColorStop(0, `rgba(${aRgb},${(energy * 0.34).toFixed(2)})`);
           pitG.addColorStop(1, `rgba(${aRgb},0)`);
           bCtx.fillStyle = pitG;
-          bCtx.beginPath();
-          bCtx.ellipse(pitP.x, pitP.y, grx * 1.15, gry * 0.52, 0, 0, Math.PI * 2);
-          bCtx.fill();
+          bCtx.beginPath(); bCtx.ellipse(pitP.x, pitP.y, grx * 1.15, gry * 0.52, 0, 0, Math.PI * 2); bCtx.fill();
 
           for (let m = 0; m < pitMotes.length; m++) {
             const mt = pitMotes[m];
             const prog = (mt.yOff + t * mt.spd * 0.055) % 0.075;
-            const mxP = LANDMARKS.gimbal.x + Math.cos(mt.ang + t * 0.9) * mt.r;
-            const myP = LANDMARKS.gimbal.y + 0.082 - prog;
-            const mp = n2px(mxP, myP, rect);
+            const mp = n2px(LANDMARKS.gimbal.x + Math.cos(mt.ang + t * 0.9) * mt.r, LANDMARKS.gimbal.y + 0.082 - prog, rect);
             const fade = Math.sin((prog / 0.075) * Math.PI);
             bCtx.fillStyle = `rgba(${hiRgb},${(fade * energy * 0.65).toFixed(2)})`;
-            bCtx.beginPath();
-            bCtx.arc(mp.x, mp.y, Math.max(1.2, rect.rw * 0.0016), 0, Math.PI * 2);
-            bCtx.fill();
+            bCtx.beginPath(); bCtx.arc(mp.x, mp.y, Math.max(1.2, rect.rw * 0.0016), 0, Math.PI * 2); bCtx.fill();
           }
 
-          // Core energy aura pulsing over the crimson icosahedron
           const cg = bCtx.createRadialGradient(gp.x, gp.y, 1, gp.x, gp.y, grx * (0.95 + agentFlare * 0.5));
           cg.addColorStop(0, `rgba(${aRgb},${(energy * 0.44).toFixed(2)})`);
           cg.addColorStop(0.55, `rgba(${aRgb},${(energy * 0.14).toFixed(2)})`);
           cg.addColorStop(1, `rgba(${aRgb},0)`);
-          bCtx.fillStyle = cg;
-          bCtx.beginPath(); bCtx.arc(gp.x, gp.y, grx * (0.95 + agentFlare * 0.5), 0, Math.PI * 2); bCtx.fill();
+          bCtx.fillStyle = cg; bCtx.beginPath(); bCtx.arc(gp.x, gp.y, grx * (0.95 + agentFlare * 0.5), 0, Math.PI * 2); bCtx.fill();
 
-          // Outer & inner counter-rotating kinetic gyroscope arcs (double-stroke glow, zero shadowBlur)
-          const ang1 = t * spinRate;
-          const ang2 = -t * (spinRate * 1.35);
+          const ang1 = t * spinRate, ang2 = -t * (spinRate * 1.35);
           const lwG = Math.max(1.5, rect.rw * 0.0020);
-          bCtx.strokeStyle = `rgba(${aRgb},${Math.min(0.40, energy * 0.34).toFixed(2)})`;
-          bCtx.lineWidth = lwG * 3.0;
-          for (let k = 0; k < 2; k++) {
-            const st = ang1 + k * Math.PI;
-            bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.96, gry * 0.96, -0.22, st, st + 1.05); bCtx.stroke();
-          }
-          bCtx.strokeStyle = `rgba(${hiRgb},${Math.min(0.95, energy * 0.82).toFixed(2)})`;
-          bCtx.lineWidth = lwG;
-          for (let k = 0; k < 2; k++) {
-            const st = ang1 + k * Math.PI;
-            bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.96, gry * 0.96, -0.22, st, st + 1.05); bCtx.stroke();
-          }
-          // Inner tilted orbital scanner ring
-          bCtx.strokeStyle = `rgba(${aRgb},${Math.min(0.85, energy * 0.68).toFixed(2)})`;
-          bCtx.lineWidth = Math.max(1.2, rect.rw * 0.0014);
-          bCtx.beginPath();
-          bCtx.ellipse(gp.x, gp.y, grx * 0.72, gry * 0.34, 0.36 + Math.sin(t * 1.2) * 0.14, ang2, ang2 + Math.PI * 1.35);
-          bCtx.stroke();
+          bCtx.strokeStyle = `rgba(${aRgb},${Math.min(0.40, energy * 0.34).toFixed(2)})`; bCtx.lineWidth = lwG * 3.0;
+          for (let k = 0; k < 2; k++) { const st = ang1 + k * Math.PI; bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.96, gry * 0.96, -0.22, st, st + 1.05); bCtx.stroke(); }
+          bCtx.strokeStyle = `rgba(${hiRgb},${Math.min(0.95, energy * 0.82).toFixed(2)})`; bCtx.lineWidth = lwG;
+          for (let k = 0; k < 2; k++) { const st = ang1 + k * Math.PI; bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.96, gry * 0.96, -0.22, st, st + 1.05); bCtx.stroke(); }
+          bCtx.strokeStyle = `rgba(${aRgb},${Math.min(0.85, energy * 0.68).toFixed(2)})`; bCtx.lineWidth = Math.max(1.2, rect.rw * 0.0014);
+          bCtx.beginPath(); bCtx.ellipse(gp.x, gp.y, grx * 0.72, gry * 0.34, 0.36 + Math.sin(t * 1.2) * 0.14, ang2, ang2 + Math.PI * 1.35); bCtx.stroke();
 
-          // Live optical tractor/handling beams connecting Agent core to the suspended cube during hand-off!
           if (activeAgentCube) {
             const cp = n2px(activeAgentCube.nx, activeAgentCube.ny - activeAgentCube.hop - 0.018, rect);
             const beamRgb = ok ? '240,156,92' : '248,81,73';
             const beamHi = ok ? '168,255,188' : '255,175,170';
-            bCtx.strokeStyle = `rgba(${beamRgb},0.72)`;
-            bCtx.lineWidth = Math.max(1.6, rect.rw * 0.0022);
+            bCtx.strokeStyle = `rgba(${beamRgb},0.72)`; bCtx.lineWidth = Math.max(1.6, rect.rw * 0.0022);
             bCtx.beginPath();
-            bCtx.moveTo(gp.x - grx * 0.28, gp.y + gry * 0.12);
-            bCtx.lineTo(cp.x - 10, cp.y);
-            bCtx.moveTo(gp.x + grx * 0.28, gp.y + gry * 0.12);
-            bCtx.lineTo(cp.x + 10, cp.y);
+            bCtx.moveTo(gp.x - grx * 0.28, gp.y + gry * 0.12); bCtx.lineTo(cp.x - 10, cp.y);
+            bCtx.moveTo(gp.x + grx * 0.28, gp.y + gry * 0.12); bCtx.lineTo(cp.x + 10, cp.y);
             bCtx.stroke();
 
-            // Soft volumetric tractor cone between gimbal & proof cube
             const coneG = bCtx.createLinearGradient(gp.x, gp.y, cp.x, cp.y);
-            coneG.addColorStop(0, `rgba(${beamRgb},0.34)`);
-            coneG.addColorStop(1, `rgba(${beamHi},0.10)`);
+            coneG.addColorStop(0, `rgba(${beamRgb},0.34)`); coneG.addColorStop(1, `rgba(${beamHi},0.10)`);
             bCtx.fillStyle = coneG;
             bCtx.beginPath();
-            bCtx.moveTo(gp.x - grx * 0.22, gp.y + gry * 0.12);
-            bCtx.lineTo(gp.x + grx * 0.22, gp.y + gry * 0.12);
-            bCtx.lineTo(cp.x + 16, cp.y + 4);
-            bCtx.lineTo(cp.x - 16, cp.y + 4);
-            bCtx.closePath();
-            bCtx.fill();
+            bCtx.moveTo(gp.x - grx * 0.22, gp.y + gry * 0.12); bCtx.lineTo(gp.x + grx * 0.22, gp.y + gry * 0.12);
+            bCtx.lineTo(cp.x + 16, cp.y + 4); bCtx.lineTo(cp.x - 16, cp.y + 4); ctxClose(bCtx);
 
-            // Cryptographic seal-intact hexagonal verification ring on Valid Proof 200
             if (ok && activeAgentCube.state === 'agent_hold') {
               const sealR = Math.max(18, rect.rw * 0.029) * (0.92 + Math.sin(activeAgentCube.holdT * Math.PI) * 0.24);
-              bCtx.strokeStyle = 'rgba(126,255,160,0.88)';
-              bCtx.lineWidth = 1.6;
-              bCtx.beginPath();
+              bCtx.strokeStyle = 'rgba(126,255,160,0.88)'; bCtx.lineWidth = 1.6; bCtx.beginPath();
               for (let h = 0; h <= 6; h++) {
                 const a = (h / 6) * Math.PI * 2 + t * 1.4;
-                const hx = cp.x + Math.cos(a) * sealR;
-                const hy = cp.y + Math.sin(a) * sealR * 0.72;
+                const hx = cp.x + Math.cos(a) * sealR, hy = cp.y + Math.sin(a) * sealR * 0.72;
                 if (h === 0) bCtx.moveTo(hx, hy); else bCtx.lineTo(hx, hy);
               }
               bCtx.stroke();
@@ -2186,312 +2194,192 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
           bCtx.restore();
         }
 
-        // 4. Shimmering vertical scan pulses on the Laser Curtain + 200 OK full sweep flash
-        {
-          laserSweep *= 0.91;
-          const c = ok
-            ? LANDMARKS.curtain200
-            : (isLight ? LANDMARKS.curtain403Light : LANDMARKS.curtain403Dark);
-          const lRgb = ok ? '88,245,120' : '255,82,76';
-          const lHi = ok ? '200,255,214' : '255,205,200';
-          const pT0 = n2px(c.x0, c.yTop0, rect), pB0 = n2px(c.x0, c.yBot0, rect);
-          const pT1 = n2px(c.x1, c.yTop1, rect), pB1 = n2px(c.x1, c.yBot1, rect);
+        laserSweep *= 0.91;
 
-          bCtx.save();
-          const scanF = (t * (ok ? 0.55 : 0.95)) % 1;
-          const sx0 = pT0.x + (pB0.x - pT0.x) * scanF;
-          const sy0 = pT0.y + (pB0.y - pT0.y) * scanF;
-          const sx1 = pT1.x + (pB1.x - pT1.x) * scanF;
-          const sy1 = pT1.y + (pB1.y - pT1.y) * scanF;
-
-          const lwL = Math.max(2, rect.rw * 0.0028);
-          bCtx.strokeStyle = `rgba(${lRgb},${(0.18 + laserSweep * 0.34).toFixed(2)})`;
-          bCtx.lineWidth = lwL * 3.4;
-          bCtx.beginPath(); bCtx.moveTo(sx0, sy0); bCtx.lineTo(sx1, sy1); bCtx.stroke();
-          bCtx.strokeStyle = `rgba(${lHi},${(0.38 + laserSweep * 0.60).toFixed(2)})`;
-          bCtx.lineWidth = lwL;
-          bCtx.beginPath(); bCtx.moveTo(sx0, sy0); bCtx.lineTo(sx1, sy1); bCtx.stroke();
-
-          if (laserSweep > 0.03) {
-            bCtx.beginPath();
-            bCtx.moveTo(pT0.x, pT0.y); bCtx.lineTo(pT1.x, pT1.y);
-            bCtx.lineTo(pB1.x, pB1.y); bCtx.lineTo(pB0.x, pB0.y);
-            bCtx.closePath();
-            const sg = bCtx.createLinearGradient(pT0.x, pT0.y, pB0.x, pB0.y);
-            sg.addColorStop(0, `rgba(${lRgb},${(laserSweep * 0.14).toFixed(2)})`);
-            sg.addColorStop(0.5, `rgba(${lHi},${(laserSweep * 0.44).toFixed(2)})`);
-            sg.addColorStop(1, `rgba(${lRgb},${(laserSweep * 0.28).toFixed(2)})`);
-            bCtx.fillStyle = sg;
-            bCtx.fill();
-
-            bCtx.strokeStyle = `rgba(${lHi},${(laserSweep * 0.95).toFixed(2)})`;
-            bCtx.lineWidth = Math.max(2.5, rect.rw * 0.0038);
-            bCtx.beginPath(); bCtx.moveTo(pB0.x, pB0.y); bCtx.lineTo(pB1.x, pB1.y); bCtx.stroke();
-          }
-          bCtx.restore();
-        }
-
-        // --- B. PROOF CUBE SIMULATION, AGENT INTERACTION & VAULT ENTRY PHYSICS ---
+        // Proof cube physics
         const canSpawn = !reduced && cubes.length === 0 && (vault.state === 'closed' || (vault.state === 'closing' && vault.open < 0.22));
         if (canSpawn) spawnCube();
 
         const impactX = isLight ? LANDMARKS.curtain403Light.impactX : LANDMARKS.curtain403Dark.impactX;
         const cubeSz = Math.max(15, rect.rw * 0.0235);
-        const enteringCubes = [];
-        const exteriorCubes = [];
+        const enteringCubes = [], beforeCurtain = [], afterCurtain = [];
 
         for (let i = cubes.length - 1; i >= 0; i--) {
           const c = cubes[i];
           c.squash *= 0.84;
 
           if (c.state === 'agent_forge') {
-            // Agent synthesizes a forged FAKE or replayed USED proof directly from its gimbal
             c.holdT += dt / 0.38;
-            const ep = easeInOutCubic(c.holdT);
-            const pos = sampleTrack(0.44);
+            const ep = easeInOutCubic(c.holdT), pos = sampleTrack(0.44);
             c.nx = LANDMARKS.gimbal.x + (pos.x - LANDMARKS.gimbal.x) * ep;
             c.ny = LANDMARKS.gimbal.y + (pos.y - LANDMARKS.gimbal.y) * ep;
-            c.hop = 0.028 * (1 - ep);
-            c.scale = 0.35 + 0.65 * ep;
+            c.hop = 0.028 * (1 - ep); c.scale = 0.35 + 0.65 * ep;
             if (c.holdT >= 1) {
-              c.state = 'glide';
-              c.scale = 1.0;
-              c.squash = 0.26;
-              agentSpinBoost = 1.0;
+              c.state = 'glide'; c.scale = 1.0; c.squash = 0.26; agentSpinBoost = 1.0;
               spawnRing(c.nx, c.ny, curSc === 'replay' ? '210,153,34' : '248,81,73', 0.062, 0.62, 0.036);
               spawnSparks(c.nx, c.ny - 0.01, '255,120,112', 8, 1);
             }
-            exteriorCubes.push(c);
+            beforeCurtain.push(c);
           } else if (c.state === 'agent_hold') {
-            // Kinetic Agent hand-off pause: catch -> inspect/tamper -> propel forward!
             c.holdT += dt / 0.46;
             const pos = sampleTrack(0.44);
-            c.nx = pos.x;
-            c.ny = pos.y;
-            c.hop = 0.026 + Math.sin(c.holdT * Math.PI) * 0.016;
-
+            c.nx = pos.x; c.ny = pos.y; c.hop = 0.026 + Math.sin(c.holdT * Math.PI) * 0.016;
             if (!c.ok && c.fromSigned && !c.tamperFired && c.holdT >= 0.44) {
-              c.tamperFired = true;
-              c.corrupted = true;
-              c.displayLabel = c.targetLabel;
-              c.squash = 0.38;
-              agentFlare = 1.0;
-              agentSpinBoost = 1.0;
+              c.tamperFired = true; c.corrupted = true; c.displayLabel = c.targetLabel; c.squash = 0.38;
+              agentFlare = 1.0; agentSpinBoost = 1.0;
               spawnZapArc(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, c.nx, c.ny - c.hop, '255,126,120');
               spawnRing(c.nx, c.ny, '248,81,73', 0.072, 0.62, 0.032);
               spawnSparks(c.nx, c.ny - c.hop, '255,115,108', 14, 1);
             }
             if (c.holdT >= 1) {
-              c.state = 'glide';
-              c.agentHandled = true;
-              c.squash = 0.24;
-              agentSpinBoost = 0.85;
+              c.state = 'glide'; c.agentHandled = true; c.squash = 0.24; agentSpinBoost = 0.85;
               spawnRing(c.nx, c.ny, c.ok ? '63,185,80' : '248,81,73', 0.056, 0.62, 0.036);
-              if (c.ok) {
-                spawnSparks(c.nx, c.ny - 0.015, '148,255,172', 8, 1);
-              }
+              if (c.ok) spawnSparks(c.nx, c.ny - 0.015, '148,255,172', 8, 1);
             }
-            exteriorCubes.push(c);
+            beforeCurtain.push(c);
           } else if (c.state === 'glide') {
             if (!reduced) c.u += dt * 0.285;
-            // Pause briefly at Untrusted AI Agent island for live catch/inspect/forward interaction
             if (c.fromSigned && !c.agentHandled && c.u >= 0.44) {
-              c.u = 0.44;
-              c.state = 'agent_hold';
-              c.holdT = 0;
-              c.squash = 0.22;
-              agentFlare = 0.85;
-              agentSpinBoost = 0.9;
+              c.u = 0.44; c.state = 'agent_hold'; c.holdT = 0; c.squash = 0.22;
+              agentFlare = 0.85; agentSpinBoost = 0.9;
               spawnRing(LANDMARKS.gimbal.x, LANDMARKS.gimbal.y, c.ok ? '224,108,62' : '248,81,73', 0.064, 0.95, 0.036);
             }
             const pos = sampleTrack(c.u);
-            c.nx = pos.x;
-            c.ny = pos.y;
-            const hopPhase = (c.u * 4.5) % 1;
-            c.hop = c.u > 0.78 ? Math.sin(hopPhase * Math.PI) * 0.016 : Math.sin(hopPhase * Math.PI) * 0.038;
-            if (hopPhase < 0.05 && c.u < 0.78) c.squash = 0.18;
+            c.nx = pos.x; c.ny = pos.y;
+            const hopPhase = (c.u * 2.5) % 1;
+            c.hop = 0.008 + Math.sin(hopPhase * Math.PI) * 0.009;
 
-            // Record sleek forward kinetic trail after Agent hand-off
             if (c.agentHandled && c.u < 0.86) {
               c.trail.push({ x: c.nx, y: c.ny - c.hop - 0.018 });
               if (c.trail.length > 7) c.trail.shift();
             }
 
-            // 403 BLOCKED barrier impact!
             if (!c.ok && c.nx >= impactX) {
-              c.state = 'bounce';
-              c.vx = -0.0046 - Math.random() * 0.0014;
-              c.vy = -0.0095;
-              c.vrot = -0.14 - Math.random() * 0.06;
-              c.squash = -0.38;
-              camShake = 1.0;
+              c.state = 'bounce'; c.vx = -0.0046 - Math.random() * 0.0014; c.vy = -0.0095; c.vrot = -0.14 - Math.random() * 0.06;
+              c.squash = -0.38; camShake = 1.0;
               spawnRing(impactX, c.ny - 0.02, '248,81,73', 0.088, 1.15, 0.032);
               spawnRing(impactX, c.ny + 0.01, '255,140,120', 0.072, 0.45, 0.028);
               spawnSparks(impactX, c.ny - 0.025, '255,112,96', 22, -1);
               spawnPop(impactX, c.ny - 0.11, c.tag, false);
               triggerBgPulse('deny');
             } else if (c.ok && !c.passed && c.nx >= 0.655) {
-              // 200 ALLOWED laser verification scan!
-              c.passed = true;
-              laserSweep = 1.0;
+              c.passed = true; laserSweep = 1.0;
               spawnRing(0.663, 0.474, '63,185,80', 0.082, 0.56, 0.026);
               spawnSparks(0.663, 0.456, '148,255,172', 12, 1);
-              spawnPop(0.663, 0.355, '200 OK', true);
+              spawnPop(0.663, 0.345, '200 OK', true);
               triggerBgPulse('allow');
             } else if (c.ok && c.u >= 0.875) {
-              // Cross doorway threshold and glide INSIDE the open titanium vault chamber!
-              c.state = 'entering';
-              c.enterAlpha = 1.0;
-              enteringCubes.push(c);
-              continue;
+              c.state = 'entering'; c.enterAlpha = 1.0; enteringCubes.push(c); continue;
             }
-            exteriorCubes.push(c);
+            (c.nx >= 0.66 ? afterCurtain : beforeCurtain).push(c);
           } else if (c.state === 'entering') {
-            // Smooth glide inside the open armored vault cavity
             if (!reduced) c.u += dt * 0.24;
             const entF = Math.max(0, Math.min(1, (c.u - 0.875) / 0.125));
             const pos = sampleTrack(Math.min(1, c.u));
-            c.nx = pos.x;
-            c.ny = pos.y;
-            c.hop = 0.008 * (1 - entF);
+            c.nx = pos.x; c.ny = pos.y; c.hop = 0.008 * (1 - entF);
             c.scale = 1.0 - entF * 0.42;
             c.enterAlpha = entF > 0.72 ? Math.max(0, (1 - entF) / 0.28) : 1.0;
-
             if (c.u >= 1.0) {
               vault.interiorFlash = 1.0;
               spawnRing(LANDMARKS.vaultChamber.x, LANDMARKS.vaultChamber.y, '63,185,80', 0.056, 0.9, 0.032);
               spawnSparks(LANDMARKS.vaultChamber.x - 0.015, LANDMARKS.vaultChamber.y, '148,255,172', 10, -1);
               spawnPop(0.825, 0.245, '200 EXECUTED', true);
-              cubes.splice(i, 1);
-              continue;
+              cubes.splice(i, 1); continue;
             }
             enteringCubes.push(c);
           } else {
-            // Tumbling physics bounce-back
-            c.nx += c.vx;
-            c.ny += c.vy;
-            c.vy += 0.00072;
-            c.rot += c.vrot;
-            c.hop = 0;
-            c.life -= 0.024;
-            if (c.life <= 0 || c.ny > 0.88) {
-              cubes.splice(i, 1);
-              continue;
-            }
-            exteriorCubes.push(c);
+            c.nx += c.vx; c.ny += c.vy; c.vy += 0.00072; c.rot += c.vrot; c.hop = 0; c.life -= 0.024;
+            if (c.life <= 0 || c.ny > 0.88) { cubes.splice(i, 1); continue; }
+            beforeCurtain.push(c);
           }
         }
 
-        // Draw Vault Open Chamber, Entering Cubes (depth-clipped behind jamb), and Sliding Titanium Door!
+        function drawCubeGroup(list) {
+          for (let i = 0; i < list.length; i++) {
+            const c = list[i];
+            if (c.trail.length > 1 && c.state === 'glide') {
+              bCtx.save();
+              const trRgb = c.corrupted ? '248,81,73' : '63,185,80';
+              for (let k = 1; k < c.trail.length; k++) {
+                const p0 = n2px(c.trail[k - 1].x, c.trail[k - 1].y, rect);
+                const p1 = n2px(c.trail[k].x, c.trail[k].y, rect);
+                const frac = k / c.trail.length;
+                bCtx.strokeStyle = `rgba(${trRgb},${(frac * 0.34).toFixed(2)})`;
+                bCtx.lineWidth = Math.max(1.5, cubeSz * 0.26 * frac); bCtx.lineCap = 'round';
+                bCtx.beginPath(); bCtx.moveTo(p0.x, p0.y); bCtx.lineTo(p1.x, p1.y); bCtx.stroke();
+              }
+              bCtx.restore();
+            }
+            const groundP = n2px(c.nx, c.ny + 0.016, rect);
+            const cubeP = n2px(c.nx, c.ny - c.hop - 0.018, rect);
+            const alpha = c.state === 'bounce' ? Math.min(1, c.life * 1.4) : 1.0;
+            const shScale = Math.max(0.45, (1 - c.hop * 8.5) * c.scale);
+            if (c.state !== 'bounce') {
+              bCtx.save(); bCtx.globalAlpha = alpha * (isLight ? 0.32 : 0.56);
+              const shG = bCtx.createRadialGradient(groundP.x, groundP.y, 1, groundP.x, groundP.y, cubeSz * 1.25 * shScale);
+              shG.addColorStop(0, 'rgba(0,0,0,0.72)');
+              shG.addColorStop(0.55, c.corrupted ? 'rgba(248,81,73,0.30)' : 'rgba(63,185,80,0.30)');
+              shG.addColorStop(1, 'rgba(0,0,0,0)');
+              bCtx.fillStyle = shG; bCtx.beginPath();
+              bCtx.ellipse(groundP.x, groundP.y, cubeSz * 1.25 * shScale, cubeSz * 0.62 * shScale, 0, 0, Math.PI * 2); bCtx.fill(); bCtx.restore();
+            }
+            drawIsoCube(bCtx, cubeP.x, cubeP.y, cubeSz * c.scale, c.corrupted, c.displayLabel, c.rot, alpha, c.squash, isLight, curSc === 'replay' && c.corrupted);
+          }
+        }
+
+        // Depth order: Vault chamber -> Cubes before curtain -> Laser curtain (so proof physically slices through it!) -> Cubes past curtain
         drawVaultMechanism(bCtx, rect, isLight, ok, enteringCubes);
+        drawCubeGroup(beforeCurtain);
+        drawLaserCurtain(bCtx, rect, isLight, ok, t);
+        drawCubeGroup(afterCurtain);
 
-        // Draw Exterior Proof Cubes (with kinetic trail + ground shadow)
-        for (let i = 0; i < exteriorCubes.length; i++) {
-          const c = exteriorCubes[i];
-          if (c.trail.length > 1 && c.state === 'glide') {
-            bCtx.save();
-            const trRgb = c.corrupted ? '248,81,73' : '63,185,80';
-            for (let k = 1; k < c.trail.length; k++) {
-              const p0 = n2px(c.trail[k - 1].x, c.trail[k - 1].y, rect);
-              const p1 = n2px(c.trail[k].x, c.trail[k].y, rect);
-              const frac = k / c.trail.length;
-              bCtx.strokeStyle = `rgba(${trRgb},${(frac * 0.34).toFixed(2)})`;
-              bCtx.lineWidth = Math.max(1.5, cubeSz * 0.26 * frac);
-              bCtx.lineCap = 'round';
-              bCtx.beginPath(); bCtx.moveTo(p0.x, p0.y); bCtx.lineTo(p1.x, p1.y); bCtx.stroke();
-            }
-            bCtx.restore();
-          }
-
-          const groundP = n2px(c.nx, c.ny + 0.016, rect);
-          const cubeP = n2px(c.nx, c.ny - c.hop - 0.018, rect);
-          const alpha = c.state === 'bounce' ? Math.min(1, c.life * 1.4) : 1.0;
-          const shScale = Math.max(0.45, (1 - c.hop * 8.5) * c.scale);
-          if (c.state !== 'bounce') {
-            bCtx.save();
-            bCtx.globalAlpha = alpha * (isLight ? 0.34 : 0.58);
-            const shG = bCtx.createRadialGradient(groundP.x, groundP.y, 1, groundP.x, groundP.y, cubeSz * 1.25 * shScale);
-            shG.addColorStop(0, 'rgba(0,0,0,0.72)');
-            shG.addColorStop(0.55, c.corrupted ? 'rgba(248,81,73,0.34)' : 'rgba(63,185,80,0.34)');
-            shG.addColorStop(1, 'rgba(0,0,0,0)');
-            bCtx.fillStyle = shG;
-            bCtx.beginPath();
-            bCtx.ellipse(groundP.x, groundP.y, cubeSz * 1.25 * shScale, cubeSz * 0.62 * shScale, 0, 0, Math.PI * 2);
-            bCtx.fill();
-            bCtx.restore();
-          }
-          drawIsoCube(bCtx, cubeP.x, cubeP.y, cubeSz * c.scale, c.corrupted, c.displayLabel, c.rot, alpha, c.squash, isLight, curSc === 'replay' && c.corrupted);
-        }
-
-        // --- C. SHOCKWAVE RINGS, ELECTRIC ARCS, AND RADIAL SPARKS (zero shadowBlur) ---
         for (let i = rings.length - 1; i >= 0; i--) {
           const rg = rings[i];
-          rg.r += (rg.maxR - rg.r) * 0.14 + 0.0012;
-          rg.life -= rg.spd;
+          rg.r += (rg.maxR - rg.r) * 0.14 + 0.0012; rg.life -= rg.spd;
           if (rg.life <= 0) { rings.splice(i, 1); continue; }
           const rp = n2px(rg.nx, rg.ny, rect);
           const lwR = Math.max(1.5, rect.rw * 0.0024 * rg.life);
-          bCtx.strokeStyle = `rgba(${rg.color},${(rg.life * 0.28).toFixed(2)})`;
-          bCtx.lineWidth = lwR * 3.0;
+          bCtx.strokeStyle = `rgba(${rg.color},${(rg.life * 0.28).toFixed(2)})`; bCtx.lineWidth = lwR * 3.0;
           bCtx.beginPath(); bCtx.ellipse(rp.x, rp.y, rg.r * rect.rw, rg.r * rect.rw * rg.tiltY, 0, 0, Math.PI * 2); bCtx.stroke();
-          bCtx.strokeStyle = `rgba(${rg.color},${(rg.life * 0.88).toFixed(2)})`;
-          bCtx.lineWidth = lwR;
+          bCtx.strokeStyle = `rgba(${rg.color},${(rg.life * 0.88).toFixed(2)})`; bCtx.lineWidth = lwR;
           bCtx.beginPath(); bCtx.ellipse(rp.x, rp.y, rg.r * rect.rw, rg.r * rect.rw * rg.tiltY, 0, 0, Math.PI * 2); bCtx.stroke();
         }
 
         for (let i = arcs.length - 1; i >= 0; i--) {
-          const a = arcs[i];
-          a.life -= 0.065;
+          const a = arcs[i]; a.life -= 0.065;
           if (a.life <= 0) { arcs.splice(i, 1); continue; }
           bCtx.beginPath();
-          a.pts.forEach((pt, idx) => {
-            const p = n2px(pt.x, pt.y, rect);
-            if (idx === 0) bCtx.moveTo(p.x, p.y); else bCtx.lineTo(p.x, p.y);
-          });
-          bCtx.strokeStyle = `rgba(${a.color},${(a.life * 0.34).toFixed(2)})`;
-          bCtx.lineWidth = 6.5;
-          bCtx.stroke();
-          bCtx.strokeStyle = `rgba(${a.color},${a.life.toFixed(2)})`;
-          bCtx.lineWidth = 2.0;
-          bCtx.stroke();
+          a.pts.forEach((pt, idx) => { const p = n2px(pt.x, pt.y, rect); if (idx === 0) bCtx.moveTo(p.x, p.y); else bCtx.lineTo(p.x, p.y); });
+          bCtx.strokeStyle = `rgba(${a.color},${(a.life * 0.34).toFixed(2)})`; bCtx.lineWidth = 6.5; bCtx.stroke();
+          bCtx.strokeStyle = `rgba(${a.color},${a.life.toFixed(2)})`; bCtx.lineWidth = 2.0; bCtx.stroke();
         }
 
         for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
-          const prevX = sp.nx, prevY = sp.ny;
-          sp.nx += sp.vx;
-          sp.ny += sp.vy;
-          sp.vy += 0.00028;
-          sp.life -= 0.032;
+          const sp = sparks[i]; const prevX = sp.nx, prevY = sp.ny;
+          sp.nx += sp.vx; sp.ny += sp.vy; sp.vy += 0.00028; sp.life -= 0.032;
           if (sp.life <= 0) { sparks.splice(i, 1); continue; }
-          const p0 = n2px(prevX, prevY, rect);
-          const p1 = n2px(sp.nx, sp.ny, rect);
+          const p0 = n2px(prevX, prevY, rect), p1 = n2px(sp.nx, sp.ny, rect);
           bCtx.strokeStyle = `rgba(${sp.color},${Math.min(1, sp.life * 1.2).toFixed(2)})`;
-          bCtx.lineWidth = sp.size;
-          bCtx.lineCap = 'round';
+          bCtx.lineWidth = sp.size; bCtx.lineCap = 'round';
           bCtx.beginPath(); bCtx.moveTo(p0.x, p0.y); bCtx.lineTo(p1.x, p1.y); bCtx.stroke();
         }
 
-        // --- D. POSITION TRANSIENT RESULT POPUPS ONLY (static HUD labels position on resize) ---
         for (let i = pops.length - 1; i >= 0; i--) {
-          const p = pops[i];
-          p.life -= 0.018;
+          const p = pops[i]; p.life -= 0.018;
           if (p.life <= 0) { p.el.remove(); pops.splice(i, 1); continue; }
-          p.ny -= 0.0014;
-          placeHudEl(p.el, p.nx, p.ny, rect);
+          p.ny -= 0.0014; placeHudEl(p.el, p.nx, p.ny, rect);
           p.el.style.opacity = Math.min(1, p.life * 1.45).toFixed(2);
         }
       }
+
+      function ctxClose(ctx) { ctx.closePath(); ctx.fill(); }
 
       stageWrap.addEventListener('click', (e) => {
         const r = stageWrap.getBoundingClientRect();
         const rect = getPlateRect();
         const pNx = (e.clientX - r.left - rect.ox) / Math.max(1, rect.rw);
         const pNy = (e.clientY - r.top - rect.oy) / Math.max(1, rect.rh);
-        if (Math.hypot(pNx - LANDMARKS.gimbal.x, pNy - LANDMARKS.gimbal.y) < 0.095) {
-          triggerAgentBurst();
-          return;
-        }
+        if (Math.hypot(pNx - LANDMARKS.gimbal.x, pNy - LANDMARKS.gimbal.y) < 0.095) { triggerAgentBurst(); return; }
         if (cubes.length < 4) spawnCube();
       });
 
@@ -2520,19 +2408,21 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       function renderSim() {
         const s = SC[curSc], tamp = s.hasSig && flipIdx !== -1, ok = s.allow && !tamp;
         scPills.forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-sc') === curSc)));
-        pillValidCode.textContent = '200'; pillValidCode.className = 'sc-code a';
+        // Keep Valid Proof tab badge honest when signature byte is tampered
+        pillValidCode.textContent = (curSc === 'valid' && tamp) ? '403' : '200';
+        pillValidCode.className = 'sc-code ' + ((curSc === 'valid' && tamp) ? 'd' : 'a');
 
         simVerdict.className = 'sim-verdict ' + (ok ? 'allow' : 'deny');
         vBadge.textContent = tamp ? '403 BLOCKED' : s.badge;
         vMsg.textContent = tamp
-          ? `Flipped bit in byte[${flipIdx}]. Signature invalid.`
+          ? `Flipped 1 bit in byte[${flipIdx}] of simulated signature prefix → invalid_signature (403).`
           : s.msg;
 
         hexRow.textContent = '';
         if (s.hasSig) {
           hexHint.textContent = tamp
-            ? `BYTE ${flipIdx} FLIPPED`
-            : 'CLICK ANY SIGNATURE BYTE TO FLIP 1 BIT';
+            ? `BYTE ${flipIdx} FLIPPED · SIGNATURE INVALID`
+            : 'SIMULATED 16-BYTE PREFIX OF 64-BYTE ED25519 SIG · CLICK ANY BYTE TO FLIP 1 BIT';
           HEX.forEach((hx, i) => {
             const b = document.createElement('button'); b.type = 'button';
             const isF = tamp && i === flipIdx;
@@ -2556,7 +2446,7 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         if (tamp && clone.attestations[0]) {
           bad = `TAMPERED_BYTE[${flipIdx}]`;
           clone.admission = 'deny (invalid_signature)';
-          clone.attestations[0].sig = `ed25519:${bad}`;
+          clone.attestations[0].signature_hex_prefix = `${bad}...`;
         }
         renderJson(clone, bad);
         syncPlateState();
@@ -2567,14 +2457,12 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
       renderSim();
       spawnCube();
 
-      function drawB(now) { stepSim(now); }
-
-      // 4. CODE COPY & RUNTIME TABS
-      document.getElementById('yaml-copy').addEventListener('click', (e) => {
-        copy(document.getElementById('lp-yaml').textContent.trim(), e.currentTarget);
-      });
+      // 3. CODE COPY & RUNTIME TABS
       document.getElementById('cli-copy').addEventListener('click', (e) => {
         copy(document.getElementById('lp-cli').textContent.trim(), e.currentTarget);
+      });
+      document.getElementById('rcpt-copy').addEventListener('click', (e) => {
+        copy(document.getElementById('lp-rcpt').textContent.trim(), e.currentTarget);
       });
 
       const rTabs = Array.from(document.querySelectorAll('[data-rtab]'));
@@ -2584,13 +2472,43 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         copy(document.getElementById('rp-' + cur.getAttribute('data-rtab')).textContent.trim(), e.currentTarget);
       });
 
-      // 5. CLEAN 5-COLUMN FORMAL PROOF GUARANTEES
+      // 4. EXACT 1:1 KANI HARNESS CARDS (PLAIN-ENGLISH HEADLINE + EXACT HARNESS & BOUNDS)
       const KANI = [
-        { cls: 'No Bypass', title: 'No skipped signers', why: 'Every required signer must verify before execution.', checks: 503 },
-        { cls: 'Exact Rules', title: 'Order-invariant rules', why: 'Duplicates, order, or extra proofs never alter the verdict.', checks: 330 },
-        { cls: 'Zero Trust', title: 'LLM text ignored', why: 'Unsigned claims in requests or bundles have zero weight.', checks: 249 },
-        { cls: 'Fail Closed', title: 'Fails closed', why: 'Capacity limits or malformed input always deny.', checks: 233 },
-        { cls: 'Isolation', title: 'Scoped by entity', why: 'Service A proofs never unlock Service B.', checks: 304 },
+        {
+          cls: 'Class 1 · 1-step',
+          title: 'Exact step transitions',
+          fn: 'proof_inductive_temporal_transition_laws_unbounded',
+          why: 'All 8 temporal rule operators update cleanly from any prior state with zero panic or integer overflow.',
+          stat: '4/4 covers · 11.92s CI',
+        },
+        {
+          cls: 'Class 2 · k≤6',
+          title: 'Matches spec oracle',
+          fn: 'proof_streaming_matches_reference',
+          why: 'Fast O(1) streaming evaluator matches the brute-force reference oracle at every step up to length 6.',
+          stat: '1/1 cover · 44.86s CI',
+        },
+        {
+          cls: 'Admission · 9 inputs',
+          title: 'Zero-trust gate & clamp',
+          fn: 'proof_verify_gate_fail_closed_and_cwe915_clamping',
+          why: 'Allows iff all 7 gates pass across 9 symbolic inputs; untrusted LLM text can never become a verified signature.',
+          stat: '3/3 covers · 2.72s CI',
+        },
+        {
+          cls: 'Safety · MAX=2',
+          title: 'Fails closed at limit',
+          fn: 'proof_capacity_overflow_is_fail_closed',
+          why: 'Exceeding MAX_ENTITIES latches fail-closed (even for tautologies) instead of silently evicting active checks.',
+          stat: '1/1 cover · 2.53s CI',
+        },
+        {
+          cls: 'Class 2 · 4 rounds',
+          title: 'Isolated per service',
+          fn: 'proof_entity_non_interference',
+          why: 'Within MAX_ENTITIES capacity, events for service B never alter verdicts or state bits for service A.',
+          stat: '1/1 cover · 18.67s CI',
+        },
       ];
       const kGrid = document.getElementById('kani-grid');
 
@@ -2601,13 +2519,19 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
         const pct = document.createElement('span'); pct.className = 'k-pct tabular'; pct.textContent = 'PASS';
         top.appendChild(cls); top.appendChild(pct);
         const title = document.createElement('div'); title.className = 'k-title'; title.textContent = h.title;
+        const fn = document.createElement('div'); fn.className = 'k-fn';
+        const parts = h.fn.split('_');
+        parts.forEach((part, idx) => {
+          fn.appendChild(document.createTextNode(idx < parts.length - 1 ? part + '_' : part));
+          if (idx < parts.length - 1) fn.appendChild(document.createElement('wbr'));
+        });
         const why = document.createElement('p'); why.className = 'k-why'; why.textContent = h.why;
-        const stat = document.createElement('div'); stat.className = 'k-stat tabular'; stat.textContent = `${h.checks} Kani checks`;
-        tile.appendChild(top); tile.appendChild(title); tile.appendChild(why); tile.appendChild(stat);
+        const stat = document.createElement('div'); stat.className = 'k-stat tabular'; stat.textContent = h.stat;
+        tile.appendChild(top); tile.appendChild(title); tile.appendChild(fn); tile.appendChild(why); tile.appendChild(stat);
         kGrid.appendChild(tile);
       });
 
-      // VIEWPORT CULLING (skip off-screen canvases completely)
+      // VIEWPORT CULLING
       let visHero = true, visSim = true;
       const heroSecEl = document.getElementById('hero');
       const simSecEl = document.getElementById('simulator');
@@ -2618,24 +2542,19 @@ guard = ProofGuard.from_policy(<span class="cs">"policy.yaml"</span>)
             else if (e.target === simSecEl) {
               visSim = e.isIntersecting;
               if (!visSim) lastStepNow = 0;
-            } else {
-              const wc = waves.find((x) => x.c === e.target);
-              if (wc) wc.vis = e.isIntersecting;
             }
           });
         }, { rootMargin: '80px 0px' });
         if (heroSecEl) visObs.observe(heroSecEl);
         if (simSecEl) visObs.observe(simSecEl);
-        waves.forEach((wc) => visObs.observe(wc.c));
       }
 
-      // 60FPS LOOP (viewport-culled + pauses cleanly when tab is hidden)
+      // 60FPS LOOP (viewport-culled + pauses when hidden)
       function loop(now) {
         if (!document.hidden) {
           drawAmbientBg(now);
           if (visHero) drawHero(now);
-          drawWaves(now);
-          if (visSim) drawB(now);
+          if (visSim) stepSim(now);
         } else {
           lastStepNow = 0;
         }
