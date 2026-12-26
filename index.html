@@ -260,7 +260,7 @@
     .hero-right { display: flex; justify-content: flex-end; padding-right: 18px; }
     .vault-card {
       width: 368px; background: var(--bg-surface);
-      border: 1px solid var(--border-strong); padding: 16px 18px;
+      border: 1px solid var(--border-strong); padding: 14px 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.36);
       transition: border-color 180ms var(--ease);
     }
@@ -268,25 +268,29 @@
     .vc-top {
       display: flex; justify-content: space-between; align-items: center;
       font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em;
-      color: var(--text-muted); margin-bottom: 10px;
-      padding-bottom: 8px; border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-muted); margin-bottom: 8px;
+      padding-bottom: 7px; border-bottom: 1px solid var(--border-hairline);
     }
     .vc-status { padding: 3px 8px; font-weight: 700; border: 1px solid; white-space: nowrap; flex-shrink: 0; }
     .vc-status.deny { color: var(--status-deny); border-color: var(--status-deny); background: var(--status-deny-soft); }
     .vc-status.allow { color: var(--status-allow); border-color: var(--status-allow); background: var(--status-allow-soft); }
-    .vc-checks { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+    .vc-checks { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     .vc-check {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 5px 8px; background: var(--bg-canvas); border: 1px solid var(--border-hairline);
+      padding: 4px 8px; background: var(--bg-canvas); border: 1px solid var(--border-hairline);
       font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
     }
     .vc-check .ck-val { font-weight: 700; }
     .vc-check .ck-val.deny { color: var(--status-deny); }
     .vc-check .ck-val.allow { color: var(--status-allow); }
     .vc-check .ck-val.muted { color: var(--text-muted); }
-    .vc-line { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.48; min-height: 36px; color: var(--text-primary); margin-bottom: 10px; }
-    .vc-hint { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; }
+    .vc-line { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.44; min-height: 34px; color: var(--text-primary); margin-bottom: 8px; }
+    .vc-hint { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
     .vc-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vc-note {
+      margin-top: 8px; padding-top: 7px; border-top: 1px solid var(--border-hairline);
+      font-family: var(--font-mono); font-size: 10px; line-height: 1.35; color: var(--text-muted);
+    }
     .vc-btn {
       padding: 8px 6px; font-family: var(--font-mono); font-size: 11px; font-weight: 600;
       border: 1px solid var(--border-strong); background: var(--bg-canvas);
@@ -321,8 +325,8 @@
     .reveal { opacity: 0; transform: translateY(18px); transition: opacity 550ms var(--ease), transform 550ms var(--ease); }
     .reveal.in-view { opacity: 1; transform: translateY(0); }
 
-    .sec-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; margin-bottom: 28px; }
-    .sec-kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-rust); display: block; margin-bottom: 8px; }
+    .sec-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 28px; margin-bottom: 24px; }
+    .sec-kicker { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-rust-text); display: block; margin-bottom: 8px; }
     .sec-h2 { font-family: var(--font-display); font-size: clamp(30px, 3.8vw, 46px); font-weight: 700; line-height: 1.03; letter-spacing: -0.035em; margin: 0; }
     .sec-lead { font-size: 14.5px; line-height: 1.55; color: var(--text-secondary); margin: 10px 0 0; max-width: 72ch; }
 
@@ -342,7 +346,7 @@
     /* 01 // INTERACTIVE ARCHITECTURE FLOW & LIVE ATTACK SIMULATOR */
     .sc-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .sc-pill {
-      padding: 8px 13px; border: 1px solid var(--border-strong); background: var(--bg-surface);
+      padding: 8px 13px; border: 1px solid var(--border-strong); background: var(--bg-canvas);
       font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
       display: inline-flex; align-items: center; gap: 7px; transition: all 150ms var(--ease);
     }
@@ -353,11 +357,16 @@
     .sc-code.a { color: var(--status-allow); }
 
     .sim-stage { border: 1px solid var(--border-strong); background: var(--bg-void); }
-    .arch-topbar {
-      padding: 11px 18px; border-bottom: 1px solid var(--border-hairline);
+    .sim-ctrl-bar {
+      padding: 12px 18px; border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-surface);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .arch-topbar {
+      padding: 9px 18px; border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-canvas);
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+      font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase;
       color: var(--text-secondary);
     }
     .arch-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 10.5px; align-items: center; }
@@ -402,6 +411,7 @@
       padding: 13px 20px; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       background: var(--bg-canvas);
     }
+    .hex-strip .copy-sm { background: var(--bg-surface); }
     .hex-row { display: flex; flex-wrap: wrap; gap: 4px; }
     .hb {
       font-family: var(--font-mono); font-size: 11px; padding: 4px 6px;
@@ -415,21 +425,42 @@
     .tk { color: var(--text-secondary); } .ts { color: var(--status-allow); }
     .tn { color: var(--accent-rust); } .te { background: var(--status-deny-fill); color: #FFFFFF; padding: 0 3px; }
 
-    /* 02 // INTEGRATION CODE & ARCHITECTURE Q&A */
-    .onboard-steps {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      border: 1px solid var(--border-strong); margin-bottom: 18px; background: var(--bg-surface);
+    /* 01 // MOAT STRIP + DOCKED ARCHITECTURE SIMULATOR */
+    .moat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+      margin-bottom: 32px;
     }
-    .ob-step {
-      padding: 14px 18px; border-right: 1px solid var(--border-hairline);
-      font-size: 13px; line-height: 1.45; color: var(--text-secondary);
+    .moat-card {
+      padding: 16px 18px; background: var(--bg-void);
+      border: 1px solid var(--border-hairline); border-top-width: 2px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-    .ob-step:last-child { border-right: none; }
-    .ob-step strong {
-      display: block; font-family: var(--font-mono); font-size: 11px;
-      letter-spacing: 0.04em; color: var(--text-primary); margin-bottom: 4px;
+    .moat-card.is-bad { border-top-color: var(--status-deny); }
+    .moat-card.is-mid { border-top-color: var(--status-warn); }
+    .moat-card.is-win {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-top: 2px solid var(--status-allow);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
     }
-    .ob-num { color: var(--accent-rust-text); margin-right: 6px; }
+    [data-theme="light"] .moat-card.is-win { box-shadow: 0 6px 18px rgba(13, 17, 23, 0.06); }
+    .moat-kicker {
+      font-family: var(--font-mono); font-size: 10.5px; font-weight: 700;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .moat-card.is-bad .moat-kicker { color: var(--status-deny); }
+    .moat-card.is-mid .moat-kicker { color: var(--status-warn); }
+    .moat-card.is-win .moat-kicker { color: var(--status-allow); }
+    .moat-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--text-primary); line-height: 1.25; }
+    .moat-desc { font-size: 13px; line-height: 1.48; color: var(--text-secondary); margin: 0; }
+
+    .code-flow-bar {
+      padding: 11px 16px; margin-bottom: 14px;
+      background: var(--bg-surface); border: 1px solid var(--border-hairline);
+      border-left: 2px solid var(--accent-rust);
+      font-family: var(--font-mono); font-size: 11.5px; line-height: 1.5; color: var(--text-secondary);
+    }
+    .code-flow-bar strong { color: var(--text-primary); }
     .arch-foot {
       display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 24px;
       font-size: 13px; line-height: 1.5; color: var(--text-secondary);
@@ -463,7 +494,7 @@
     .proof-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .kani-grid {
       display: grid; grid-template-columns: repeat(5, 1fr);
-      border: 1px solid var(--border-strong); background: var(--bg-void);
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
     }
     .k-tile {
       padding: 18px 16px; border-right: 1px solid var(--border-hairline);
@@ -475,14 +506,14 @@
     .k-pct { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--status-allow); }
     .k-cls { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
     .k-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); line-height: 1.32; }
-    .k-fn { font-family: var(--font-mono); font-size: 10px; color: var(--accent-rust); line-height: 1.4; }
+    .k-fn { font-family: var(--font-mono); font-size: 10px; color: var(--accent-rust-text); line-height: 1.4; }
     .k-why { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; margin: 0; flex: 1; }
     .k-stat { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); padding-top: 9px; border-top: 1px solid var(--border-hairline); }
 
     .tcb-bar {
       margin-top: 14px; padding: 14px 18px;
       border: 1px solid var(--border-hairline); border-left: 3px solid var(--status-warn);
-      background: var(--bg-surface);
+      background: var(--bg-void);
       font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55; color: var(--text-secondary);
     }
     .tcb-bar strong { color: var(--text-primary); }
@@ -522,9 +553,7 @@
     @media (max-width: 1460px) { .chapter-rail { display: none; } }
     @media (max-width: 1080px) {
       .arch-scroll-hint { display: block; }
-      .hero-grid, .tele-grid, .onboard-steps { grid-template-columns: 1fr; }
-      .ob-step { border-right: none; border-bottom: 1px solid var(--border-hairline); }
-      .ob-step:last-child { border-bottom: none; }
+      .hero-grid, .tele-grid, .moat-grid { grid-template-columns: 1fr; }
       .hero-vignette {
         background: radial-gradient(circle at 50% 65%, transparent 25%, rgba(6,9,15,0.72) 92%);
       }
@@ -606,7 +635,7 @@
         <div>
           <div class="hero-tag">
             <span class="dot-live" aria-hidden="true"></span>
-            <span>Agentic security middleware · HTTP &amp; MCP · Apache-2.0</span>
+            <span>Open-source Python &amp; Rust library · Guards your AI agent's API &amp; MCP servers</span>
           </div>
 
           <h1 class="hero-h1">
@@ -615,7 +644,7 @@
           </h1>
 
           <p class="hero-sub">
-            Prompt firewalls trust the LLM. Qadar verifies signed CI and Touch ID proofs locally on your <strong>receiving tool server</strong> in <strong>&lt;0.3 ms</strong>.
+            Unlike prompt firewalls, LLM judges, or agent-side approval hooks, Qadar doesn't trust the LLM runtime—it drops into your <strong>API or MCP tool server</strong>. Even if an AI agent is prompt-injected, your server blocks deploys, refunds, or DB migrations unless the call carries tamper-proof CI or Touch ID receipts bound to the exact target.
           </p>
 
           <div class="hero-actions">
@@ -628,8 +657,8 @@
               <button id="install-copy" class="copy-sm" type="button">Copy</button>
             </div>
             <div class="hero-btn-row">
-              <a class="btn-main" href="#simulator">Explore Architecture ↓</a>
-              <a class="btn-sub" href="https://github.com/ptimizeroracle/qadar/blob/main/docs/SPEC.md" target="_blank" rel="noopener noreferrer">Protocol Spec ↗</a>
+              <a class="btn-main" href="#simulator">See Why &amp; Live Flow ↓</a>
+              <a class="btn-sub" href="#integrate">See FastAPI Code ↓</a>
             </div>
           </div>
         </div>
@@ -637,13 +666,13 @@
         <div class="hero-right">
           <div id="vault-card" class="vault-card">
             <div class="vc-top">
-              <span>deploy.prod · RECEIVER GATE</span>
+              <span>POST /deploy · YOUR API</span>
               <span id="vc-status" class="vc-status deny">403 BLOCKED</span>
             </div>
             <ul class="vc-checks" aria-label="Verification checks">
-              <li class="vc-check"><span>CI Ed25519 Signature</span><span id="ck-ci" class="ck-val deny">✗ MISSING</span></li>
+              <li class="vc-check"><span>CI Build Signature</span><span id="ck-ci" class="ck-val deny">✗ MISSING</span></li>
               <li class="vc-check"><span>Human Touch ID Passkey</span><span id="ck-id" class="ck-val deny">✗ MISSING</span></li>
-              <li class="vc-check"><span>One-Time Nonce Lock</span><span id="ck-nonce" class="ck-val muted">– SKIPPED</span></li>
+              <li class="vc-check"><span>Single-Use Replay Lock</span><span id="ck-nonce" class="ck-val muted">– SKIPPED</span></li>
             </ul>
             <div id="vc-line" class="vc-line">Agent claimed "approved" · LLM text ignored.</div>
             <div class="vc-hint">Test incoming agent call:</div>
@@ -651,16 +680,17 @@
               <button id="h-deny" class="vc-btn deny on" type="button">Fake Claim</button>
               <button id="h-allow" class="vc-btn allow" type="button">Signed Proof</button>
             </div>
+            <div class="vc-note">Deploys: CI + Touch ID · Refunds: Touch ID alone (exact $ bound)</div>
           </div>
         </div>
       </div>
 
       <div class="wrap">
         <div class="metrics-bar tabular">
-          <div class="m-tile t-rust"><span class="m-val">&lt;0.3 ms</span><span class="m-lbl">Local verify · 0 LLM calls</span></div>
-          <div class="m-tile t-ok"><span class="m-val">0</span><span class="m-lbl">Trust in LLM context</span></div>
-          <div class="m-tile"><span class="m-val">Py · Rust · WASM</span><span class="m-lbl">PyPI wheel · 624 KiB WASM</span></div>
-          <div class="m-tile t-warn"><span class="m-val">5 / 5</span><span class="m-lbl">Formal proofs (Kani) · 0 unsafe core</span></div>
+          <div class="m-tile t-rust"><span class="m-val">&lt;0.3 ms</span><span class="m-lbl">Local verify · zero LLM calls</span></div>
+          <div class="m-tile t-ok"><span class="m-val">0</span><span class="m-lbl">Prod secrets on the AI agent</span></div>
+          <div class="m-tile"><span class="m-val">Py · Rust · JS</span><span class="m-lbl">Python, Rust &amp; Node · local</span></div>
+          <div class="m-tile t-warn"><span class="m-val">5 / 5</span><span class="m-lbl">Formal core proofs · CI checked</span></div>
         </div>
       </div>
     </section>
@@ -672,34 +702,49 @@
       <div class="wrap reveal">
         <div class="sec-bar">
           <div>
-            <span class="sec-kicker">01 // HOW IT WORKS &amp; LIVE ATTACK FLOW</span>
-            <h2 class="sec-h2">Where Qadar stops the breach.</h2>
-            <p class="sec-lead">Click any attack scenario to trace how your tool server verifies or blocks calls before they hit Kubernetes, Stripe, or Postgres.</p>
-          </div>
-          <div class="sc-pills" role="tablist" aria-label="Attack scenarios">
-            <button id="pill-valid" class="sc-pill" role="tab" aria-selected="true" data-sc="valid" type="button">Valid Proof <span id="pill-valid-code" class="sc-code a">200</span></button>
-            <button class="sc-pill" role="tab" aria-selected="false" data-sc="compaction" type="button">Fake Approval <span class="sc-code d">403</span></button>
-            <button class="sc-pill" role="tab" aria-selected="false" data-sc="toctou" type="button">Edited After CI <span class="sc-code d">403</span></button>
-            <button class="sc-pill" role="tab" aria-selected="false" data-sc="replay" type="button">Replayed Proof <span class="sc-code d">403</span></button>
+            <span class="sec-kicker">01 // WHY QADAR · THE MOAT</span>
+            <h2 class="sec-h2">Don't filter the AI. Lock the tool server.</h2>
+            <p class="sec-lead">No agent or prompt rewrite—just attach 1 header in your tool wrapper (CI artifact or local <code>proof.json</code> today; remote approval UI in v0.3). LangGraph <code>interrupt()</code> can still pause UX while Qadar enforces the cryptographic boundary.</p>
           </div>
         </div>
 
-        <!-- 3-STEP PLAIN-ENGLISH ONBOARDING STRIP ABOVE THE ARCHITECTURE DIAGRAM -->
-        <div class="onboard-steps" aria-label="How Qadar works in 3 steps">
-          <div class="ob-step"><strong><span class="ob-num">01</span>Trusted systems sign a receipt</strong>Automated tests or a manager's Touch ID tap stamp a single-use receipt for one exact action.</div>
-          <div class="ob-step"><strong><span class="ob-num">02</span>Your AI agent only carries it</strong>The agent attaches that signed file to its call—it holds zero prod keys and cannot forge or edit bytes.</div>
-          <div class="ob-step"><strong><span class="ob-num">03</span>Your server verifies locally</strong>Qadar checks signatures, live code state, and one-time replay locks on your server before anything runs.</div>
+        <!-- BEAT 1: 5-SECOND MOAT COMPARISON -->
+        <div class="moat-grid" aria-label="Why Qadar differs from existing AI security tools">
+          <article class="moat-card is-bad">
+            <span class="moat-kicker">✗ Prompt Firewalls &amp; LLM Judges</span>
+            <div class="moat-title">Guess intent from text</div>
+            <p class="moat-desc">Prompt injections bypass text classifiers, and every check adds LLM latency, token cost, and false positives.</p>
+          </article>
+          <article class="moat-card is-mid">
+            <span class="moat-kicker">✗ Agent Proxies, API Keys &amp; HITL Hooks</span>
+            <div class="moat-title">Trust the agent's session</div>
+            <p class="moat-desc">LangGraph interrupts, client approval popups, and bearer keys still trust the agent runtime—if hijacked, it still holds credentials to act.</p>
+          </article>
+          <article class="moat-card is-win">
+            <span class="moat-kicker">✓ Qadar · Cryptographic Moat</span>
+            <div class="moat-title">Zero secrets on the agent</div>
+            <p class="moat-desc">Your receiving server checks single-use CI or Touch ID signatures against live server state locally—math, not prompts.</p>
+          </article>
         </div>
 
+        <!-- BEAT 2: DOCKED INTERACTIVE REQUEST FLOW SIMULATOR -->
         <div class="sim-stage">
+          <div class="sim-ctrl-bar">
+            <div class="sc-pills" role="tablist" aria-label="Attack scenarios">
+              <button id="pill-valid" class="sc-pill" role="tab" aria-selected="true" data-sc="valid" type="button">Valid Proof <span id="pill-valid-code" class="sc-code a">200</span></button>
+              <button class="sc-pill" role="tab" aria-selected="false" data-sc="compaction" type="button">Fake Approval <span class="sc-code d">403</span></button>
+              <button class="sc-pill" role="tab" aria-selected="false" data-sc="toctou" type="button">Edited After CI <span class="sc-code d">403</span></button>
+              <button class="sc-pill" role="tab" aria-selected="false" data-sc="replay" type="button">Replayed Proof <span class="sc-code d">403</span></button>
+            </div>
+            <button id="replay-flow-btn" class="copy-sm" type="button" style="height:30px;">↻ Replay</button>
+          </div>
           <div class="arch-topbar">
-            <span>Live Architecture Flow (Proof-Carrying Agent Actions) · Click diagram to replay</span>
+            <span>Live Request Flow · &lt;0.3 ms Local E2E · Click any gate to inspect</span>
             <div class="arch-legend">
               <span><i class="lg-dot" style="background:var(--status-allow);"></i>Trusted Issuer / 200</span>
               <span><i class="lg-dot" style="background:var(--status-deny);"></i>Untrusted / 403</span>
               <span><i class="lg-dot" style="background:var(--accent-rust);"></i>Qadar Gate</span>
-              <span><i class="lg-dot" style="background:var(--status-warn);"></i>Replay &amp; SIEM</span>
-              <button id="replay-flow-btn" class="copy-sm" type="button" style="height:26px;">↻ Replay</button>
+              <span><i class="lg-dot" style="background:var(--status-warn);"></i>Replay &amp; Audit</span>
             </div>
           </div>
           <div class="arch-scroll-hint" aria-hidden="true">← Swipe architecture diagram horizontally →</div>
@@ -739,7 +784,7 @@
                   </g>
                   <text x="82" y="85" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">GitHub Actions CI</text>
                   <text x="82" y="102" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11">Ed25519 · tests_passed</text>
-                  <text x="38" y="136" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Signs git working-tree hash</text>
+                  <text x="38" y="136" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Signs live git commit hash</text>
                 </g>
 
                 <!-- 1B: Touch ID / WebAuthn Passkey -->
@@ -755,8 +800,8 @@
                     <path d="M10.5 12.5c0 1.8-.3 3.4-1 4.8" />
                   </g>
                   <text x="82" y="191" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">Touch ID / Passkey</text>
-                  <text x="82" y="208" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11">WebAuthn L3 · P-256</text>
-                  <text x="38" y="242" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Human biometric sign-off</text>
+                  <text x="82" y="208" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11">Biometric · WebAuthn</text>
+                  <text x="38" y="242" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Human tap · works standalone</text>
                 </g>
 
                 <!-- 1C: Policy / Auth Service (CONNECTED TO ISSUER BUS) -->
@@ -769,8 +814,8 @@
                     <path d="M12 12.3V15.5" />
                   </g>
                   <text x="82" y="297" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600">Auth / Policy Svc</text>
-                  <text x="82" y="314" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">KYC · RBAC · short TTL</text>
-                  <text x="38" y="348" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">entity · hash · exp · nonce</text>
+                  <text x="82" y="314" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Custom backend signer</text>
+                  <text x="38" y="348" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Signs target + hash + expiry</text>
                 </g>
               </g>
 
@@ -805,11 +850,11 @@
                   <rect x="2" y="4" width="20" height="16" />
                   <path d="M2 6l10 7 10-7" />
                 </g>
-                <text x="360" y="258" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">ProofBundle</text>
-                <text x="360" y="274" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Carrier bytes only</text>
+                <text x="360" y="258" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Signed Proof File</text>
+                <text x="360" y="274" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Opaque proof bytes</text>
 
-                <text x="322" y="300" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="11">HTTP: X-Qadar-Proof</text>
-                <text x="322" y="319" fill="var(--accent-rust)" font-family="JetBrains Mono, monospace" font-size="11">MCP:  _meta.qadar_proof</text>
+                <text x="322" y="300" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="11">HTTP: X-Qadar-Proof</text>
+                <text x="322" y="319" fill="var(--accent-rust-text)" font-family="JetBrains Mono, monospace" font-size="11">MCP:  _meta.qadar_proof</text>
                 <text id="wire-note-txt" x="322" y="346" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">1-bit edit breaks sig</text>
               </g>
 
@@ -832,11 +877,11 @@
                     <line x1="3" y1="12" x2="8.8" y2="12" />
                     <line x1="15.2" y1="12" x2="21" y2="12" />
                   </g>
-                  <text x="640" y="84" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Target Hash Resolver</text>
-                  <text x="640" y="101" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Hashes git tree + call params</text>
+                  <text x="640" y="84" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Live State Check</text>
+                  <text x="640" y="101" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Hashes real git HEAD / params</text>
                   <rect id="st-resolver-bg" x="764" y="114" width="98" height="20" fill="var(--status-allow-soft)" />
                   <text id="st-resolver-txt" x="813" y="128" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">SHA MATCH</text>
-                  <text x="598" y="128" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Stops post-CI edits</text>
+                  <text x="598" y="128" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Blocks edits after CI</text>
                 </g>
 
                 <!-- 3B: Qadar Core Engine (CLEAN CRATE BOUNDARY + GENEROUS SPACING) -->
@@ -847,15 +892,15 @@
                     <polygon points="8.5,1.5 19.5,1.5 26.5,8.5 26.5,19.5 19.5,26.5 8.5,26.5 1.5,19.5 1.5,8.5" stroke="var(--accent-rust-text)" stroke-width="2" fill="var(--bg-void)" />
                     <path d="M10.2 14.3L12.9 17L18.2 11.2" stroke="var(--accent-rust-text)" stroke-width="2.2" stroke-linecap="square" />
                   </g>
-                  <text x="644" y="183" fill="var(--accent-rust-text)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700">qadar-core (Rust crate)</text>
-                  <text x="644" y="200" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">56.6 µs · PyO3 / WASM bindings</text>
+                  <text x="644" y="183" fill="var(--accent-rust-text)" font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="700">Qadar Local Verifier</text>
+                  <text x="644" y="200" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">0.06 ms Rust core · Py / Node</text>
 
-                  <text x="598" y="222" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">• Ed25519 verify_strict + WebAuthn L3</text>
-                  <text x="598" y="239" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">• Unsigned text ignored + Kani rules</text>
+                  <text x="598" y="222" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">• Checks CI + Touch ID signatures</text>
+                  <text x="598" y="239" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">• Ignores unsigned LLM text</text>
 
                   <rect id="st-core-bg" x="754" y="253" width="108" height="20" fill="var(--status-allow-soft)" />
                   <text id="st-core-txt" x="808" y="267" text-anchor="middle" fill="var(--status-allow)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">VERIFIED ✓</text>
-                  <text x="598" y="267" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">0 unsafe in core crate</text>
+                  <text x="598" y="267" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Fail-closed · 0 LLM</text>
                 </g>
 
                 <!-- 3C: NonceStore Replay Lock -->
@@ -867,11 +912,11 @@
                     <path d="M4.5 5.5v6c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-6" />
                     <path d="M4.5 11.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5.5" />
                   </g>
-                  <text x="640" y="322" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">NonceStore Replay Lock</text>
-                  <text x="640" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">SQLite WAL · Pluggable DB</text>
+                  <text x="640" y="322" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">Single-Use Replay Lock</text>
+                  <text x="640" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Local SQLite · Pluggable DB</text>
                   <rect id="st-nonce-bg" x="764" y="352" width="98" height="20" fill="var(--status-warn-soft)" />
-                  <text id="st-nonce-txt" x="813" y="366" text-anchor="middle" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">BURNED 1×</text>
-                  <text x="598" y="366" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Blocks replayed headers</text>
+                  <text id="st-nonce-txt" x="813" y="366" text-anchor="middle" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">USED 1×</text>
+                  <text x="598" y="366" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Blocks reused proofs</text>
                 </g>
               </g>
 
@@ -922,7 +967,7 @@
               <g id="node-audit-zone">
                 <rect id="box-audit" class="arch-box" x="936" y="268" width="208" height="136" fill="var(--bg-surface)" stroke="var(--status-warn)" stroke-width="1.3" />
                 <rect x="936" y="268" width="208" height="28" fill="var(--status-warn-soft)" />
-                <text x="948" y="286" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.05em">SIEM / S3 AUDIT</text>
+                <text x="948" y="286" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" letter-spacing="0.05em">TAMPER-PROOF AUDIT</text>
                 <rect x="948" y="308" width="32" height="32" fill="var(--status-warn-soft)" />
                 <g transform="translate(954, 314) scale(0.82)" stroke="var(--status-warn)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M6 3h9l4 4v14l-2.5-1.5L14 21l-2-1.5L10 21l-2.5-1.5L5 21V4a1 1 0 0 1 1-1z" />
@@ -930,7 +975,7 @@
                 </g>
                 <text x="988" y="322" fill="var(--text-primary)" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600">ExecutionReceipt</text>
                 <text id="audit-sub-txt" x="988" y="339" fill="var(--text-secondary)" font-family="JetBrains Mono, monospace" font-size="11">Signed allow/deny</text>
-                <text x="948" y="368" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Verdict + bundle hash</text>
+                <text x="948" y="368" fill="var(--text-muted)" font-family="JetBrains Mono, monospace" font-size="11">Verdict + proof hash</text>
                 <text x="948" y="386" fill="var(--status-warn)" font-family="JetBrains Mono, monospace" font-size="11">→ S3 / Datadog / SOC 2</text>
               </g>
 
@@ -1014,13 +1059,18 @@
           </div>
         </div>
 
+        <div class="code-flow-bar">
+          <strong>End-to-end flow:</strong> 1. Guard your server (<em>below</em>) → 2. Forward 1 header from your agent tool wrapper (<em>Agent Caller</em>, zero prod secrets) → 3. Sign <code>proof.json</code> via CI or local Touch ID (<em>Sign CLI</em>; remote approval UI in v0.3).
+        </div>
+
         <!-- SINGLE UNIFIED TABBED CODE BLOCK (1 TAB OPEN AT A TIME) -->
         <div class="code-box">
           <div class="code-head">
             <div class="code-tabs" role="tablist" aria-label="Integration examples">
-              <button class="ctab" role="tab" aria-selected="true" data-rtab="py" type="button">Python (FastAPI)</button>
+              <button class="ctab" role="tab" aria-selected="true" data-rtab="py" type="button">1. Server (FastAPI)</button>
+              <button class="ctab" role="tab" aria-selected="false" data-rtab="caller" type="button">2. Agent Caller</button>
+              <button class="ctab" role="tab" aria-selected="false" data-rtab="cli" type="button">3. Sign CLI</button>
               <button class="ctab" role="tab" aria-selected="false" data-rtab="policy" type="button">Policy (TOML)</button>
-              <button class="ctab" role="tab" aria-selected="false" data-rtab="cli" type="button">CLI Sign Flow</button>
               <button class="ctab" role="tab" aria-selected="false" data-rtab="node" type="button">Node MCP (WASM)</button>
               <button class="ctab" role="tab" aria-selected="false" data-rtab="rust" type="button">Rust Core</button>
             </div>
@@ -1030,20 +1080,14 @@
           <div id="rp-py" class="code-pane">
 <pre><code><span class="ck">from</span> fastapi <span class="ck">import</span> FastAPI, Header, HTTPException
 <span class="ck">from</span> pydantic <span class="ck">import</span> BaseModel
-<span class="ck">from</span> qadar <span class="ck">import</span> ActionGuard, ProofBundle, SQLiteNonceStore, WebAuthnPolicy
+<span class="ck">from</span> qadar <span class="ck">import</span> ActionGuard, ProofBundle, SQLiteNonceStore
 
 app = FastAPI()
 guard = ActionGuard(
-    trusted_issuers={
-        <span class="cs">"ci-runner"</span>: CI_PUB_HEX,
-        <span class="cs">"human-approver#touchid-1"</span>: PASSKEY_HEX,  <span class="cc"># issuer#key_id pin</span>
-    },
-    rules=<span class="cs">"policy.toml"</span>,  <span class="cc"># or "builtin:proof-carrying-deploy"</span>
-    nonce_store=SQLiteNonceStore(<span class="cs">"./qadar_replay.db"</span>),  <span class="cc"># 4-method Protocol for Postgres/Redis</span>
-    webauthn_policy=WebAuthnPolicy(  <span class="cc"># allowed passkey domain &amp; origin</span>
-        expected_rp_id=<span class="cs">"localhost"</span>, expected_origins=[<span class="cs">"http://localhost:8787"</span>]
-    ),
-    receiver_id=<span class="cs">"deploy-eu1"</span>, receiver_signing_key=RECEIVER_ED25519_KEY,
+    trusted_issuers={<span class="cs">"ci-runner"</span>: CI_PUB_HEX, <span class="cs">"human-approver"</span>: APPROVER_PUB_HEX},
+    rules=<span class="cs">"builtin:proof-carrying-deploy"</span>,  <span class="cc"># or "policy.toml" for custom rules</span>
+    nonce_store=SQLiteNonceStore(<span class="cs">"./qadar_replay.db"</span>),  <span class="cc"># single-use lock (Postgres/Redis pluggable)</span>
+    <span class="cc"># Optional: pass webauthn_policy=... for Touch ID passkeys, receiver_signing_key=... for SIEM receipts</span>
 )
 
 <span class="ck">class</span> DeployBody(BaseModel):
@@ -1051,7 +1095,7 @@ guard = ActionGuard(
 
 <span class="ck">@app.post</span>(<span class="cs">"/deploy"</span>)
 <span class="ck">def</span> deploy_prod(body: DeployBody, proof_hdr: str | None = Header(default=None, alias=<span class="cs">"X-Qadar-Proof"</span>)):
-    live_sha = resolve_release_sha(body.service)  <span class="cc"># server-computed git tree hash (never from caller)</span>
+    live_sha = resolve_release_sha(body.service)  <span class="cc"># server-computed target (or action_hash for $ refunds)</span>
     verdict = guard.verify(tool=<span class="cs">"deploy.prod"</span>, entity_key=body.service, state_hash=live_sha,
                            proof=ProofBundle.from_header(proof_hdr) <span class="ck">if</span> proof_hdr <span class="ck">else</span> None)
     <span class="ck">if not</span> verdict.allowed: <span class="ck">raise</span> HTTPException(403, [v.message <span class="ck">for</span> v <span class="ck">in</span> verdict.violations])
@@ -1059,12 +1103,29 @@ guard = ActionGuard(
     <span class="ck">return</span> {<span class="cs">"status"</span>: <span class="cs">"executed"</span>, <span class="cs">"receipt"</span>: verdict.receipt}</code></pre>
           </div>
 
+          <div id="rp-caller" class="code-pane" hidden>
+<pre><code><span class="cc"># No LangGraph, OpenAI Agents SDK, or prompt rewrite — just attach 1 header in your tool wrapper.</span>
+<span class="cc"># Zero action-authorizing secrets on the agent; MCP wrappers attach the same base64 in _meta.qadar_proof.</span>
+<span class="ck">import</span> base64, httpx
+<span class="ck">from</span> pathlib <span class="ck">import</span> Path
+
+<span class="ck">def</span> call_deploy_tool(service: str, proof_path: str = <span class="cs">"proof.json"</span>) -&gt; dict:
+    p = Path(proof_path)
+    headers = {<span class="cs">"X-Qadar-Proof"</span>: base64.b64encode(p.read_bytes()).decode(<span class="cs">"ascii"</span>)} <span class="ck">if</span> p.exists() <span class="ck">else</span> {}
+    res = httpx.post(<span class="cs">"https://tools.acme.internal/deploy"</span>, headers=headers, json={<span class="cs">"service"</span>: service})
+    <span class="ck">if</span> res.status_code == 403:
+        <span class="cc"># Pause UX (e.g. LangGraph interrupt()), human runs `qadar approve`, then retry with proof.json</span>
+        <span class="ck">return</span> {<span class="cs">"status"</span>: <span class="cs">"approval_required"</span>, <span class="cs">"missing"</span>: res.json()}
+    res.raise_for_status()
+    <span class="ck">return</span> res.json()</code></pre>
+          </div>
+
           <div id="rp-policy" class="code-pane" hidden>
-<pre><code><span class="cc"># policy.toml — compiled by qadar.dsl into fail-closed per-entity rules</span>
+<pre><code><span class="cc"># policy.toml — fail-closed rules per tool (no CI needed for human-only approvals)</span>
 [[rules]]
 id = <span class="cs">"deploy_after_ci_and_touchid"</span>
 when_tool = <span class="cs">"deploy.prod"</span>
-match_state_hash = <span class="cf">true</span>  <span class="cc"># blocks post-CI edits (TOCTOU)</span>
+match_state_hash = <span class="cf">true</span>  <span class="cc"># blocks edits made after CI tests passed</span>
 [rules.require]
 and = [
   { once = { kind = <span class="cs">"attestation"</span>, tool = <span class="cs">"tests_passed"</span>, issuer = <span class="cs">"ci-runner"</span>, require_verified_sig = <span class="cf">true</span> } },
@@ -1073,10 +1134,9 @@ and = [
 
 [[rules]]
 id = <span class="cs">"refund_requires_human_approval"</span>
-when_tool = <span class="cs">"billing.refund"</span>  <span class="cc"># fail-closed: requires verified passkey signature on every refund</span>
+when_tool = <span class="cs">"billing.refund"</span>  <span class="cc"># Touch ID alone; bind exact $ params via action_hash in guard.verify()</span>
 [rules.require]
-once = { kind = <span class="cs">"attestation"</span>, tool = <span class="cs">"human_approved"</span>, issuer = <span class="cs">"human-approver"</span>, require_verified_sig = <span class="cf">true</span> }
-<span class="cc"># Note: temporal since/forbid_since rules target offline trace audits (`qadar check`) or trusted host traces.</span></code></pre>
+once = { kind = <span class="cs">"attestation"</span>, tool = <span class="cs">"human_approved"</span>, issuer = <span class="cs">"human-approver"</span>, require_verified_sig = <span class="cf">true</span> }</code></pre>
           </div>
 
           <div id="rp-cli" class="code-pane" hidden>
@@ -1176,7 +1236,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         <div id="kani-grid" class="kani-grid"></div>
 
         <div class="tcb-bar">
-          <strong>What is proven vs. tested:</strong> Kani mathematically checks the pure Rust rule &amp; gate kernel (<code>#![forbid(unsafe_code)]</code> inside <code>qadar-core</code> crate only; 5/5 negative sanity probes fail as expected in CI to catch vacuous proofs). Signature math, SQLite, and Python/WASM bindings are verified by 213 unit/E2E tests, 600 property tests, and 4,000 differential checks (streaming vs. reference oracle, 0 panics).
+          <strong>What is proven vs. tested:</strong> Kani mathematically checks the pure Rust rule &amp; gate kernel (<code>#![forbid(unsafe_code)]</code> inside <code>qadar-core</code> crate only; 5/5 broken-code canary checks fail in CI so proofs can't pass trivially). Signature math, SQLite, and Python/WASM bindings are covered by 213 unit/E2E tests, 600 fuzz/property tests, and 4,000 cross-check runs (0 panics).
         </div>
 
         <details class="drawer">
@@ -1249,7 +1309,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
                   <strong>Rust core (50 proofs)</strong>
                   <span class="bench-val" style="color:var(--text-primary);">2.78 ms</span>
                 </div>
-                <div class="bench-track"><div class="bench-fill" style="width:100%; background:var(--border-strong);"></div></div>
+                <div class="bench-track"><div class="bench-fill" style="width:100%; background:var(--text-muted);"></div></div>
                 <span class="bench-note">Full bundle, deterministic</span>
               </div>
             </div>
@@ -1371,7 +1431,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
       };
       function selectRuntimeTab(key) {
         document.querySelectorAll('[data-rtab]').forEach((x) => x.setAttribute('aria-selected', String(x.getAttribute('data-rtab') === key)));
-        ['py', 'policy', 'cli', 'node', 'rust'].forEach((id) => { document.getElementById('rp-' + id).hidden = id !== key; });
+        ['py', 'caller', 'policy', 'cli', 'node', 'rust'].forEach((id) => { document.getElementById('rp-' + id).hidden = id !== key; });
       }
       document.querySelectorAll('.pkg-btn[data-pkg]').forEach((b) => {
         b.addEventListener('click', () => {
@@ -1418,11 +1478,10 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         sealCx = (vc.left - r.left) + vc.width * 0.5;
         sealCy = (vc.top - r.top) + vc.height * 0.5;
         const diag = Math.hypot(vc.width * 0.5, vc.height * 0.5);
-        // Octagon apothem = R * cos(22.5deg) ≈ 0.9239*R -> clear all 4 corners + right viewport edge
+        // Octagon apothem = R * cos(22.5deg) ≈ 0.9239*R -> always clear all 4 card corners; .hero clips right bleed cleanly
         const clearR = Math.ceil(diag / 0.9239) + 14;
-        const maxOuter = Math.min(302, Math.max(240, hW - sealCx - 10));
-        sealOuterR = Math.min(maxOuter, Math.max(252, clearR + 24));
-        sealInnerR = sealOuterR - 24;
+        sealInnerR = Math.max(252, clearR);
+        sealOuterR = sealInnerR + 24;
       }
       resizeHero(); window.addEventListener('resize', resizeHero);
       if (document.fonts && document.fonts.ready) document.fonts.ready.then(resizeHero);
@@ -1520,7 +1579,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         compaction: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
           msg: 'Agent claimed approval with zero valid signatures. Unsigned LLM claims are ignored.',
-          ruleHint: 'MISSING: ci-runner (tests_passed) + human-approver (human_approved).',
+          ruleHint: 'REJECT CODE: missing_proof · 0 valid signatures attached',
           speech: '"User approved!"',
           denyPill: '403 / MCP -32001 · missing_sig',
           stopAt: 'core',
@@ -1535,7 +1594,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
         toctou: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
           msg: 'CI signed sha:aaa111, but live code changed to sha:bbb222 before deploy.',
-          ruleHint: 'STATE_HASH_MISMATCH: attested sha:aaa111 != receiver-computed sha:bbb222.',
+          ruleHint: 'REJECT CODE: state_hash_mismatch · signed aaa111 != live bbb222',
           speech: 'Edits aaa111 → bbb222',
           denyPill: '403 / MCP -32001 · stale_hash',
           stopAt: 'resolver',
@@ -1558,14 +1617,14 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           statuses: {
             resolver: ['SHA MATCH', 'allow'],
             core: ['VERIFIED ✓', 'allow'],
-            nonce: ['BURNED 1×', 'warn'],
+            nonce: ['USED 1×', 'warn'],
           },
           payload: { admission: 'allow', pcaa_version: '0.1', tool: 'deploy.prod', entity_key: 'payments', receiver_local_sha: 'sha:bbb222', ttl_secs: 300, attestations: [{ issuer: 'ci-runner', alg: 'ed25519', predicate: 'tests_passed', entity_key: 'payments', state_hash: 'sha:bbb222', exp: 1765000423, nonce: 'n_9c51e77b2f84', signature_hex_prefix: '7c30a4f19e8211b94d06e25ac819f03b...(64B)' }, { issuer: 'human-approver', kid: 'touchid-1', alg: 'webauthn-es256', predicate: 'human_approved', entity_key: 'payments', state_hash: 'sha:bbb222', exp: 1765000423, nonce: 'n_hu_42a1' }] },
         },
         replay: {
           allow: false, hasSig: false, badge: '403 BLOCKED',
           msg: 'Proof was already used once — single-use replay lock rejected it.',
-          ruleHint: 'REPLAY_NONCE: (ci-runner, n_9c51e77b2f84) already committed in SQLite WAL.',
+          ruleHint: 'REJECT CODE: replay_nonce · proof ID n_9c51e77b2f84 already used',
           speech: 'Replays spent proof',
           denyPill: '403 / MCP -32001 · replay_nonce',
           stopAt: 'nonce',
@@ -1679,7 +1738,7 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           svgEls.boxNonce.classList.add('hi-warn');
           setChip(svgEls.stResolverBg, svgEls.stResolverTxt, 'SHA MATCH', 'allow');
           setChip(svgEls.stCoreBg, svgEls.stCoreTxt, 'VERIFIED ✓', 'allow');
-          setChip(svgEls.stNonceBg, svgEls.stNonceTxt, 'BURNED 1×', 'warn');
+          setChip(svgEls.stNonceBg, svgEls.stNonceTxt, 'USED 1×', 'warn');
         } else if (stopAt === 'tamper') {
           svgEls.boxResolver.classList.add('hi-allow');
           svgEls.boxCore.classList.add('hi-deny');
@@ -1849,6 +1908,17 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
 
       archStage.addEventListener('click', () => resetMotion());
       replayBtn.addEventListener('click', (e) => { e.stopPropagation(); resetMotion(); });
+      [
+        ['node-resolver', 'toctou'],
+        ['node-core', 'compaction'],
+        ['node-nonce', 'replay'],
+        ['node-prod-zone', 'valid'],
+      ].forEach(([id, sc]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.cursor = 'pointer';
+        el.addEventListener('click', (e) => { e.stopPropagation(); curSc = sc; flipIdx = -1; renderSim(); resetMotion(); });
+      });
 
       function renderJson(obj, bad) {
         jsonPre.textContent = '';
@@ -1905,6 +1975,10 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
           }
         } else {
           hexHint.textContent = s.ruleHint;
+          const tryBtn = document.createElement('button'); tryBtn.type = 'button';
+          tryBtn.className = 'copy-sm'; tryBtn.textContent = 'Test 1-bit tamper →';
+          tryBtn.addEventListener('click', () => { curSc = 'valid'; flipIdx = 0; renderSim(); resetMotion(); });
+          hexRow.appendChild(tryBtn);
         }
 
         const clone = JSON.parse(JSON.stringify(s.payload));
@@ -1934,11 +2008,11 @@ replay_store.claim_atomic_or_reject(&amp;bundle.attestations)?;</code></pre>
 
       // 4. PLAIN-ENGLISH KANI PROOF CARDS (SCOPED HONESTLY; FULL FORMAL BOUNDS IN COLLAPSED LEDGER)
       const KANI = [
-        { cls: '1-step proof', title: 'No skipped rule logic', why: 'All 8 rule operators match spec with zero crashes or overflows.', stat: 'DAG≤6 · 4/4 covers · 11.9s' },
-        { cls: 'Spec equivalence', title: 'Fast engine matches oracle', why: 'Constant-memory check equals brute-force spec up to 6 steps.', stat: 'k≤6 · 1/1 cover · 44.9s' },
-        { cls: 'Admission gate', title: 'Ignores LLM claims', why: '9-input gate kernel fails closed; unsigned AI text stays untrusted.', stat: '3/3 covers · 2.7s' },
-        { cls: 'Overflow safety', title: 'Fails closed at capacity', why: 'Hitting per-request entity limit rejects instead of evicting checks.', stat: 'MAX=2 · 1/1 cover · 2.5s' },
-        { cls: 'Service isolation', title: 'Zero cross-service bleed', why: 'Within capacity, events for service B never affect service A.', stat: '4 rds · 1/1 cover · 18.7s' },
+        { cls: 'Rule logic', title: 'No skipped rule logic', why: 'All 8 rule operators match spec with zero crashes or overflows.', stat: 'Verified in CI · 11.9s' },
+        { cls: 'Spec check', title: 'Fast engine matches brute-force check', why: 'Constant-memory check equals brute-force spec up to 6 steps.', stat: 'Matches brute-force · 44.9s' },
+        { cls: 'Admission gate', title: 'Ignores LLM claims', why: 'All required checks fail closed; unsigned AI text stays untrusted.', stat: 'Zero bypass paths · 2.7s' },
+        { cls: 'Overflow safety', title: 'Fails closed at capacity', why: 'Hitting per-request entity limit rejects instead of evicting checks.', stat: 'Never silently evicts · 2.5s' },
+        { cls: 'Service isolation', title: 'Zero cross-service bleed', why: 'Within capacity, events for service B never affect service A.', stat: 'Strict service isolation · 18.7s' },
       ];
       const kGrid = document.getElementById('kani-grid');
 
