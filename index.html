@@ -1019,7 +1019,7 @@
       user-select: none;
     }
 
-    /* ── Technical Architecture Flow Section ───────────────────────── */
+    /* ── Plain-English Liquid Sankey Architecture Section ──────────── */
     .arch-controls {
       display: flex;
       align-items: stretch;
@@ -1062,7 +1062,7 @@
       border-color: var(--ink);
       background: var(--ink);
       color: var(--bg);
-      box-shadow: 2px 2px 0 var(--cobalt);
+      box-shadow: 2px 2px 0 #10B981;
     }
 
     .arch-btn.active.is-reject {
@@ -1121,13 +1121,21 @@
     #arch-svg {
       display: block;
       width: 100%;
-      min-width: 820px;
+      min-width: 780px;
       height: auto;
-      font-family: var(--font-mono);
+      font-family: var(--font-body);
     }
 
-    .arch-stage-rect {
-      transition: fill 160ms var(--ease-out), stroke 160ms var(--ease-out);
+    .sankey-band {
+      transition: stroke-width 240ms var(--ease-out), stroke-opacity 240ms var(--ease-out);
+    }
+
+    .sankey-line {
+      transition: stroke-opacity 240ms var(--ease-out), stroke-width 240ms var(--ease-out);
+    }
+
+    .sankey-pill {
+      transition: opacity 220ms var(--ease-out), stroke 220ms var(--ease-out), fill 220ms var(--ease-out);
     }
 
     .arch-telemetry {
@@ -1136,27 +1144,27 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px 16px;
-      padding: 12px 18px;
+      padding: 13px 18px;
       border-top: 1.5px solid var(--ink);
       background: var(--ink);
       color: var(--bg);
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 13px;
     }
 
     .arch-tel-left {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex: 1 1 380px;
+      gap: 12px;
+      flex: 1 1 420px;
       min-width: 0;
     }
 
     .arch-tel-badge {
-      font-size: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.06em;
-      padding: 2px 7px;
+      padding: 3px 8px;
       white-space: nowrap;
       background: var(--cobalt);
       color: var(--bg);
@@ -1178,44 +1186,15 @@
       min-width: 0;
     }
 
-    .arch-tel-budget {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
+    .arch-tel-speed {
+      font-family: var(--font-mono);
       font-size: 11px;
-      color: rgba(251, 251, 249, 0.55);
-      white-space: nowrap;
-    }
-
-    .arch-step-us {
-      padding: 1px 5px;
-      border: 1px solid rgba(251, 251, 249, 0.16);
-      color: rgba(251, 251, 249, 0.55);
-    }
-
-    .arch-step-us.is-pass {
-      border-color: var(--lime);
-      color: var(--lime);
       font-weight: 600;
-    }
-
-    .arch-step-us.is-active {
-      border-color: var(--cobalt);
-      background: var(--cobalt);
-      color: var(--bg);
-      font-weight: 700;
-    }
-
-    .arch-step-us.is-fail {
-      border-color: var(--crimson);
-      background: var(--crimson);
-      color: var(--bg);
-      font-weight: 700;
-    }
-
-    .arch-step-sep {
-      color: rgba(251, 251, 249, 0.35);
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border: 1px solid rgba(183, 245, 0, 0.45);
+      color: var(--lime);
+      white-space: nowrap;
     }
 
     /* 3-Tab Code Integration */
@@ -1984,230 +1963,127 @@
       </div>
     </section>
 
-    <!-- ── Section 01.5: Technical Architecture Flow ────────────────── -->
+    <!-- ── Section 01.5: How It Fits In Your Stack (Liquid Sankey) ──── -->
     <section class="section" id="architecture" aria-labelledby="architecture-title">
       <div class="section-head">
-        <div class="section-index">01.5 // TECHNICAL ARCHITECTURE</div>
+        <div class="section-index">01.5 // HOW IT FITS IN YOUR STACK</div>
         <div>
-          <h2 class="section-title" id="architecture-title">Where Qadar sits in your stack.</h2>
+          <h2 class="section-title" id="architecture-title">Where Qadar sits &mdash; in plain English.</h2>
           <p class="section-desc">
-            Qadar never sits inside the LLM prompt. It runs locally inside your receiving API or MCP server, verifying upstream cryptographic proofs before any side effect executes.
+            Qadar sits on your own server right before the action runs. It checks real approvals in under 0.1 ms, so an AI can never talk its way into a deploy or refund.
           </p>
         </div>
       </div>
 
       <div class="arch-controls">
-        <div class="arch-btn-group" role="group" aria-label="Architecture flow scenarios">
+        <div class="arch-btn-group" role="group" aria-label="Plain-English approval scenarios">
           <button type="button" class="arch-btn active" data-arch-scenario="valid">
-            <span class="arch-btn-label">Valid Dual Proof</span>
+            <span class="arch-btn-label">Real Approval</span>
             <span class="scenario-code code-200">200</span>
           </button>
-          <button type="button" class="arch-btn is-reject" data-arch-scenario="injected">
-            <span class="arch-btn-label">Prompt-Injected Claim</span>
+          <button type="button" class="arch-btn is-reject" data-arch-scenario="fake">
+            <span class="arch-btn-label">AI Made It Up</span>
             <span class="scenario-code code-403">403</span>
           </button>
-          <button type="button" class="arch-btn is-reject" data-arch-scenario="stale">
-            <span class="arch-btn-label">Stale SHA / Amount Swap</span>
+          <button type="button" class="arch-btn is-reject" data-arch-scenario="changed">
+            <span class="arch-btn-label">Code or Amount Changed</span>
             <span class="scenario-code code-403">403</span>
           </button>
-          <button type="button" class="arch-btn is-reject" data-arch-scenario="replay">
-            <span class="arch-btn-label">Replayed Nonce</span>
+          <button type="button" class="arch-btn is-reject" data-arch-scenario="reused">
+            <span class="arch-btn-label">Reused Old Approval</span>
             <span class="scenario-code code-403">403</span>
           </button>
         </div>
-        <button type="button" class="arch-replay-btn" id="arch-replay-btn">&#8635; Replay Flow</button>
+        <button type="button" class="arch-replay-btn" id="arch-replay-btn">&#8635; Replay</button>
       </div>
 
       <div class="arch-frame">
         <div class="arch-scroll">
-          <svg id="arch-svg" viewBox="0 0 1120 330" role="img" aria-label="Layered architecture flow showing upstream issuers, untrusted LLM courier, local Qadar Rust verification stages inside the receiving API, and 200 or 403 outcomes">
-            <defs>
-              <marker id="arr-muted" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,1 L7,4 L0,7 Z" fill="#C9C6BC"></path>
-              </marker>
-              <marker id="arr-cobalt" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,1 L7,4 L0,7 Z" fill="#0047FF"></path>
-              </marker>
-              <marker id="arr-crimson" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-                <path d="M0,1 L7,4 L0,7 Z" fill="#DC2626"></path>
-              </marker>
-            </defs>
+          <svg id="arch-svg" viewBox="0 0 1120 300" role="img" aria-label="Liquid Sankey flow showing Real Approval, AI Agent, Qadar Gate on your server, forking upward to Runs Safely 200 or downward to Blocked Safely 403">
+            <!-- Subtle bone-white canvas backdrop -->
+            <rect x="0" y="0" width="1120" height="300" fill="#FBFBF9"></rect>
 
-            <!-- Background Swiss grid hairline -->
-            <rect x="0" y="0" width="1120" height="330" fill="#FBFBF9"></rect>
+            <!-- Soft organic liquid trunk (wide translucent + crisp inner curve) -->
+            <path id="sankey-trunk-band" class="sankey-band" d="M 122,150 L 730,150" fill="none" stroke="#0047FF" stroke-width="38" stroke-opacity="0.14" stroke-linecap="round"></path>
+            <path id="sankey-trunk-line" class="sankey-line" d="M 122,150 L 730,150" fill="none" stroke="#0047FF" stroke-width="2.5" stroke-opacity="0.82" stroke-linecap="round"></path>
 
-            <!-- ═══ LAYER 1 · UPSTREAM ISSUERS ═══ -->
-            <g id="arch-layer-1">
-              <rect x="10" y="14" width="206" height="302" fill="#FFFFFF" stroke="#111111" stroke-width="1"></rect>
-              <rect x="10" y="14" width="206" height="38" fill="#F4F3EE" stroke="#111111" stroke-width="1"></rect>
-              <text x="20" y="30" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#111111">LAYER 1 &middot; UPSTREAM ISSUERS</text>
-              <text x="20" y="44" font-size="8.5" font-weight="600" letter-spacing="0.06em" fill="#0047FF">HOLD PRIVATE KEYS</text>
+            <!-- Upper Fork: Runs Safely (200) -->
+            <path id="sankey-allow-band" class="sankey-band" d="M 730,150 C 792,150 794,72 868,72" fill="none" stroke="#10B981" stroke-width="34" stroke-opacity="0.22" stroke-linecap="round"></path>
+            <path id="sankey-allow-line" class="sankey-line" d="M 730,150 C 792,150 794,72 868,72" fill="none" stroke="#10B981" stroke-width="2.5" stroke-opacity="0.95" stroke-linecap="round"></path>
 
-              <!-- Issuer 1A: GitHub CI -->
-              <rect id="arch-issuer-ci" x="22" y="68" width="182" height="86" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1"></rect>
-              <text x="32" y="88" font-size="11" font-weight="700" fill="#111111">GitHub CI (Ed25519)</text>
-              <text x="32" y="104" font-size="9" fill="#4E525A">ci-runner#ed25519-1</text>
-              <rect x="32" y="116" width="132" height="20" fill="#111111"></rect>
-              <text x="39" y="129" font-size="9" font-weight="600" fill="#B7F500">signs tests_passed</text>
+            <!-- Lower Fork: Blocked Safely (403) -->
+            <path id="sankey-block-band" class="sankey-band" d="M 730,150 C 792,150 794,228 868,228" fill="none" stroke="#DC2626" stroke-width="16" stroke-opacity="0.08" stroke-linecap="round"></path>
+            <path id="sankey-block-line" class="sankey-line" d="M 730,150 C 792,150 794,228 868,228" fill="none" stroke="#DC2626" stroke-width="2" stroke-opacity="0.28" stroke-linecap="round"></path>
 
-              <!-- Issuer 1B: Touch ID -->
-              <rect id="arch-issuer-touchid" x="22" y="172" width="182" height="86" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1"></rect>
-              <text x="32" y="192" font-size="11" font-weight="700" fill="#111111">Touch ID (WebAuthn)</text>
-              <text x="32" y="208" font-size="9" fill="#4E525A">P-256 &middot; touchid-1</text>
-              <rect x="32" y="220" width="144" height="20" fill="#111111"></rect>
-              <text x="39" y="233" font-size="9" font-weight="600" fill="#B7F500">signs human_approved</text>
+            <!-- Hidden continuous guide paths for smooth pearl getPointAtLength() sampling -->
+            <path id="sankey-guide-allow" d="M 122,150 L 730,150 C 792,150 794,72 868,72" fill="none" stroke="none"></path>
+            <path id="sankey-guide-block-full" d="M 122,150 L 730,150 C 792,150 794,228 868,228" fill="none" stroke="none"></path>
+            <path id="sankey-guide-block-agent" d="M 368,150 L 730,150 C 792,150 794,228 868,228" fill="none" stroke="none"></path>
 
-              <text x="22" y="298" font-size="8.5" font-weight="600" letter-spacing="0.05em" fill="#4E525A">OFFLINE FROM LLM CONTEXT</text>
-            </g>
-
-            <!-- ═══ LAYER 2 · UNTRUSTED LLM / AGENT ═══ -->
-            <g id="arch-layer-2">
-              <rect x="254" y="14" width="206" height="302" fill="#F4F3EE" stroke="#4E525A" stroke-width="1.2" stroke-dasharray="5 4"></rect>
-              <text x="264" y="30" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#111111">LAYER 2 &middot; UNTRUSTED LLM</text>
-              <text x="264" y="44" font-size="8.5" font-weight="700" letter-spacing="0.06em" fill="#DC2626">0 KEYS &middot; QUARANTINE</text>
-              <line x1="254" y1="52" x2="460" y2="52" stroke="#C9C6BC" stroke-width="1" stroke-dasharray="4 3"></line>
-
-              <!-- Courier Box -->
-              <rect id="arch-llm-box" x="266" y="68" width="182" height="122" fill="#FFFFFF" stroke="#C9C6BC" stroke-width="1"></rect>
-              <text x="276" y="88" font-size="10.5" font-weight="700" fill="#111111">LLM Context + MCP Host</text>
-              <text x="276" y="106" font-size="9" fill="#4E525A">Carries opaque proof bytes:</text>
-              <rect x="276" y="116" width="162" height="24" fill="#111111"></rect>
-              <text x="284" y="132" font-size="9.5" font-weight="600" fill="#FBFBF9">X-Qadar-Proof: &lt;b64&gt;</text>
-              <text id="arch-llm-note" x="276" y="160" font-size="8.5" font-weight="600" fill="#4E525A">COURIER ONLY &middot; NO KEYS</text>
-              <text x="276" y="176" font-size="8.5" fill="#4E525A">Cannot mint or alter sigs</text>
-
-              <!-- Prompt Injection Quarantine Box -->
-              <rect id="arch-clamp-box" x="266" y="204" width="182" height="58" fill="#FFFFFF" stroke="#DC2626" stroke-width="1" stroke-dasharray="3 3"></rect>
-              <text x="276" y="222" font-size="8.5" font-weight="700" fill="#4E525A">PROMPT TEXT / TOOL ARGS</text>
-              <rect id="arch-clamp-pill" x="276" y="232" width="144" height="20" fill="rgba(220,38,38,0.08)"></rect>
-              <text id="arch-clamp-text" x="284" y="245" font-size="9" font-weight="700" letter-spacing="0.04em" fill="#DC2626">CLAMPED: UNTRUSTED</text>
-
-              <text x="266" y="298" font-size="8.5" font-weight="600" letter-spacing="0.05em" fill="#4E525A">OUTSIDE TCB BOUNDARY</text>
-            </g>
-
-            <!-- ═══ LAYER 3 · YOUR RECEIVING API — QADAR SITS HERE ═══ -->
-            <g id="arch-layer-3">
-              <rect x="498" y="14" width="364" height="302" fill="#FFFFFF" stroke="#0047FF" stroke-width="2"></rect>
-              <rect x="498" y="14" width="364" height="38" fill="#0047FF"></rect>
-              <text x="510" y="37" font-size="9.5" font-weight="700" letter-spacing="0.05em" fill="#FFFFFF">LAYER 3 &middot; YOUR API &mdash; QADAR SITS HERE</text>
-              <rect x="738" y="22" width="114" height="22" fill="#B7F500"></rect>
-              <text x="795" y="36" font-size="9" font-weight="700" text-anchor="middle" fill="#111111">56.6 &micro;s RUST CORE</text>
-
-              <!-- Internal stage connectors -->
-              <line x1="676" y1="108" x2="676" y2="120" stroke="#C9C6BC" stroke-width="1.2" marker-end="url(#arr-muted)"></line>
-              <line x1="676" y1="162" x2="676" y2="174" stroke="#C9C6BC" stroke-width="1.2" marker-end="url(#arr-muted)"></line>
-              <line x1="676" y1="216" x2="676" y2="228" stroke="#C9C6BC" stroke-width="1.2" marker-end="url(#arr-muted)"></line>
-
-              <!-- Stage 3A -->
-              <g id="arch-stage-3a">
-                <rect id="arch-rect-3a" class="arch-stage-rect" x="514" y="66" width="324" height="42" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1.2"></rect>
-                <text id="arch-title-3a" x="526" y="84" font-size="10.5" font-weight="700" fill="#111111">3A &middot; Compute Live Hash</text>
-                <text x="526" y="99" font-size="8.5" fill="#4E525A">Server reads live git SHA / refund $</text>
-                <rect id="arch-pill-3a" x="774" y="76" width="54" height="22" fill="#F4F3EE" stroke="#E2E0D8" stroke-width="1"></rect>
-                <text id="arch-us-3a" x="801" y="90" font-size="9" font-weight="700" text-anchor="middle" fill="#4E525A">4.1 &micro;s</text>
+            <!-- 3 Smooth Glowing Pearls (concentric circles, zero shadowBlur) -->
+            <g id="sankey-pearls" aria-hidden="true">
+              <g id="sankey-pearl-0" transform="translate(122,150)">
+                <circle class="pearl-halo" cx="0" cy="0" r="12" fill="#10B981" opacity="0.22"></circle>
+                <circle class="pearl-mid" cx="0" cy="0" r="7" fill="#10B981" opacity="0.45"></circle>
+                <circle class="pearl-core" cx="0" cy="0" r="4" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"></circle>
               </g>
-
-              <!-- Stage 3B -->
-              <g id="arch-stage-3b">
-                <rect id="arch-rect-3b" class="arch-stage-rect" x="514" y="120" width="324" height="42" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1.2"></rect>
-                <text id="arch-title-3b" x="526" y="138" font-size="10.5" font-weight="700" fill="#111111">3B &middot; Ed25519 + WebAuthn</text>
-                <text x="526" y="153" font-size="8.5" fill="#4E525A">Strict verify pinned &lt;issuer&gt;#&lt;kid&gt;</text>
-                <rect id="arch-pill-3b" x="774" y="130" width="54" height="22" fill="#F4F3EE" stroke="#E2E0D8" stroke-width="1"></rect>
-                <text id="arch-us-3b" x="801" y="144" font-size="9" font-weight="700" text-anchor="middle" fill="#4E525A">21.8 &micro;s</text>
+              <g id="sankey-pearl-1" transform="translate(368,150)">
+                <circle class="pearl-halo" cx="0" cy="0" r="12" fill="#10B981" opacity="0.22"></circle>
+                <circle class="pearl-mid" cx="0" cy="0" r="7" fill="#10B981" opacity="0.45"></circle>
+                <circle class="pearl-core" cx="0" cy="0" r="4" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"></circle>
               </g>
-
-              <!-- Stage 3C -->
-              <g id="arch-stage-3c">
-                <rect id="arch-rect-3c" class="arch-stage-rect" x="514" y="174" width="324" height="42" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1.2"></rect>
-                <text id="arch-title-3c" x="526" y="192" font-size="10.5" font-weight="700" fill="#111111">3C &middot; Kani FO-LTL Rule</text>
-                <text x="526" y="207" font-size="8.5" fill="#4E525A">Check order, scope &amp; state-hash match</text>
-                <rect id="arch-pill-3c" x="774" y="184" width="54" height="22" fill="#F4F3EE" stroke="#E2E0D8" stroke-width="1"></rect>
-                <text id="arch-us-3c" x="801" y="198" font-size="9" font-weight="700" text-anchor="middle" fill="#4E525A">26.3 &micro;s</text>
-              </g>
-
-              <!-- Stage 3D -->
-              <g id="arch-stage-3d">
-                <rect id="arch-rect-3d" class="arch-stage-rect" x="514" y="228" width="324" height="42" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1.2"></rect>
-                <text id="arch-title-3d" x="526" y="246" font-size="10.5" font-weight="700" fill="#111111">3D &middot; SQLite WAL Nonce</text>
-                <text x="526" y="261" font-size="8.5" fill="#4E525A">Atomic burn-once replay guard</text>
-                <rect id="arch-pill-3d" x="774" y="238" width="54" height="22" fill="#F4F3EE" stroke="#E2E0D8" stroke-width="1"></rect>
-                <text id="arch-us-3d" x="801" y="252" font-size="9" font-weight="700" text-anchor="middle" fill="#4E525A">4.4 &micro;s</text>
-              </g>
-
-              <!-- Fail-closed abort rail label -->
-              <text x="514" y="298" font-size="8.5" font-weight="700" letter-spacing="0.05em" fill="#DC2626">FAIL-CLOSED ABORT RAIL &rarr;</text>
-            </g>
-
-            <!-- ═══ LAYER 4 · OUTCOME & AUDIT ═══ -->
-            <g id="arch-layer-4">
-              <rect x="902" y="14" width="208" height="302" fill="#FFFFFF" stroke="#111111" stroke-width="1"></rect>
-              <rect x="902" y="14" width="208" height="30" fill="#F4F3EE" stroke="#111111" stroke-width="1"></rect>
-              <text x="912" y="33" font-size="9" font-weight="700" letter-spacing="0.06em" fill="#111111">LAYER 4 &middot; OUTCOME &amp; AUDIT</text>
-
-              <!-- Top Outcome: 200 EXECUTED -->
-              <g id="arch-out-200">
-                <rect id="arch-200-box" x="912" y="54" width="188" height="118" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1.5"></rect>
-                <rect id="arch-200-bar" x="912" y="54" width="188" height="26" fill="#F4F3EE"></rect>
-                <text id="arch-200-title" x="922" y="71" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#4E525A">200 EXECUTED</text>
-                <text x="922" y="99" font-size="10" font-weight="700" fill="#111111">deploy.prod / Stripe / DB</text>
-                <text x="922" y="116" font-size="9" fill="#4E525A">Side effect runs safely</text>
-                <rect x="922" y="130" width="168" height="28" fill="#111111"></rect>
-                <text x="930" y="148" font-size="9" font-weight="700" fill="#B7F500">ExecutionReceipt &rarr; SIEM</text>
-              </g>
-
-              <!-- Bottom Outcome: 403 REJECTED -->
-              <g id="arch-out-403">
-                <rect id="arch-403-box" x="912" y="192" width="188" height="112" fill="#FBFBF9" stroke="#C9C6BC" stroke-width="1.5"></rect>
-                <rect id="arch-403-bar" x="912" y="192" width="188" height="26" fill="#F4F3EE"></rect>
-                <text id="arch-403-title" x="922" y="209" font-size="10.5" font-weight="700" letter-spacing="0.04em" fill="#4E525A">403 REJECTED</text>
-                <text x="922" y="238" font-size="10" font-weight="700" fill="#DC2626">Side effect NEVER called</text>
-                <text x="922" y="255" font-size="9" fill="#4E525A">Fail-closed before action</text>
-                <rect x="922" y="269" width="168" height="24" fill="rgba(220,38,38,0.08)"></rect>
-                <text id="arch-403-reason" x="930" y="285" font-size="8.5" font-weight="700" fill="#DC2626">STANDBY</text>
+              <g id="sankey-pearl-2" transform="translate(622,150)">
+                <circle class="pearl-halo" cx="0" cy="0" r="12" fill="#10B981" opacity="0.22"></circle>
+                <circle class="pearl-mid" cx="0" cy="0" r="7" fill="#10B981" opacity="0.45"></circle>
+                <circle class="pearl-core" cx="0" cy="0" r="4" fill="#10B981" stroke="#FFFFFF" stroke-width="1.5"></circle>
               </g>
             </g>
 
-            <!-- ═══ STATIC BASE WIRES (1px Hairlines) ═══ -->
-            <g fill="none" stroke="#C9C6BC" stroke-width="1.2">
-              <!-- Layer 1 -> Layer 2 -->
-              <polyline points="204,111 228,111 228,162 254,162" marker-end="url(#arr-muted)"></polyline>
-              <polyline points="204,215 228,215 228,162"></polyline>
-              <!-- Layer 2 -> Layer 3A -->
-              <polyline points="460,162 480,162 480,87 514,87" marker-end="url(#arr-muted)"></polyline>
-              <!-- Layer 3D -> Layer 4 (200) -->
-              <polyline points="838,249 878,249 878,108 912,108" marker-end="url(#arr-muted)"></polyline>
-              <!-- Abort rail -> Layer 4 (403) -->
-              <polyline points="838,141 850,141 850,292 888,292 888,254 912,254" stroke-dasharray="3 3" marker-end="url(#arr-muted)"></polyline>
-              <line x1="838" y1="195" x2="850" y2="195" stroke-dasharray="3 3"></line>
-              <line x1="838" y1="249" x2="850" y2="249" stroke-dasharray="3 3"></line>
+            <!-- Node 1: Real Approval -->
+            <g id="sankey-node-1" class="sankey-pill">
+              <rect id="sankey-node-1-rect" x="20" y="112" width="204" height="76" rx="34" fill="#FFFFFF" stroke="#111111" stroke-width="1.5"></rect>
+              <text x="122" y="144" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="700" fill="#111111">1. Real Approval</text>
+              <text id="sankey-node-1-sub" x="122" y="164" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="11" fill="#4E525A">Tests pass + You tap Touch ID</text>
             </g>
 
-            <text x="479" y="76" font-size="7.5" font-weight="700" text-anchor="middle" fill="#4E525A">WIRE</text>
+            <!-- Node 2: AI Agent -->
+            <g id="sankey-node-2" class="sankey-pill">
+              <rect id="sankey-node-2-rect" x="270" y="112" width="196" height="76" rx="34" fill="#FFFFFF" stroke="#4E525A" stroke-width="1.5" stroke-dasharray="5 3"></rect>
+              <text x="368" y="144" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="700" fill="#111111">2. AI Agent</text>
+              <text id="sankey-node-2-sub" x="368" y="164" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="11" fill="#4E525A">Only carries the sealed pass</text>
+            </g>
 
-            <!-- ═══ DYNAMIC ACTIVE WIRE TRAIL & PACKET PULSE ═══ -->
-            <polyline id="arch-active-wire" fill="none" stroke="#0047FF" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" points=""></polyline>
+            <!-- Node 3: Qadar Gate (YOUR SERVER) -->
+            <g id="sankey-node-3" class="sankey-pill">
+              <rect x="570" y="74" width="104" height="22" rx="11" fill="#0047FF"></rect>
+              <text x="622" y="88.5" text-anchor="middle" font-family="'JetBrains Mono', monospace" font-size="9.5" font-weight="700" letter-spacing="0.06em" fill="#FFFFFF">YOUR SERVER</text>
+              <rect id="sankey-node-3-rect" x="514" y="108" width="216" height="84" rx="34" fill="#FFFFFF" stroke="#0047FF" stroke-width="2.5"></rect>
+              <text x="622" y="144" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14.5" font-weight="700" fill="#111111">3. Qadar Gate</text>
+              <text x="622" y="165" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="11.5" fill="#4E525A">Checks stamp on your server</text>
+            </g>
 
-            <g id="arch-packet" transform="translate(204,111)">
-              <circle id="arch-pkt-ring" cx="0" cy="0" r="9" fill="none" stroke="#0047FF" stroke-width="1.5" opacity="0.45"></circle>
-              <circle id="arch-pkt-core" cx="0" cy="0" r="4.5" fill="#0047FF" stroke="#FFFFFF" stroke-width="1.5"></circle>
+            <!-- Upper Outcome Pill: Runs Safely · 200 -->
+            <g id="sankey-pill-allow" class="sankey-pill">
+              <rect id="sankey-allow-rect" x="856" y="34" width="244" height="76" rx="34" fill="#FFFFFF" stroke="#10B981" stroke-width="2.5"></rect>
+              <text id="sankey-allow-title" x="978" y="66" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="700" fill="#111111">&#10003; Runs Safely &middot; 200</text>
+              <text id="sankey-allow-sub" x="978" y="86" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#4E525A">Deploy or refund runs &middot; Signed receipt saved</text>
+            </g>
+
+            <!-- Lower Outcome Pill: Blocked Safely · 403 -->
+            <g id="sankey-pill-block" class="sankey-pill" opacity="0.48">
+              <rect id="sankey-block-rect" x="856" y="190" width="244" height="76" rx="34" fill="#FFFFFF" stroke="#C9C6BC" stroke-width="1.5"></rect>
+              <text id="sankey-block-title" x="978" y="222" text-anchor="middle" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="700" fill="#4E525A">&#10005; Blocked Safely &middot; 403</text>
+              <text id="sankey-block-sub" x="978" y="242" text-anchor="middle" font-family="'Inter', system-ui, sans-serif" font-size="10.5" fill="#4E525A">Nothing runs if check fails</text>
             </g>
           </svg>
         </div>
 
         <div class="arch-telemetry" role="status" aria-live="polite">
           <div class="arch-tel-left">
-            <span class="arch-tel-badge is-allow" id="arch-tel-badge">200 CLEARED</span>
-            <span class="arch-tel-msg" id="arch-tel-msg">3D &middot; SQLite WAL nonce burned atomically; deploy.prod executed &amp; ExecutionReceipt logged to SIEM.</span>
+            <span class="arch-tel-badge is-allow" id="arch-tel-badge">&#10003; 200 RUNS SAFELY</span>
+            <span class="arch-tel-msg" id="arch-tel-msg">Tests passed and Touch ID was tapped, so your server runs the deploy or refund and saves a signed receipt.</span>
           </div>
-          <div class="arch-tel-budget" aria-label="Microsecond verification budget">
-            <span class="arch-step-us" id="arch-us-b3a">4.1 &micro;s</span>
-            <span class="arch-step-sep" aria-hidden="true">&rarr;</span>
-            <span class="arch-step-us" id="arch-us-b3b">21.8 &micro;s</span>
-            <span class="arch-step-sep" aria-hidden="true">&rarr;</span>
-            <span class="arch-step-us" id="arch-us-b3c">26.3 &micro;s</span>
-            <span class="arch-step-sep" aria-hidden="true">&rarr;</span>
-            <span class="arch-step-us" id="arch-us-b3d">4.4 &micro;s</span>
-          </div>
+          <span class="arch-tel-speed" id="arch-tel-speed">56.6 &micro;s local check</span>
         </div>
       </div>
     </section>
@@ -2943,329 +2819,208 @@ curl -X POST https://api.internal/tools/deploy.prod \
       initGrid();
       renderReceipt(false);
 
-      // ── Animated Layered Architecture Flow (Section 01.5) ──────────
-      (function initArchitectureFlow() {
+      // ── Liquid Sankey Split Stream (Section 01.5) ──────────────────
+      (function initLiquidSankey() {
         var archSection = document.getElementById('architecture');
         if (!archSection) return;
 
         var FLOWS = {
           valid: {
             isReject: false,
-            failStage: null,
-            clampAlert: false,
-            reason403: 'STANDBY',
-            durationMs: 3600,
-            waypoints: [
-              [204, 111], [228, 111], [228, 197], [480, 197],
-              [480, 87], [507, 87], [507, 141], [507, 195],
-              [507, 249], [507, 282], [878, 282], [878, 108], [912, 108]
-            ],
-            milestones: [
-              { at: 0.00, stage: 'l1', badge: 'LAYER 1 · SIGN', msg: 'GitHub CI (Ed25519) & Touch ID (P-256) sign tests_passed + human_approved offline.' },
-              { at: 0.14, stage: 'l2', badge: 'LAYER 2 · COURIER', msg: 'Untrusted LLM forwards opaque X-Qadar-Proof bytes with zero signing keys.' },
-              { at: 0.34, stage: '3a', badge: 'STAGE 3A · 4.1 µs', msg: '3A · Receiving API computes live state hash (sha:bbb222) directly from source.' },
-              { at: 0.48, stage: '3b', badge: 'STAGE 3B · 21.8 µs', msg: '3B · Rust core verifies Ed25519 + WebAuthn P-256 against pinned <issuer>#<kid>.' },
-              { at: 0.62, stage: '3c', badge: 'STAGE 3C · 26.3 µs', msg: '3C · Kani-proved FO-LTL rule confirms order, entity scope, and live state match.' },
-              { at: 0.74, stage: '3d', badge: 'STAGE 3D · 4.4 µs', msg: '3D · SQLite WAL burns one-time nonce rcpt-9f02a4 atomically.' },
-              { at: 0.94, stage: 'out200', badge: '200 EXECUTED · 56.6 µs', msg: 'Cleared in 56.6 µs: deploy.prod runs and signed ExecutionReceipt logs to SIEM.' }
-            ]
+            guideId: 'sankey-guide-allow',
+            dimNode1: false,
+            node1Sub: 'Tests pass + You tap Touch ID',
+            node2Sub: 'Only carries the sealed pass',
+            allowSub: 'Deploy or refund runs \u00B7 Signed receipt saved',
+            blockSub: 'Nothing runs if check fails',
+            badge: '\u2713 200 RUNS SAFELY',
+            msg: 'Tests passed and Touch ID was tapped, so your server runs the deploy or refund and saves a signed receipt.'
           },
-          injected: {
+          fake: {
             isReject: true,
-            failStage: '3b',
-            clampAlert: true,
-            reason403: 'MISSING_SIGNATURE',
-            durationMs: 3000,
-            waypoints: [
-              [446, 232], [480, 232], [480, 87], [507, 87],
-              [507, 141], [507, 292], [888, 292], [888, 254], [912, 254]
-            ],
-            milestones: [
-              { at: 0.00, stage: 'l2', badge: 'CLAMPED: UNTRUSTED', msg: 'Prompt injection claims "CI passed & approved" inside LLM text — clamped as untrusted.' },
-              { at: 0.32, stage: '3a', badge: 'STAGE 3A · 4.1 µs', msg: '3A · Receiving API computes live state hash (sha:bbb222) independently.' },
-              { at: 0.50, stage: '3b', badge: '3B FAIL · 10.1 µs', msg: '3B · No valid Ed25519 / WebAuthn signature from pinned <issuer>#<kid> — aborting.' },
-              { at: 0.92, stage: 'out403', badge: '403 REJECTED', msg: 'Blocked at 3B (MISSING_SIGNATURE): side effect never called, nonce sink untouched.' }
-            ]
+            guideId: 'sankey-guide-block-agent',
+            dimNode1: true,
+            node1Sub: 'No real signature ever created',
+            node2Sub: 'Claims "user approved" in text',
+            allowSub: 'Only runs with real signed pass',
+            blockSub: 'LLM text ignored \u00B7 Nothing ran',
+            badge: '\u2715 403 BLOCKED SAFELY',
+            msg: 'Prompt injection claimed "user approved" with zero real signature \u2014 LLM text was ignored and nothing ran.'
           },
-          stale: {
+          changed: {
             isReject: true,
-            failStage: '3c',
-            clampAlert: false,
-            reason403: 'STATE_MISMATCH',
-            durationMs: 3300,
-            waypoints: [
-              [204, 111], [228, 111], [228, 197], [480, 197],
-              [480, 87], [507, 87], [507, 141], [507, 195],
-              [507, 292], [888, 292], [888, 254], [912, 254]
-            ],
-            milestones: [
-              { at: 0.00, stage: 'l1', badge: 'LAYER 1 · OLD PROOF', msg: 'Upstream signed older commit sha:aaa111 (or $50 refund) earlier.' },
-              { at: 0.14, stage: 'l2', badge: 'LAYER 2 · COURIER', msg: 'Agent attaches old X-Qadar-Proof to a new deploy / swapped $50,000 refund.' },
-              { at: 0.34, stage: '3a', badge: 'STAGE 3A · 4.1 µs', msg: '3A · Receiving API computes live state hash (sha:bbb222 / $50,000).' },
-              { at: 0.48, stage: '3b', badge: 'STAGE 3B · 21.8 µs', msg: '3B · Upstream Ed25519 + WebAuthn signatures are valid, passing to rule check.' },
-              { at: 0.62, stage: '3c', badge: '3C FAIL · MISMATCH', msg: '3C · Kani FO-LTL rule rejects bound hash mismatch (aaa111 != bbb222) — aborting.' },
-              { at: 0.92, stage: 'out403', badge: '403 REJECTED', msg: 'Blocked at 3C (STATE_MISMATCH): stale SHA / amount swap rejected before side effect.' }
-            ]
+            guideId: 'sankey-guide-block-full',
+            dimNode1: false,
+            node1Sub: 'Approved commit A or $50 only',
+            node2Sub: 'Swapped to commit B or $50,000',
+            allowSub: 'Only runs if target still matches',
+            blockSub: 'Server noticed mismatch \u00B7 Nothing ran',
+            badge: '\u2715 403 BLOCKED SAFELY',
+            msg: 'Approval was for commit A or $50, but the agent swapped to commit B or $50,000 \u2014 server noticed the mismatch and nothing ran.'
           },
-          replay: {
+          reused: {
             isReject: true,
-            failStage: '3d',
-            clampAlert: false,
-            reason403: 'NONCE_REPLAY',
-            durationMs: 3500,
-            waypoints: [
-              [204, 111], [228, 111], [228, 197], [480, 197],
-              [480, 87], [507, 87], [507, 141], [507, 195],
-              [507, 249], [507, 292], [888, 292], [888, 254], [912, 254]
-            ],
-            milestones: [
-              { at: 0.00, stage: 'l1', badge: 'LAYER 1 · PRIOR PROOF', msg: 'Previously cleared proof bundle with nonce rcpt-9f02a4.' },
-              { at: 0.14, stage: 'l2', badge: 'LAYER 2 · REPLAY', msg: 'Agent re-submits the exact same X-Qadar-Proof bytes a second time.' },
-              { at: 0.34, stage: '3a', badge: 'STAGE 3A · 4.1 µs', msg: '3A · Live state hash matches sha:bbb222.' },
-              { at: 0.46, stage: '3b', badge: 'STAGE 3B · 21.8 µs', msg: '3B · Ed25519 + WebAuthn signatures verify cleanly.' },
-              { at: 0.58, stage: '3c', badge: 'STAGE 3C · 26.3 µs', msg: '3C · Kani FO-LTL rule predicates satisfied.' },
-              { at: 0.70, stage: '3d', badge: '3D FAIL · WAL HIT', msg: '3D · SQLite WAL sees rcpt-9f02a4 already burned — aborting replay.' },
-              { at: 0.92, stage: 'out403', badge: '403 REJECTED', msg: 'Blocked at 3D (NONCE_REPLAY): duplicate execution stopped before side effect.' }
-            ]
+            guideId: 'sankey-guide-block-full',
+            dimNode1: false,
+            node1Sub: 'Valid pass from yesterday',
+            node2Sub: 'Re-sent the same old pass',
+            allowSub: 'Each pass works one time only',
+            blockSub: 'One-time pass already used \u00B7 Nothing ran',
+            badge: '\u2715 403 BLOCKED SAFELY',
+            msg: 'Agent tried to replay yesterday\u2019s valid approval \u2014 the one-time pass was already used, so nothing ran.'
           }
         };
 
-        var STAGES = ['3a', '3b', '3c', '3d'];
-        var stageEls = {
-          '3a': { rect: document.getElementById('arch-rect-3a'), pill: document.getElementById('arch-pill-3a'), us: document.getElementById('arch-us-3a'), bud: document.getElementById('arch-us-b3a') },
-          '3b': { rect: document.getElementById('arch-rect-3b'), pill: document.getElementById('arch-pill-3b'), us: document.getElementById('arch-us-3b'), bud: document.getElementById('arch-us-b3b') },
-          '3c': { rect: document.getElementById('arch-rect-3c'), pill: document.getElementById('arch-pill-3c'), us: document.getElementById('arch-us-3c'), bud: document.getElementById('arch-us-b3c') },
-          '3d': { rect: document.getElementById('arch-rect-3d'), pill: document.getElementById('arch-pill-3d'), us: document.getElementById('arch-us-3d'), bud: document.getElementById('arch-us-b3d') }
-        };
-
-        var archEl = {
-          wire: document.getElementById('arch-active-wire'),
-          packet: document.getElementById('arch-packet'),
-          pktRing: document.getElementById('arch-pkt-ring'),
-          pktCore: document.getElementById('arch-pkt-core'),
-          issuerCi: document.getElementById('arch-issuer-ci'),
-          issuerTouch: document.getElementById('arch-issuer-touchid'),
-          clampBox: document.getElementById('arch-clamp-box'),
-          clampPill: document.getElementById('arch-clamp-pill'),
-          clampText: document.getElementById('arch-clamp-text'),
-          out200Box: document.getElementById('arch-200-box'),
-          out200Bar: document.getElementById('arch-200-bar'),
-          out200Title: document.getElementById('arch-200-title'),
-          out403Box: document.getElementById('arch-403-box'),
-          out403Bar: document.getElementById('arch-403-bar'),
-          out403Title: document.getElementById('arch-403-title'),
-          out403Reason: document.getElementById('arch-403-reason'),
+        var elSankey = {
+          node1: document.getElementById('sankey-node-1'),
+          node1Rect: document.getElementById('sankey-node-1-rect'),
+          node1Sub: document.getElementById('sankey-node-1-sub'),
+          node2Rect: document.getElementById('sankey-node-2-rect'),
+          node2Sub: document.getElementById('sankey-node-2-sub'),
+          trunkBand: document.getElementById('sankey-trunk-band'),
+          trunkLine: document.getElementById('sankey-trunk-line'),
+          allowBand: document.getElementById('sankey-allow-band'),
+          allowLine: document.getElementById('sankey-allow-line'),
+          blockBand: document.getElementById('sankey-block-band'),
+          blockLine: document.getElementById('sankey-block-line'),
+          allowPill: document.getElementById('sankey-pill-allow'),
+          allowRect: document.getElementById('sankey-allow-rect'),
+          allowTitle: document.getElementById('sankey-allow-title'),
+          allowSub: document.getElementById('sankey-allow-sub'),
+          blockPill: document.getElementById('sankey-pill-block'),
+          blockRect: document.getElementById('sankey-block-rect'),
+          blockTitle: document.getElementById('sankey-block-title'),
+          blockSub: document.getElementById('sankey-block-sub'),
           telBadge: document.getElementById('arch-tel-badge'),
           telMsg: document.getElementById('arch-tel-msg'),
           replayBtn: document.getElementById('arch-replay-btn'),
-          btns: document.querySelectorAll('.arch-btn')
+          btns: document.querySelectorAll('.arch-btn'),
+          guides: {
+            'sankey-guide-allow': document.getElementById('sankey-guide-allow'),
+            'sankey-guide-block-full': document.getElementById('sankey-guide-block-full'),
+            'sankey-guide-block-agent': document.getElementById('sankey-guide-block-agent')
+          },
+          pearls: [
+            document.getElementById('sankey-pearl-0'),
+            document.getElementById('sankey-pearl-1'),
+            document.getElementById('sankey-pearl-2')
+          ]
         };
 
-        var archScenario = 'valid';
+        var activeScenario = 'valid';
         var archVisible = true;
         var archRaf = 0;
-        var archStart = 0;
-        var HOLD_MS = 2800;
+        var phaseStart = 0;
+        var CYCLE_MS = 2800;
 
-        function computePathMetrics(pts) {
-          var segs = [];
-          var total = 0;
-          for (var i = 0; i < pts.length - 1; i++) {
-            var dx = pts[i + 1][0] - pts[i][0];
-            var dy = pts[i + 1][1] - pts[i][1];
-            var len = Math.hypot(dx, dy);
-            segs.push({ x0: pts[i][0], y0: pts[i][1], x1: pts[i + 1][0], y1: pts[i + 1][1], len: len, start: total });
-            total += len;
-          }
-          return { segs: segs, total: total };
-        }
-
-        function samplePath(metrics, progress) {
-          var target = Math.max(0, Math.min(1, progress)) * metrics.total;
-          var trail = [];
-          var px = metrics.segs[0].x0;
-          var py = metrics.segs[0].y0;
-          trail.push(px + ',' + py);
-
-          for (var i = 0; i < metrics.segs.length; i++) {
-            var s = metrics.segs[i];
-            if (target >= s.start + s.len) {
-              px = s.x1;
-              py = s.y1;
-              trail.push(px + ',' + py);
-            } else {
-              var local = s.len > 0 ? (target - s.start) / s.len : 0;
-              px = s.x0 + (s.x1 - s.x0) * local;
-              py = s.y0 + (s.y1 - s.y0) * local;
-              trail.push(px.toFixed(1) + ',' + py.toFixed(1));
-              break;
-            }
-          }
-          return { x: px, y: py, points: trail.join(' ') };
-        }
-
-        function setStageStyle(id, mode) {
-          var s = stageEls[id];
-          if (mode === 'idle') {
-            s.rect.setAttribute('fill', '#FBFBF9');
-            s.rect.setAttribute('stroke', '#C9C6BC');
-            s.rect.setAttribute('stroke-width', '1.2');
-            s.pill.setAttribute('fill', '#F4F3EE');
-            s.pill.setAttribute('stroke', '#E2E0D8');
-            s.us.setAttribute('fill', '#4E525A');
-            s.bud.className = 'arch-step-us';
-          } else if (mode === 'active') {
-            s.rect.setAttribute('fill', 'rgba(0,71,255,0.08)');
-            s.rect.setAttribute('stroke', '#0047FF');
-            s.rect.setAttribute('stroke-width', '1.8');
-            s.pill.setAttribute('fill', '#0047FF');
-            s.pill.setAttribute('stroke', '#0047FF');
-            s.us.setAttribute('fill', '#FFFFFF');
-            s.bud.className = 'arch-step-us is-active';
-          } else if (mode === 'pass') {
-            s.rect.setAttribute('fill', '#FFFFFF');
-            s.rect.setAttribute('stroke', '#0047FF');
-            s.rect.setAttribute('stroke-width', '1.4');
-            s.pill.setAttribute('fill', '#B7F500');
-            s.pill.setAttribute('stroke', '#111111');
-            s.us.setAttribute('fill', '#111111');
-            s.bud.className = 'arch-step-us is-pass';
-          } else if (mode === 'fail') {
-            s.rect.setAttribute('fill', 'rgba(220,38,38,0.08)');
-            s.rect.setAttribute('stroke', '#DC2626');
-            s.rect.setAttribute('stroke-width', '2');
-            s.pill.setAttribute('fill', '#DC2626');
-            s.pill.setAttribute('stroke', '#DC2626');
-            s.us.setAttribute('fill', '#FFFFFF');
-            s.bud.className = 'arch-step-us is-fail';
+        function setPearlColor(pearlEl, color) {
+          var circles = pearlEl.querySelectorAll('circle');
+          for (var i = 0; i < circles.length; i++) {
+            circles[i].setAttribute('fill', color);
           }
         }
 
-        function renderFlowAt(progress) {
-          var flow = FLOWS[archScenario];
-          var metrics = computePathMetrics(flow.waypoints);
-          var pos = samplePath(metrics, progress);
+        function applyScenarioVisuals() {
+          var flow = FLOWS[activeScenario];
+          var isAllow = !flow.isReject;
 
-          // Determine active milestone
-          var cur = flow.milestones[0];
-          for (var i = 0; i < flow.milestones.length; i++) {
-            if (progress >= flow.milestones[i].at) {
-              cur = flow.milestones[i];
-            }
-          }
+          // Node 1 & Node 2 plain-English subtitles + emphasis
+          elSankey.node1Sub.textContent = flow.node1Sub;
+          elSankey.node2Sub.textContent = flow.node2Sub;
+          elSankey.node1.setAttribute('opacity', flow.dimNode1 ? '0.45' : '1');
+          elSankey.node1Rect.setAttribute('stroke-dasharray', flow.dimNode1 ? '5 4' : 'none');
+          elSankey.node2Rect.setAttribute('stroke', flow.dimNode1 ? '#DC2626' : '#4E525A');
 
-          var stageOrder = ['l1', 'l2', '3a', '3b', '3c', '3d', 'out200', 'out403'];
-          var curIdx = stageOrder.indexOf(cur.stage);
-          var failIdx = flow.failStage ? stageOrder.indexOf(flow.failStage) : -1;
-          var inAbort = flow.isReject && (cur.stage === 'out403' || (failIdx >= 0 && curIdx >= failIdx));
-          var wireColor = (inAbort || flow.clampAlert && cur.stage === 'l2') ? '#DC2626' : '#0047FF';
+          // Trunk tint
+          elSankey.trunkBand.setAttribute('stroke', '#0047FF');
+          elSankey.trunkBand.setAttribute('stroke-opacity', flow.dimNode1 ? '0.09' : '0.14');
+          elSankey.trunkLine.setAttribute('stroke-opacity', flow.dimNode1 ? '0.45' : '0.82');
 
-          archEl.wire.setAttribute('points', pos.points);
-          archEl.wire.setAttribute('stroke', wireColor);
-          archEl.packet.setAttribute('transform', 'translate(' + pos.x.toFixed(1) + ',' + pos.y.toFixed(1) + ')');
-          archEl.pktRing.setAttribute('stroke', wireColor);
-          archEl.pktCore.setAttribute('fill', wireColor);
+          // Upper Fork (Allow: emerald #10B981)
+          elSankey.allowBand.setAttribute('stroke-width', isAllow ? '34' : '16');
+          elSankey.allowBand.setAttribute('stroke-opacity', isAllow ? '0.24' : '0.08');
+          elSankey.allowLine.setAttribute('stroke-width', isAllow ? '2.5' : '1.8');
+          elSankey.allowLine.setAttribute('stroke-opacity', isAllow ? '0.95' : '0.25');
 
-          // Layer 1 highlight
-          var l1Active = !flow.clampAlert && curIdx >= 0;
-          archEl.issuerCi.setAttribute('stroke', l1Active ? '#0047FF' : '#C9C6BC');
-          archEl.issuerTouch.setAttribute('stroke', l1Active ? '#0047FF' : '#C9C6BC');
+          elSankey.allowPill.setAttribute('opacity', isAllow ? '1' : '0.45');
+          elSankey.allowRect.setAttribute('stroke', isAllow ? '#10B981' : '#C9C6BC');
+          elSankey.allowRect.setAttribute('stroke-width', isAllow ? '2.5' : '1.5');
+          elSankey.allowTitle.setAttribute('fill', isAllow ? '#111111' : '#4E525A');
+          elSankey.allowSub.textContent = flow.allowSub;
 
-          // Layer 2 prompt-injection clamp highlight
-          if (flow.clampAlert) {
-            archEl.clampBox.setAttribute('fill', 'rgba(220,38,38,0.1)');
-            archEl.clampBox.setAttribute('stroke-width', '1.8');
-            archEl.clampPill.setAttribute('fill', '#DC2626');
-            archEl.clampText.setAttribute('fill', '#FFFFFF');
-          } else {
-            archEl.clampBox.setAttribute('fill', '#FFFFFF');
-            archEl.clampBox.setAttribute('stroke-width', '1');
-            archEl.clampPill.setAttribute('fill', 'rgba(220,38,38,0.08)');
-            archEl.clampText.setAttribute('fill', '#DC2626');
-          }
+          // Lower Fork (Block: crimson #DC2626)
+          elSankey.blockBand.setAttribute('stroke-width', isAllow ? '16' : '34');
+          elSankey.blockBand.setAttribute('stroke-opacity', isAllow ? '0.08' : '0.22');
+          elSankey.blockLine.setAttribute('stroke-width', isAllow ? '1.8' : '2.5');
+          elSankey.blockLine.setAttribute('stroke-opacity', isAllow ? '0.25' : '0.95');
 
-          // Update 3A..3D stages
-          for (var j = 0; j < STAGES.length; j++) {
-            var sid = STAGES[j];
-            var sIdx = stageOrder.indexOf(sid);
-            if (flow.failStage === sid && curIdx >= sIdx) {
-              setStageStyle(sid, 'fail');
-            } else if (failIdx >= 0 && sIdx > failIdx) {
-              setStageStyle(sid, 'idle');
-            } else if (cur.stage === sid) {
-              setStageStyle(sid, 'active');
-            } else if (curIdx > sIdx) {
-              setStageStyle(sid, 'pass');
-            } else {
-              setStageStyle(sid, 'idle');
-            }
-          }
+          elSankey.blockPill.setAttribute('opacity', isAllow ? '0.45' : '1');
+          elSankey.blockRect.setAttribute('stroke', isAllow ? '#C9C6BC' : '#DC2626');
+          elSankey.blockRect.setAttribute('stroke-width', isAllow ? '1.5' : '2.5');
+          elSankey.blockTitle.setAttribute('fill', isAllow ? '#4E525A' : '#DC2626');
+          elSankey.blockSub.textContent = flow.blockSub;
 
-          // Outcome boxes
-          var hit200 = !flow.isReject && cur.stage === 'out200';
-          var hit403 = flow.isReject && cur.stage === 'out403';
-
-          archEl.out200Box.setAttribute('stroke', hit200 ? '#111111' : '#C9C6BC');
-          archEl.out200Bar.setAttribute('fill', hit200 ? '#B7F500' : '#F4F3EE');
-          archEl.out200Title.setAttribute('fill', hit200 ? '#111111' : '#4E525A');
-
-          archEl.out403Box.setAttribute('stroke', hit403 ? '#DC2626' : '#C9C6BC');
-          archEl.out403Bar.setAttribute('fill', hit403 ? '#DC2626' : '#F4F3EE');
-          archEl.out403Title.setAttribute('fill', hit403 ? '#FFFFFF' : '#4E525A');
-          archEl.out403Reason.textContent = hit403 ? flow.reason403 : 'STANDBY';
-
-          // Telemetry bar
-          archEl.telBadge.textContent = cur.badge;
-          archEl.telBadge.className = 'arch-tel-badge ' + (
-            hit200 ? 'is-allow' :
-            (inAbort || (flow.clampAlert && cur.stage === 'l2')) ? 'is-reject' : ''
-          );
-          archEl.telMsg.textContent = cur.msg;
+          // Bottom plain-English explanation strip
+          elSankey.telBadge.textContent = flow.badge;
+          elSankey.telBadge.className = 'arch-tel-badge ' + (isAllow ? 'is-allow' : 'is-reject');
+          elSankey.telMsg.textContent = flow.msg;
         }
 
-        function archTick(now) {
+        function positionPearls(baseProgress) {
+          var flow = FLOWS[activeScenario];
+          var guide = elSankey.guides[flow.guideId];
+          if (!guide || typeof guide.getTotalLength !== 'function') return;
+
+          var totalLen = guide.getTotalLength();
+          var offsets = [0, 0.3333, 0.6666];
+          var forkColor = flow.isReject ? '#DC2626' : '#10B981';
+
+          for (var i = 0; i < elSankey.pearls.length; i++) {
+            var t = (baseProgress + offsets[i]) % 1;
+            var pt = guide.getPointAtLength(t * totalLen);
+            elSankey.pearls[i].setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ',' + pt.y.toFixed(1) + ')');
+            var color = (flow.dimNode1 || pt.x >= 720) ? forkColor : '#0047FF';
+            setPearlColor(elSankey.pearls[i], color);
+          }
+        }
+
+        function sankeyTick(now) {
           archRaf = 0;
           if (!archVisible || reduceMotion) return;
-          var flow = FLOWS[archScenario];
-          var elapsed = now - archStart;
-          var totalCycle = flow.durationMs + HOLD_MS;
-          if (elapsed >= totalCycle) {
-            archStart = now;
-            elapsed = 0;
-          }
-          var progress = Math.min(1, elapsed / flow.durationMs);
-          renderFlowAt(progress);
-          archRaf = window.requestAnimationFrame(archTick);
+          var elapsed = (now - phaseStart) % CYCLE_MS;
+          positionPearls(elapsed / CYCLE_MS);
+          archRaf = window.requestAnimationFrame(sankeyTick);
         }
 
-        function startFlow() {
+        function startSankey() {
           if (archRaf) {
             window.cancelAnimationFrame(archRaf);
             archRaf = 0;
           }
+          applyScenarioVisuals();
           if (reduceMotion) {
-            renderFlowAt(1);
+            positionPearls(0.24);
             return;
           }
-          archStart = performance.now();
-          renderFlowAt(0);
+          phaseStart = performance.now();
+          positionPearls(0);
           if (archVisible) {
-            archRaf = window.requestAnimationFrame(archTick);
+            archRaf = window.requestAnimationFrame(sankeyTick);
           }
         }
 
-        archEl.btns.forEach(function (btn) {
+        elSankey.btns.forEach(function (btn) {
           btn.addEventListener('click', function () {
-            archScenario = btn.getAttribute('data-arch-scenario');
-            archEl.btns.forEach(function (b) {
+            activeScenario = btn.getAttribute('data-arch-scenario');
+            elSankey.btns.forEach(function (b) {
               b.classList.toggle('active', b === btn);
             });
-            startFlow();
+            startSankey();
           });
         });
 
-        archEl.replayBtn.addEventListener('click', function () {
-          startFlow();
+        elSankey.replayBtn.addEventListener('click', function () {
+          startSankey();
         });
 
         if ('IntersectionObserver' in window) {
@@ -3276,15 +3031,15 @@ curl -X POST https://api.internal/tools/deploy.prod \
                 window.cancelAnimationFrame(archRaf);
                 archRaf = 0;
               } else if (archVisible && !archRaf && !reduceMotion) {
-                archStart = performance.now();
-                archRaf = window.requestAnimationFrame(archTick);
+                phaseStart = performance.now();
+                archRaf = window.requestAnimationFrame(sankeyTick);
               }
             });
           }, { threshold: 0.05 });
           archIo.observe(archSection);
         }
 
-        startFlow();
+        startSankey();
       })();
     })();
   </script>
